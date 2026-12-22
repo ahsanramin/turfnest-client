@@ -83,29 +83,30 @@ export default function HomePage() {
     </section>
 
     {/* ---------- FEATURED ---------- */}
-    <section className={`${wrap} py-24`}>
+    <section className="premium-section relative overflow-hidden py-24 sm:py-28"><div className={wrap}>
       <SectionHead eyebrow="Featured turfs" title={<>Grounds you can <span className="grad-text">book today</span></>} sub="Every listing is checked by an admin before it appears here. Prices and free slots are shown up front." />
       {featured.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.slice(0, 6).map((t) => <TurfCard key={t.id || t._id} turf={t} />)}</div> : <EmptyState title="No turfs listed yet" sub="No approved grounds are available right now. Turf owners can register and add the first real listing." action={<Link href="/register" className="btn-primary">List your turf</Link>} />}
-      <div className="mt-10 text-center"><Link href="/turfs" className="btn-ghost">View all turfs <ArrowRight size={16} /></Link></div>
-    </section>
+      <div className="mt-12 text-center"><Link href="/turfs" className="btn-primary">View all 30 turfs <ArrowRight size={16} /></Link></div>
+    </div></section>
 
     {/* ---------- CATEGORIES ---------- */}
-    <section className="bg-nest-50 py-24 dark:bg-white/[.03]"><div className={wrap}>
+    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative`}>
       <SectionHead eyebrow="Sports" title={<>Pick your <span className="grad-text">sport</span></>} sub="Football under floodlights, rooftop box cricket, indoor futsal — choose a sport to see grounds near you." />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{CATEGORIES.map((c) => (
-        <Tilt key={c.sport}><Link href={`/turfs?sport=${c.sport}`} className="group relative block h-52 overflow-hidden rounded-3xl shadow-xl">
+      <div className="grid auto-rows-[13.5rem] gap-5 sm:grid-cols-2 lg:grid-cols-4">{CATEGORIES.map((c, i) => (
+        <Tilt key={c.sport} className={i === 0 || i === 5 ? "sm:col-span-2" : ""}><Link href={`/turfs?sport=${c.sport}`} className="category-card shine group relative block h-full min-h-[13.5rem] overflow-hidden rounded-[2rem] shadow-[0_30px_70px_-38px_rgba(6,40,26,.8)] ring-1 ring-white/25">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={c.src} alt={c.name} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-          <span className="absolute inset-0 bg-gradient-to-t from-nest-950/85 via-nest-950/25 to-transparent" />
-          <span className="lift absolute bottom-5 left-5 right-5 text-white"><span className="text-2xl font-black">{c.name}</span>
-            <span className="mt-1 flex items-center justify-between text-sm text-emerald-50/85">{c.desc}<ArrowRight className="transition group-hover:translate-x-1.5" /></span></span>
+          <span className="absolute inset-0 bg-gradient-to-t from-nest-950/92 via-nest-950/28 to-transparent" />
+          <span className="absolute right-5 top-5 rounded-full bg-white/14 px-3 py-1 text-xs font-black tracking-[.18em] text-white backdrop-blur">0{i + 1}</span>
+          <span className="lift absolute bottom-5 left-5 right-5 text-white"><span className="text-3xl font-black tracking-tight">{c.name}</span>
+            <span className="mt-1.5 flex items-center justify-between gap-3 text-sm font-medium text-emerald-50/88">{c.desc}<span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-nest-200 text-nest-900 shadow-xl transition group-hover:translate-x-1.5"><ArrowRight size={17} /></span></span></span>
         </Link></Tilt>))}
       </div></div>
     </section>
 
 
     {/* ---------- HOW IT WORKS + TRUST ---------- */}
-    <section className="grad-bg relative overflow-hidden py-24 text-white">
+    <section className="grad-bg pitch-lines relative overflow-hidden py-24 text-white sm:py-28">
       <div className="orb -top-20 right-0 h-80 w-80 bg-nest-200/25" />
       <div className={`${wrap} relative`}>
         <SectionHead eyebrow="How it works" title="Booking in three steps" sub="No phone calls and no notebook. You see the free slots, pay, and the slot is yours." />
@@ -114,8 +115,9 @@ export default function HomePage() {
             [CalendarCheck2, "Pick a real slot", "The slot grid shows what is still free. The server blocks a second booking on the same slot."],
             [CreditCard, "Pay & play", "Pay with Stripe. Our server checks the payment before confirming your booking."]].map(([Icon, t, d], i) => {
             const I = Icon as typeof Search;
-            return <Tilt key={t as string} className="h-full"><div className="glass h-full rounded-3xl p-7 !border-white/15 !bg-white/10">
-              <div className="lift"><span className="inline-grid h-14 w-14 place-items-center rounded-2xl bg-nest-200 text-nest-900 shadow-lg"><I size={26} /></span>
+            return <Tilt key={t as string} className="h-full"><div className="glass shine relative h-full overflow-hidden rounded-[2.2rem] p-8 !border-white/16 !bg-white/10">
+              <span className="ghost-number -right-2 -top-4">0{i + 1}</span>
+              <div className="lift relative"><span className="inline-grid h-16 w-16 place-items-center rounded-[1.4rem] bg-gradient-to-br from-nest-200 to-lime-300 text-nest-900 shadow-[0_22px_42px_-20px_rgba(183,243,74,.9)]"><I size={28} /></span>
               <p className="mt-5 text-sm font-black uppercase tracking-widest text-nest-200">Step {i + 1}</p>
               <h3 className="mt-1 text-2xl font-black">{t as string}</h3><p className="mt-2 text-emerald-50/85">{d as string}</p></div></div></Tilt>;
           })}
@@ -123,30 +125,33 @@ export default function HomePage() {
         <div className="mt-12 grid gap-4 text-center sm:grid-cols-2 lg:grid-cols-4">
           {[[ShieldCheck, "Server-verified payments"], [BadgeCheck, "Admin-approved turfs"], [Clock3, "15-min slot hold"], [Users, "Player, owner & admin dashboards"]].map(([Icon, t]) => {
             const I = Icon as typeof Search;
-            return <div key={t as string} className="flex items-center justify-center gap-2.5 rounded-full bg-white/10 px-5 py-3.5 font-semibold backdrop-blur"><I size={19} className="text-nest-200" />{t as string}</div>;
+            return <div key={t as string} className="flex items-center justify-center gap-2.5 rounded-full border border-white/14 bg-white/10 px-5 py-4 font-bold shadow-xl backdrop-blur-xl transition hover:-translate-y-1 hover:bg-white/15"><I size={19} className="text-nest-200" />{t as string}</div>;
           })}
         </div>
       </div>
     </section>
 
     {/* ---------- TOP BOOKED ---------- */}
-    <section className={`${wrap} py-24`}>
+    <section className="premium-section overflow-hidden py-24 sm:py-28"><div className={wrap}>
       <SectionHead eyebrow="Top experts" title={<>Grounds our experts <span className="grad-text">rate highest</span></>} sub="Approved grounds ranked by real bookings and player ratings." />
-      {topBooked.length ? <div className="grid gap-6 md:grid-cols-3">{[...topBooked].sort((a, b) => turfBookings(b) - turfBookings(a)).slice(0, 3).map((t, i) => (
-        <div key={t.id || t._id} className="relative"><span className="grad-bg absolute -left-2 -top-3 z-10 grid h-11 w-11 place-items-center rounded-2xl font-black text-nest-200 shadow-xl">#{i + 1}</span><TurfCard turf={t} /></div>))}
+      {topBooked.length ? <div className="grid items-start gap-7 pt-4 md:grid-cols-3">{[...topBooked].sort((a, b) => turfBookings(b) - turfBookings(a)).slice(0, 3).map((t, i) => (
+        <div key={t.id || t._id} className={`relative ${i === 0 ? "md:-mt-4 md:scale-[1.025]" : ""}`}>
+          <span className={`absolute -left-3 -top-5 z-20 grid h-16 w-16 rotate-[-6deg] place-items-center rounded-[1.4rem] text-xl font-black shadow-2xl ring-4 ring-white/80 dark:ring-nest-950 ${i === 0 ? "bg-gradient-to-br from-amber-200 via-amber-400 to-orange-500 text-amber-950" : "grad-bg text-nest-200"}`}>#{i + 1}</span>
+          <TurfCard turf={t} />
+        </div>))}
       </div> : <EmptyState title="No expert picks yet" sub="Top grounds will appear here after real players book approved turfs." />}
-    </section>
+    </div></section>
 
 
 
     {/* ---------- WHY CLIENTS TRUST US ---------- */}
-    <section className={`${wrap} py-24`}><div className="grid items-center gap-10 lg:grid-cols-2">
-      <Tilt><div className="relative overflow-hidden rounded-[2.5rem] shadow-2xl">
+    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative grid items-center gap-12 lg:grid-cols-2`}>
+      <Tilt><div className="gradient-frame"><div className="shine relative overflow-hidden rounded-[2.4rem] shadow-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={TRUST_IMAGE} alt="Young players training on a turf" loading="lazy" className="h-[420px] w-full object-cover" />
         <span className="absolute inset-0 bg-gradient-to-t from-nest-950/70 via-transparent to-transparent" />
-        <span className="glass lift absolute bottom-5 left-5 rounded-2xl px-5 py-3.5 font-black text-nest-900 dark:text-white">One slot. One booking. <span className="grad-text">Guaranteed by the server.</span></span>
-      </div></Tilt>
+        <span className="glass lift absolute bottom-5 left-5 right-5 rounded-[1.6rem] px-6 py-5 text-lg font-black text-nest-900 dark:text-white sm:right-auto">One slot. One booking. <span className="grad-text">Guaranteed by the server.</span></span>
+      </div></div></Tilt>
       <div>
         <span className="chip">Why clients trust us</span>
         <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">Built to end the <span className="grad-text">phone-call chaos</span></h2>
@@ -157,7 +162,7 @@ export default function HomePage() {
             [Clock3, "15-minute slot hold", "Your slot is held while you pay, then released fairly if checkout is not completed."],
             [Users, "Three real dashboards", "Players track bookings, owners approve requests, and the admin manages users, turfs and payments."]].map(([Icon, t, d]) => {
             const I = Icon as typeof Search;
-            return <li key={t as string} className="card flex gap-4 p-5"><span className="grad-bg grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-nest-200 shadow-lg"><I size={22} /></span>
+            return <li key={t as string} className="card shine flex gap-4 overflow-hidden p-6"><span className="grad-bg relative grid h-14 w-14 shrink-0 place-items-center rounded-[1.25rem] text-nest-200 shadow-xl"><I size={24} /></span>
               <span><strong className="block">{t as string}</strong><span className="mt-0.5 block text-sm text-slate-600 dark:text-emerald-100/70">{d as string}</span></span></li>;
           })}
         </ul>
@@ -165,43 +170,45 @@ export default function HomePage() {
     </div></section>
 
     {/* ---------- IMPACT IN NUMBERS (real data) ---------- */}
-    <section className="grad-bg relative overflow-hidden py-20 text-white">
+    <section className="grad-bg pitch-lines relative overflow-hidden py-24 text-white sm:py-28">
       <div className="orb -left-16 top-0 h-72 w-72 bg-nest-200/25" /><div className="orb -right-10 bottom-0 h-72 w-72 bg-lime-300/20" />
       <div className={`${wrap} relative`}>
         <SectionHead eyebrow="Our impact in numbers" title="TurfNest, by the real numbers" sub="Live counts from the platform database — updated as players and owners join." />
         <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
           {[[stats?.totalTurfs ?? 0, "Approved turfs listed"], [stats?.areas.length ?? 0, "Areas covered"], [stats?.totalPlayers ?? 0, "Registered players"], [stats?.totalOwners ?? 0, "Turf owners"]].map(([v, l]) => (
-            <Tilt key={l as string}><div className="glass rounded-3xl p-7 text-center !border-white/15 !bg-white/10"><div className="lift">
-              <p className="text-4xl font-black text-nest-200 sm:text-5xl"><CountUp value={v as number} /></p>
-              <p className="mt-2 text-sm font-semibold text-emerald-50/85">{l as string}</p></div></div></Tilt>))}
+            <Tilt key={l as string} className="h-full"><div className="glass shine relative h-full overflow-hidden rounded-[2.2rem] p-8 text-center !border-white/16 !bg-white/10"><div className="lift relative">
+              <span className="mx-auto grid h-24 w-24 place-items-center rounded-full border border-nest-200/35 bg-nest-200/10 shadow-[inset_0_0_34px_rgba(183,243,74,.16),0_0_42px_rgba(183,243,74,.16)]">
+                <span className="text-4xl font-black tracking-tight text-nest-200 sm:text-5xl"><CountUp value={v as number} /></span>
+              </span>
+              <p className="mt-5 text-sm font-black uppercase tracking-[.14em] text-emerald-50/88">{l as string}</p></div></div></Tilt>))}
         </div>
-        <p className="mt-8 text-center text-sm font-semibold text-emerald-50/80">{stats ? `${stats.sports.length} sports · ${stats.totalBookings} bookings completed · ${stats.totalReviews} player reviews` : "Loading live platform counts…"}</p>
+        <p className="mx-auto mt-9 w-fit rounded-full border border-white/14 bg-white/10 px-6 py-3 text-center text-sm font-bold text-emerald-50/90 backdrop-blur-xl">{stats ? `${stats.sports.length} sports · ${stats.totalBookings} bookings completed · ${stats.totalReviews} player reviews` : "Loading live platform counts…"}</p>
       </div>
     </section>
 
     {/* ---------- TESTIMONIALS (real reviews only) ---------- */}
-    <section className={`${wrap} py-24`}>
+    <section className="premium-section overflow-hidden py-24 sm:py-28"><div className={wrap}>
       <SectionHead eyebrow="Client testimonials" title={<>What players <span className="grad-text">actually say</span></>} sub="Reviews can only be written after a completed booking — nothing here is made up." />
-      {reviews.length ? <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{reviews.map((r) => (
-        <Tilt key={r.id || r._id}><figure className="card h-full p-7"><div className="lift">
-          <Quote className="text-nest-500" size={28} /><Stars value={r.rating} />
+      {reviews.length ? <div className="columns-1 gap-6 md:columns-2 lg:columns-3">{reviews.map((r, i) => (
+        <div key={r.id || r._id} className="mb-6 break-inside-avoid"><Tilt><figure className={`card shine relative overflow-hidden p-8 ${i % 3 === 1 ? "bg-gradient-to-br from-nest-900 to-nest-700 text-white" : ""}`}><div className="lift relative">
+          <span className="mb-5 flex items-center justify-between"><span className="grad-bg grid h-12 w-12 place-items-center rounded-2xl text-nest-200 shadow-xl"><Quote size={22} /></span><Stars value={r.rating} /></span>
           <blockquote className="mt-3 leading-relaxed text-slate-700 dark:text-emerald-50/90">“{r.comment}”</blockquote>
           <figcaption className="mt-5 flex items-center gap-3">
             {r.playerImage ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.playerImage} alt="" className="h-11 w-11 rounded-full object-cover ring-2 ring-nest-300" /> : <span className="grad-bg grid h-11 w-11 place-items-center rounded-full font-black text-nest-200">{r.playerName?.charAt(0) || "P"}</span>}
             <span><strong className="block text-sm">{r.playerName}</strong><span className="text-xs text-slate-500 dark:text-emerald-100/60">{r.turfName || "TurfNest player"}</span></span>
-          </figcaption></div></figure></Tilt>))}
+          </figcaption></div></figure></Tilt></div>))}
       </div> : <EmptyState title="No reviews yet" sub="The first testimonials will appear here after real players complete a booking and review their ground." action={<Link href="/turfs" className="btn-primary">Book a turf</Link>} />}
-    </section>
+    </div></section>
 
     {/* ---------- LATEST TIPS & ARTICLES ---------- */}
-    <section className="bg-nest-50 py-24 dark:bg-white/[.03]"><div className={wrap}>
+    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative`}>
       <SectionHead eyebrow="Latest tips & articles" title={<>Play smarter, <span className="grad-text">book smarter</span></>} sub="Short, practical guides for players and turf owners." />
       <div className="grid gap-6 md:grid-cols-3">{ARTICLES.map((a) => (
-        <Tilt key={a.slug}><Link href={`/blog/${a.slug}`} className="card group block h-full overflow-hidden">
-          <span className="relative block h-48 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
+        <Tilt key={a.slug} className="h-full"><Link href={`/blog/${a.slug}`} className="card article-card shine group block h-full overflow-hidden">
+          <span className="relative block h-56 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={a.src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
             <span className="chip absolute left-4 top-4 !bg-white/90">{a.tag}</span></span>
-          <span className="lift block p-6"><span className="text-xs font-bold uppercase tracking-widest text-nest-600 dark:text-nest-300">{a.read}</span>
+          <span className="lift relative block p-7"><span className="text-xs font-bold uppercase tracking-widest text-nest-600 dark:text-nest-300">{a.read}</span>
             <strong className="mt-2 block text-xl font-black leading-snug">{a.title}</strong>
             <span className="mt-2 block text-sm text-slate-600 dark:text-emerald-100/70">{a.excerpt}</span>
             <span className="mt-4 inline-flex items-center gap-1.5 font-bold text-nest-700 dark:text-nest-200">Read article <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span></span>
@@ -211,44 +218,52 @@ export default function HomePage() {
     </div></section>
 
     {/* ---------- CHOOSE YOUR PLAN ---------- */}
-    <section className={`${wrap} py-24`}>
+    <section className="premium-section overflow-hidden py-24 sm:py-28"><div className={wrap}>
       <SectionHead eyebrow="Choose your plan" title={<>Free for players, <span className="grad-text">free for owners</span></>} sub="No subscription and no hidden fee. You only pay the turf's hourly price when you book." />
       <div className="grid items-stretch gap-6 lg:grid-cols-3">
         {[[UserRound, "Player", "Free", "For teams and friends booking a ground.", ["Browse every approved turf", "Live slot grid & 15-min hold", "Stripe sandbox checkout", "Booking history & reviews"], "Create player account", false],
           [Trophy, "Turf Owner", "Free", "For grounds that want real online bookings.", ["List unlimited turfs", "Booking requests dashboard", "Payments overview", "Admin approval & support"], "List your turf", true],
           [Crown, "Club / Admin", "Talk to us", "For clubs managing many teams or grounds.", ["Everything in Owner", "Priority listing review", "Direct admin support", "Custom arrangements"], "Contact the admin", false]].map(([Icon, name, price, desc, feats, cta, hot]) => {
           const I = Icon as typeof Search;
-          return <Tilt key={name as string} className="h-full"><div className={`relative h-full rounded-[2rem] p-8 ${hot ? "grad-bg text-white shadow-2xl" : "card"}`}>
-            {hot ? <span className="chip absolute -top-3 left-8 !bg-nest-200 !text-nest-900">Most popular</span> : null}
+          return <Tilt key={name as string} className="h-full"><div className={`shine relative h-full overflow-hidden rounded-[2.4rem] p-8 sm:p-9 ${hot ? "grad-bg plan-popular text-white shadow-[0_42px_90px_-42px_rgba(6,40,26,.9)] ring-1 ring-nest-200/40" : "card"}`}>
+            {hot ? <span className="chip absolute right-6 top-6 !border-nest-200/50 !bg-nest-200 !px-4 !py-1.5 !text-nest-900 shadow-xl">Most popular</span> : null}
             <div className="lift"><span className={`grid h-14 w-14 place-items-center rounded-2xl shadow-lg ${hot ? "bg-nest-200 text-nest-900" : "grad-bg text-nest-200"}`}><I size={26} /></span>
             <h3 className="mt-5 text-2xl font-black">{name as string}</h3>
             <p className={`mt-1 text-sm ${hot ? "text-emerald-50/85" : "text-slate-600 dark:text-emerald-100/70"}`}>{desc as string}</p>
             <p className="mt-5 text-4xl font-black">{price as string}{price === "Free" && <span className={`text-base font-semibold ${hot ? "text-emerald-50/80" : "text-slate-500"}`}> forever</span>}</p>
-            <ul className="mt-6 space-y-3 text-sm font-medium">{(feats as string[]).map((f) => <li key={f} className="flex gap-2.5"><Check size={17} className={hot ? "text-nest-200" : "text-nest-600"} />{f}</li>)}</ul>
+            <ul className="mt-7 space-y-3.5 text-sm font-semibold">{(feats as string[]).map((f) => <li key={f} className="flex items-center gap-3"><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${hot ? "bg-nest-200 text-nest-900" : "bg-nest-100 text-nest-700 dark:bg-nest-200/15 dark:text-nest-200"}`}><Check size={14} /></span>{f}</li>)}</ul>
             <Link href={name === "Club / Admin" ? "/contact" : "/register"} className={`${hot ? "btn-primary !bg-none !bg-nest-200 !text-nest-900" : "btn-ghost"} mt-8 w-full`}>{cta as string} <ArrowRight size={16} /></Link></div>
           </div></Tilt>;
         })}
       </div>
-    </section>
+    </div></section>
 
     {/* ---------- FAQ ---------- */}
-    <section className={`${wrap} py-24`}>
-      <SectionHead eyebrow="FAQ" title={<>Common <span className="grad-text">questions</span></>} />
-      <div className="mx-auto max-w-3xl space-y-3">{FAQS.map((f, i) => (
-        <div key={f.q} className="card overflow-hidden">
-          <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold">{f.q}
-            <ChevronDown className={`shrink-0 transition ${openFaq === i ? "rotate-180" : ""}`} /></button>
-          {openFaq === i && <p className="fade-up px-5 pb-5 text-sm leading-relaxed text-slate-600 dark:text-emerald-100/75">{f.a}</p>}
+    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative grid gap-12 lg:grid-cols-[.82fr_1.18fr]`}>
+      <div className="lg:sticky lg:top-32 lg:self-start">
+        <span className="chip !px-4 !py-1.5 uppercase tracking-[.18em]">FAQ</span>
+        <h2 className="mt-5 text-4xl font-black leading-[1.04] tracking-[-.035em] sm:text-5xl">Common <span className="grad-text">questions</span></h2>
+        <p className="mt-4 max-w-md leading-relaxed text-slate-600 dark:text-emerald-100/72">Everything players and owners usually ask before the first booking.</p>
+        <Link href="/help" className="btn-ghost mt-7">Visit help centre <ArrowRight size={16} /></Link>
+      </div>
+      <div className="space-y-4">{FAQS.map((f, i) => (
+        <div key={f.q} className={`card faq-card overflow-hidden ${openFaq === i ? "ring-2 ring-nest-400/50" : ""}`}>
+          <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i} className="relative flex w-full items-center gap-4 p-6 text-left font-black">
+            <span className="grad-bg grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-sm text-nest-200 shadow-lg">0{i + 1}</span>
+            <span className="flex-1">{f.q}</span>
+            <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-nest-50 transition dark:bg-white/8 ${openFaq === i ? "rotate-180 bg-nest-200 text-nest-900" : ""}`}><ChevronDown size={18} /></span>
+          </button>
+          {openFaq === i && <p className="fade-up relative px-6 pb-6 pl-[5.5rem] text-sm leading-7 text-slate-600 dark:text-emerald-100/75">{f.a}</p>}
         </div>))}
       </div>
-    </section>
+    </div></section>
 
     {/* ---------- MEET ADMIN ---------- */}
-    <section className={`${wrap} pb-24`}>
-      <div className="grad-bg relative overflow-hidden rounded-[2.5rem] p-8 text-white sm:p-12">
+    <section className={`${wrap} premium-section py-24 sm:py-28`}>
+      <div className="grad-bg pitch-lines premium-panel relative overflow-hidden rounded-[2.8rem] p-8 text-white sm:p-12 lg:p-14">
         <div className="orb -right-10 -top-16 h-64 w-64 bg-nest-200/30" />
         <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr_auto]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}<img src="https://ahsans-labib-ramin-portfolio.vercel.app/banner.webp?v=4" alt={ADMIN_INFO.name} className="floaty h-36 w-28 rounded-[2rem] bg-white/12 object-contain ring-1 ring-white/25 backdrop-blur" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}<img src="https://ahsans-labib-ramin-portfolio.vercel.app/banner.webp?v=4" alt={ADMIN_INFO.name} className="floaty h-44 w-36 rounded-[2.2rem] bg-white/14 object-contain p-2 shadow-2xl ring-1 ring-white/30 backdrop-blur" />
           <div><span className="chip !bg-white/15 !text-nest-100">Meet the admin</span>
             <h2 className="mt-3 text-3xl font-black sm:text-4xl">{ADMIN_INFO.name}</h2>
             <p className="font-semibold text-nest-200">{ADMIN_INFO.role}</p>
@@ -262,20 +277,20 @@ export default function HomePage() {
     </section>
 
     {/* ---------- CTA + CONTACT ---------- */}
-    <section className={`${wrap} pb-4`}>
+    <section className={`${wrap} premium-section pb-8 pt-4`}>
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="relative overflow-hidden rounded-[2.5rem]">
+        <div className="gradient-frame"><div className="shine relative h-full overflow-hidden rounded-[2.4rem]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="https://images.unsplash.com/photo-1551958219-acbc608c6377?q=80&w=1600&auto=format&fit=crop" alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-nest-950/90 via-nest-950/40 to-transparent" />
-          <div className="relative flex h-full min-h-[380px] flex-col justify-end p-8 text-white sm:p-10">
+          <div className="relative flex h-full min-h-[460px] flex-col justify-end p-8 text-white sm:p-11">
             <Trophy className="text-nest-200" size={36} />
             <h2 className="mt-4 text-4xl font-black leading-tight">Find a free slot for your next match.</h2>
             <p className="mt-2 max-w-md text-emerald-50/90">Create a free account, pick a time, and pay online. Your booking is confirmed as soon as payment is checked.</p>
             <div className="mt-6 flex flex-wrap gap-3"><Link href="/turfs" className="btn-primary">Browse turfs <ArrowRight size={16} /></Link><Link href="/register" className="btn-ghost !border-white/30 !bg-white/10 !text-white">Create free account</Link></div>
           </div>
-        </div>
-        <div className="card p-8 sm:p-10">
+        </div></div>
+        <div className="card shine overflow-hidden p-8 sm:p-10">
           <span className="chip">Contact us</span>
           <h2 className="mt-3 text-3xl font-black">Send us a message</h2>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600 dark:text-emerald-100/70">

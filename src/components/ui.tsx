@@ -16,10 +16,15 @@ export function Tilt({ children, className = "" }: { children: ReactNode; classN
   return <div className="tilt-wrap"><div ref={ref} onMouseMove={onMove} onMouseLeave={reset} className={`tilt ${className}`}>{children}</div></div>;
 }
 export function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: ReactNode; sub?: string }) {
-  return <div className="mx-auto mb-10 max-w-2xl text-center">
-    <span className="chip">{eyebrow}</span>
-    <h2 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl">{title}</h2>
-    {sub && <p className="mt-3 text-slate-600 dark:text-emerald-100/70">{sub}</p>}
+  return <div className="reveal mx-auto mb-12 max-w-3xl text-center">
+    <span className="inline-flex items-center gap-3 text-[11px] font-black uppercase tracking-[.28em] text-nest-700 dark:text-nest-200">
+      <span className="h-px w-10 bg-gradient-to-r from-transparent to-nest-400" />
+      <span className="chip !px-4 !py-1.5 !text-[11px] uppercase tracking-[.18em]">{eyebrow}</span>
+      <span className="h-px w-10 bg-gradient-to-l from-transparent to-nest-400" />
+    </span>
+    <h2 className="mt-5 text-4xl font-black leading-[1.04] tracking-[-.035em] sm:text-5xl">{title}</h2>
+    {sub && <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-emerald-100/72 sm:text-lg">{sub}</p>}
+    <span className="mx-auto mt-6 block h-1.5 w-24 rounded-full bg-gradient-to-r from-transparent via-nest-400 to-transparent shadow-[0_0_24px_rgba(101,214,30,.55)]" />
   </div>;
 }
 export function Stars({ value }: { value: number }) {
@@ -48,28 +53,32 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
   </div>;
 }
 export function EmptyState({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
-  return <div className="card mx-auto max-w-lg p-10 text-center"><Inbox className="mx-auto text-nest-500" size={44} />
-    <h3 className="mt-4 text-xl font-bold">{title}</h3>{sub && <p className="mt-2 text-sm text-slate-600 dark:text-emerald-100/70">{sub}</p>}
-    {action && <div className="mt-6">{action}</div>}</div>;
+  return <div className="card shine mx-auto max-w-lg overflow-hidden p-10 text-center">
+    <span className="grad-bg mx-auto grid h-20 w-20 place-items-center rounded-[1.7rem] text-nest-200 shadow-2xl"><Inbox size={38} /></span>
+    <h3 className="relative mt-6 text-2xl font-black tracking-tight">{title}</h3>{sub && <p className="relative mt-2 text-sm leading-relaxed text-slate-600 dark:text-emerald-100/70">{sub}</p>}
+    {action && <div className="relative mt-7">{action}</div>}</div>;
 }
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return <div className="card mx-auto max-w-lg border-rose-200 p-10 text-center dark:border-rose-400/20" role="alert">
-    <AlertTriangle className="mx-auto text-rose-500" size={44} /><h3 className="mt-4 text-xl font-bold">Something went wrong</h3>
-    <p className="mt-2 text-sm text-slate-600 dark:text-emerald-100/70">{message}</p>
-    {onRetry && <button onClick={onRetry} className="btn-primary mt-6">Try again</button>}</div>;
+    <span className="mx-auto grid h-20 w-20 place-items-center rounded-[1.7rem] bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-2xl"><AlertTriangle size={38} /></span>
+    <h3 className="relative mt-6 text-2xl font-black tracking-tight">Something went wrong</h3>
+    <p className="relative mt-2 text-sm leading-relaxed text-slate-600 dark:text-emerald-100/70">{message}</p>
+    {onRetry && <button onClick={onRetry} className="btn-primary relative mt-7">Try again</button>}</div>;
 }
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   if (!open) return null;
   return <div className="fixed inset-0 z-[80] flex items-end justify-center bg-nest-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-    <div className="fade-up max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl dark:bg-[#0a2e1e] sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-      <div className="mb-5 flex items-start justify-between gap-4"><h3 className="text-2xl font-black">{title}</h3>
-        <button onClick={onClose} aria-label="Close dialog" className="rounded-full bg-slate-100 p-2 transition hover:rotate-90 dark:bg-white/10"><X size={18} /></button></div>
+    <div className="fade-up gradient-frame max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-[2.4rem] bg-white p-6 shadow-2xl dark:bg-[#0a2e1e] sm:rounded-[2.4rem] sm:p-8" onClick={(e) => e.stopPropagation()}>
+      <div className="relative mb-6 flex items-start justify-between gap-4 border-b border-emerald-900/10 pb-5 dark:border-white/10"><div><span className="chip">TurfNest</span><h3 className="mt-3 text-3xl font-black tracking-tight">{title}</h3></div>
+        <button onClick={onClose} aria-label="Close dialog" className="rounded-full bg-nest-50 p-2.5 shadow-sm transition hover:rotate-90 hover:bg-nest-100 dark:bg-white/10"><X size={18} /></button></div>
       {children}
     </div></div>;
 }
 export function StatCard({ icon, label, value, hint }: { icon: ReactNode; label: string; value: ReactNode; hint?: string }) {
-  return <Tilt><div className="card h-full p-5"><div className="lift">
-    <div className="flex items-center justify-between"><span className="rounded-2xl bg-gradient-to-br from-nest-700 to-nest-400 p-2.5 text-white shadow-lg shadow-emerald-900/25">{icon}</span>{hint && <span className="text-xs font-semibold text-slate-500 dark:text-emerald-100/60">{hint}</span>}</div>
-    <p className="mt-4 text-3xl font-black">{value}</p><p className="mt-1 text-sm font-medium text-slate-600 dark:text-emerald-100/70">{label}</p>
+  return <Tilt className="h-full"><div className="card shine h-full overflow-hidden p-6"><div className="lift relative">
+    <span className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-nest-300/25 blur-2xl" />
+    <div className="relative flex items-center justify-between"><span className="grad-bg rounded-[1.25rem] p-3 text-nest-200 shadow-[0_18px_34px_-18px_rgba(11,81,50,.85)]">{icon}</span>{hint && <span className="chip">{hint}</span>}</div>
+    <p className="relative mt-6 text-4xl font-black tracking-[-.04em]">{value}</p><p className="relative mt-1.5 text-sm font-bold text-slate-600 dark:text-emerald-100/70">{label}</p>
+    <span className="relative mt-5 block h-1 w-16 rounded-full bg-gradient-to-r from-nest-500 to-lime-300" />
   </div></div></Tilt>;
 }

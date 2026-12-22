@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 export const metadata = { title: "Page not found" };
 export default function NotFound() {
-  return <section className="mx-auto max-w-2xl px-4 py-24 text-center">
-    <Image src="/turfnest-logo.webp" alt="TurfNest" width={1000} height={652} className="mx-auto h-28 w-auto rounded-3xl bg-white object-contain px-3 py-2 shadow-xl ring-1 ring-emerald-900/10" />
+  return <section className="premium-section mx-auto max-w-3xl px-4 py-24 text-center">
+    <Image src="/turfnest-logo.webp" alt="TurfNest" width={1000} height={652} className="gradient-frame mx-auto h-32 w-auto bg-white object-contain px-3 py-2 shadow-2xl" />
     <Compass className="floaty mx-auto mt-6 text-nest-500" size={48} />
     <p className="grad-text mt-6 text-7xl font-black">404</p>
     <h1 className="mt-3 text-3xl font-black">This pitch doesn&apos;t exist</h1>

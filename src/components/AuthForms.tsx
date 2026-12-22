@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, UserRound } from "lucide-react";
+import { BadgeCheck, CalendarCheck2, Eye, EyeOff, Loader2, ShieldCheck, UserRound } from "lucide-react";
 import { Logo } from "./Navbar";
 import { apiPost } from "@/lib/api";
 import type { Role, User } from "@/lib/types";
@@ -29,13 +29,31 @@ export function GoogleButton() {
     Continue with Google</button>;
 }
 function Shell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
-  return <section className="relative overflow-hidden px-4 py-14 sm:px-6">
+  return <section className="premium-section relative overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
     <div className="orb -left-20 top-10 h-72 w-72 bg-nest-300/35" /><div className="orb -right-16 bottom-0 h-80 w-80 bg-lime-300/25" />
-    <div className="card fade-up relative mx-auto max-w-md p-8 sm:p-10">
-      <div className="flex justify-center"><Logo large /></div>
-      <h1 className="mt-5 text-center text-3xl font-black">{title}</h1>
-      <p className="mt-2 text-center text-sm text-slate-600 dark:text-emerald-100/70">{sub}</p>
-      {children}
+    <div className="gradient-frame fade-up relative mx-auto max-w-5xl">
+      <div className="card grid overflow-hidden lg:grid-cols-[.92fr_1.08fr]">
+        <aside className="auth-visual pitch-lines relative overflow-hidden p-8 text-white sm:p-11">
+          <div className="relative flex h-full min-h-[320px] flex-col">
+            <div className="w-fit rounded-[1.7rem] bg-white p-2 shadow-2xl"><Logo large /></div>
+            <span className="mt-10 w-fit rounded-full border border-white/18 bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-[.2em] text-nest-100 backdrop-blur">Book · Play · Repeat</span>
+            <h2 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-.04em] sm:text-5xl">Your next match starts in the nest.</h2>
+            <p className="mt-4 max-w-md leading-relaxed text-emerald-50/86">Real grounds, live slots and server-verified payments — for players, owners and the admin.</p>
+            <ul className="mt-auto space-y-3 pt-10 text-sm font-bold">
+              {[[CalendarCheck2, "Live slot availability"], [ShieldCheck, "No double bookings"], [BadgeCheck, "Admin-approved turfs"]].map(([Icon, label]) => {
+                const I = Icon as typeof CalendarCheck2;
+                return <li key={label as string} className="flex items-center gap-3 rounded-2xl border border-white/14 bg-white/10 px-4 py-3 backdrop-blur-xl"><I size={18} className="text-nest-200" />{label as string}</li>;
+              })}
+            </ul>
+          </div>
+        </aside>
+        <div className="relative p-8 sm:p-11">
+          <span className="chip">Secure account</span>
+          <h1 className="mt-4 text-4xl font-black tracking-[-.035em]">{title}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-emerald-100/70">{sub}</p>
+          {children}
+        </div>
+      </div>
     </div></section>;
 }
 export function LoginForm() {
@@ -87,7 +105,7 @@ export function RegisterForm() {
   };
   const roleCard = (value: "player" | "owner", title: string, desc: string) => (
     <button type="button" onClick={() => setRole(value)} aria-pressed={role === value}
-      className={`rounded-3xl p-4 text-left ring-2 transition ${role === value ? "bg-nest-50 ring-nest-500 dark:bg-nest-200/10" : "ring-emerald-900/10 hover:ring-nest-300 dark:ring-white/10"}`}>
+      className={`shine relative overflow-hidden rounded-[1.7rem] p-5 text-left ring-2 transition duration-300 hover:-translate-y-1 ${role === value ? "bg-gradient-to-br from-nest-50 to-lime-50 shadow-xl ring-nest-500 dark:from-nest-200/12 dark:to-lime-300/8" : "bg-white/55 ring-emerald-900/10 hover:ring-nest-300 dark:bg-white/4 dark:ring-white/10"}`}>
       <UserRound size={20} className="text-nest-600 dark:text-nest-300" />
       <span className="mt-2 block font-black">{title}</span><span className="mt-0.5 block text-xs text-slate-600 dark:text-emerald-100/65">{desc}</span></button>);
   return <Shell title="Join the nest" sub="Create your account as a player or a turf owner. Admin accounts are seeded by the platform.">

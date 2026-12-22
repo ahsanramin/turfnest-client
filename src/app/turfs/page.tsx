@@ -47,7 +47,7 @@ function TurfsInner() {
   return <>
     <PageHero eyebrow="All turfs & courts" title={<>Find your <span className="grad-text">home ground</span></>} sub="Server-side search, filters, sorting and pagination — live availability on every listing." />
     <section className="mx-auto max-w-7xl px-4 sm:px-6">
-      <div className="glass sticky top-20 z-30 rounded-3xl p-4">
+      <div className="glass gradient-frame sticky top-20 z-30 rounded-[2rem] p-4 sm:p-5">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto]">
           <label className="relative"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search name or keyword…" className="input !pl-11" aria-label="Search turfs" /></label>
@@ -61,7 +61,7 @@ function TurfsInner() {
           <button onClick={reset} className="btn-ghost !px-4" aria-label="Reset filters"><RotateCcw size={16} /> Reset</button>
         </div>
       </div>
-      <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-emerald-100/70"><SlidersHorizontal size={15} />
+      <p className="mt-7 flex w-fit items-center gap-2 rounded-full border border-emerald-900/10 bg-white/75 px-5 py-2.5 text-sm font-black text-slate-700 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-emerald-100/80"><SlidersHorizontal size={15} />
         {loading ? "Searching the nest…" : `${total} turf${total === 1 ? "" : "s"} found · page ${page} of ${totalPages}`}</p>
       <div className="mt-6">
         {loading ? <SkeletonCards count={6} />
@@ -69,7 +69,7 @@ function TurfsInner() {
           : turfs.length === 0 ? <EmptyState title="No turfs match those filters" sub="Try a different sport, area or a higher max price." action={<button onClick={reset} className="btn-primary">Clear filters</button>} />
           : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{turfs.map((t) => <TurfCard key={t.id || t._id} turf={t} onQuickView={setQuick} />)}</div>}
       </div>
-      {!loading && !error && totalPages > 1 && <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
+      {!loading && !error && totalPages > 1 && <nav className="glass mx-auto mt-12 flex w-fit items-center justify-center gap-2 rounded-full p-2" aria-label="Pagination">
         <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="btn-ghost !px-4 !py-2.5 disabled:opacity-40" aria-label="Previous page"><ChevronLeft size={16} /></button>
         {Array.from({ length: totalPages }).map((_, i) => (
           <button key={i} onClick={() => setPage(i + 1)} aria-current={page === i + 1 ? "page" : undefined}
@@ -79,8 +79,8 @@ function TurfsInner() {
     </section>
     <Modal open={!!quick} onClose={() => setQuick(null)} title={quick?.title || "Turf"}>
       {quick && <div>
-        <div className="overflow-hidden rounded-3xl">{/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={turfImage(quick)} alt={quick.title} className="h-60 w-full object-cover" /></div>
+        <div className="gradient-frame"><div className="relative overflow-hidden rounded-[2rem]">{/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={turfImage(quick)} alt={quick.title} className="h-72 w-full object-cover" /></div></div>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <span className="chip">{titleCase(quick.sport || "Turf")}</span>
           <span className="chip"><MapPin size={12} /> {quick.area || quick.location || "Dhaka"}</span>

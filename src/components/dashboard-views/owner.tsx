@@ -73,11 +73,11 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
     {view === "turfs" && <Section id="turfs" title="My turfs" action={<button onClick={() => openForm()} className="btn-ghost !py-2.5 text-sm"><Plus size={15} /> New turf</button>}>
       <ListState loading={turfs.loading} error={turfs.error} empty="No turfs yet — add your first ground" onRetry={turfs.reload}>
         {turfs.items.length > 0 && <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{turfs.items.map((t) => (
-          <article key={turfId(t)} className="card overflow-hidden">
-            <div className="relative h-40">{/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={turfImage(t)} alt={t.title} className="h-full w-full object-cover" />
+          <article key={turfId(t)} className="card shine group overflow-hidden">
+            <div className="relative h-48 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={turfImage(t)} alt={t.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
               <span className="absolute left-3 top-3"><StatusBadge status={t.status || "pending"} /></span></div>
-            <div className="p-5"><h3 className="line-clamp-1 font-black">{t.title}</h3>
+            <div className="relative p-6"><h3 className="line-clamp-1 text-lg font-black tracking-tight">{t.title}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/70">{t.area || t.location} · {money(turfPrice(t))}/hour · {turfBookings(t)} bookings</p>
               <div className="mt-4 flex gap-2">
                 <button onClick={() => openForm(t)} className="btn-ghost flex-1 !py-2 text-sm"><Pencil size={14} /> Edit</button>

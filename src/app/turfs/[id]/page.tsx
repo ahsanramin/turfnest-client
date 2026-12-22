@@ -121,27 +121,27 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
   if (error || !turf) return <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6"><ErrorState message={error || "Turf not found."} onRetry={load} /></div>;
   const rules = Array.isArray(turf.rules) ? turf.rules : turf.rules ? [turf.rules] : ["Arrive 10 minutes before your slot.", "Only turf shoes / non-marking soles on the surface.", "Cancellation follows the policy in your dashboard."];
 
-  return <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+  return <section className="premium-section mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
     <Link href="/turfs" className="inline-flex items-center gap-2 font-semibold text-nest-700 dark:text-nest-200"><ArrowLeft size={16} /> All turfs</Link>
     <div className="mt-6 grid gap-8 lg:grid-cols-[1.55fr_1fr]">
       <div>
-        <div className="relative overflow-hidden rounded-[2rem] shadow-2xl">
+        <div className="gradient-frame"><div className="shine relative overflow-hidden rounded-[2.4rem] shadow-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={images[photo]} alt={turf.title} className="h-[420px] w-full object-cover" />
+          <img src={images[photo]} alt={turf.title} className="h-[500px] w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-nest-950/70 via-transparent to-transparent" />
           <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white">
             <div><span className="chip !bg-white/90">{titleCase(turf.sport || "Turf")}</span>
-              <h1 className="mt-2 text-3xl font-black sm:text-4xl">{turf.title || turf.name}</h1>
+              <h1 className="mt-3 text-4xl font-black tracking-[-.035em] sm:text-5xl">{turf.title || turf.name}</h1>
               <p className="mt-1 inline-flex items-center gap-1.5 text-emerald-50/90"><MapPin size={15} /> {turf.location || turf.area || "Dhaka"}</p></div>
-            <span className="glass rounded-2xl px-4 py-2 font-black text-white"><Star size={15} className="mr-1 inline fill-amber-400 text-amber-400" />{turfRating(turf).toFixed(1)} · {turfBookings(turf).toLocaleString()} bookings</span>
+            <span className="glass rounded-[1.4rem] px-5 py-3 font-black text-white"><Star size={15} className="mr-1 inline fill-amber-400 text-amber-400" />{turfRating(turf).toFixed(1)} · {turfBookings(turf).toLocaleString()} bookings</span>
           </div>
-        </div>
+        </div></div>
         {images.length > 1 && <div className="mt-3 grid grid-cols-4 gap-3">{images.slice(0, 4).map((src, i) => (
           <button key={src + i} onClick={() => setPhoto(i)} aria-label={`Photo ${i + 1}`} className={`overflow-hidden rounded-2xl ring-offset-2 transition ${photo === i ? "ring-4 ring-nest-400" : "opacity-75 hover:opacity-100"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" className="h-20 w-full object-cover" /></button>))}</div>}
 
-        <div className="card mt-8 p-7">
-          <h2 className="text-2xl font-black">About this ground</h2>
+        <div className="card shine mt-8 overflow-hidden p-7 sm:p-9">
+          <span className="chip relative">Ground profile</span><h2 className="relative mt-4 text-3xl font-black tracking-tight">About this ground</h2>
           <p className="mt-3 leading-relaxed text-slate-600 dark:text-emerald-100/75">{turf.description || "Playing surface with floodlights, changing rooms and space for your whole squad."}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <span className="chip">{titleCase(turf.surfaceType || turf.surface_type || "Artificial grass")}</span>
@@ -156,11 +156,11 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
           <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-emerald-100/75">{rules.map((r) => <li key={r} className="flex gap-2.5"><ShieldCheck size={17} className="mt-0.5 shrink-0 text-nest-500" />{r}</li>)}</ul>
         </div>
 
-        <div className="card mt-8 p-7">
-          <h2 className="text-2xl font-black">Player reviews</h2>
+        <div className="card shine mt-8 overflow-hidden p-7 sm:p-9">
+          <span className="chip relative">Real player reviews</span><h2 className="relative mt-4 text-3xl font-black tracking-tight">Player reviews</h2>
           {reviews.length === 0 ? <p className="mt-3 text-slate-600 dark:text-emerald-100/70">No reviews yet — be the first to rate this ground after your match.</p>
             : <div className="mt-5 space-y-4">{reviews.map((r) => (
-              <div key={r.id || r._id} className="rounded-3xl bg-nest-50 p-5 dark:bg-white/5">
+              <div key={r.id || r._id} className="rounded-[1.7rem] border border-emerald-900/8 bg-gradient-to-br from-nest-50 to-white p-6 shadow-sm dark:border-white/8 dark:from-white/6 dark:to-white/3">
                 <div className="flex items-center justify-between gap-3"><p className="font-bold">{r.name || personName(r.user || r.player)}</p><Stars value={Number(r.rating || 5)} /></div>
                 <p className="mt-2 text-sm text-slate-600 dark:text-emerald-100/75">{r.comment || r.text}</p>
                 {r.createdAt && <p className="mt-2 text-xs text-slate-400">{fmtDate(r.createdAt)}</p>}</div>))}</div>}
@@ -176,19 +176,19 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
 
       {/* Booking panel */}
       <aside className="h-fit lg:sticky lg:top-24">
-        <div className="card overflow-hidden">
-          <div className="grad-bg p-6 text-white">
-            <p><span className="text-4xl font-black">{money(turfPrice(turf))}</span><span className="text-emerald-50/85"> /hour</span></p>
+        <div className="card shine overflow-hidden">
+          <div className="grad-bg pitch-lines relative p-7 text-white">
+            <p className="relative"><span className="text-5xl font-black tracking-tight">{money(turfPrice(turf))}</span><span className="text-emerald-50/85"> /hour</span></p>
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-emerald-50/90"><ShieldCheck size={15} className="text-nest-200" /> Server-verified payment · no double booking</p>
           </div>
-          <div className="p-6">
+          <div className="relative p-7">
             <label className="label" htmlFor="date"><CalendarDays size={15} className="mr-1 inline" /> Choose a date</label>
             <input id="date" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} className="input" />
             <p className="label mt-5">Available slots {slotLoading && <Loader2 size={14} className="ml-1 inline animate-spin" />}</p>
             <div className="grid grid-cols-3 gap-2" role="listbox" aria-label="Time slots">
               {HOURS.map((h) => { const taken = booked.has(h) || isPast(h); return (
                 <button key={h} disabled={taken} onClick={() => setSelected(h)} aria-selected={selected === h}
-                  className={`rounded-2xl px-2 py-2.5 text-sm font-bold transition ${taken ? "cursor-not-allowed bg-slate-100 text-slate-400 line-through dark:bg-white/5 dark:text-white/30"
+                  className={`rounded-2xl px-2 py-3 text-sm font-black shadow-sm transition duration-300 ${taken ? "cursor-not-allowed bg-slate-100 text-slate-400 line-through dark:bg-white/5 dark:text-white/30"
                     : selected === h ? "grad-bg text-white shadow-lg shadow-emerald-900/30"
                     : "bg-nest-50 text-nest-800 ring-1 ring-nest-200 hover:-translate-y-0.5 hover:ring-nest-400 dark:bg-white/5 dark:text-nest-200 dark:ring-white/10"}`}>
                   {hh(h)}</button>); })}
@@ -204,14 +204,14 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
     </div>
 
     {similar.length > 0 && <div className="mt-16">
-      <h2 className="text-3xl font-black">Similar <span className="grad-text">grounds</span></h2>
+      <span className="chip">Keep exploring</span><h2 className="mt-4 text-4xl font-black tracking-tight">Similar <span className="grad-text">grounds</span></h2>
       <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{similar.map((t) => <TurfCard key={turfId(t)} turf={t} />)}</div>
     </div>}
     {similar.length === 0 && <div className="mt-16"><EmptyState title="More grounds coming soon" sub="New turfs are approved by the admin every week." /></div>}
 
     <Modal open={modal} onClose={() => setModal(false)} title="Confirm your booking">
       <form onSubmit={book} className="space-y-4">
-        <div className="rounded-3xl bg-nest-50 p-5 dark:bg-white/5">
+        <div className="rounded-[1.7rem] border border-emerald-900/8 bg-gradient-to-br from-nest-50 to-white p-6 dark:border-white/8 dark:from-white/6 dark:to-white/3">
           <p className="font-black">{turf.title}</p>
           <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/75">{fmtDate(date)} · {selected !== null ? `${hh(selected)}–${hh(selected + 1)}` : ""} · {money(turfPrice(turf))}</p>
         </div>

@@ -20,21 +20,21 @@ export function DashboardShell({ role, title, sub, children }: { role: Role; tit
   const { user, logout } = useAuth(); const router = useRouter(); const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return <PrivateRoute roles={[role]}>
-    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6">
+    <div className="dashboard-shell mx-auto flex max-w-[92rem] gap-6 px-4 py-8 sm:px-6 lg:py-10">
       <aside className={`${open ? "fixed inset-y-0 left-0 z-[70] w-72 p-4" : "hidden"} lg:sticky lg:top-24 lg:block lg:h-fit lg:w-64 lg:shrink-0`}>
-        <div className="card h-full p-5 lg:h-auto">
-          <div className="mb-5 flex justify-center"><Logo /></div>
+        <div className="card dashboard-sidebar shine h-full overflow-hidden p-5 lg:h-auto">
+          <div className="relative mb-6 flex justify-center rounded-[1.7rem] bg-white p-2 shadow-lg ring-1 ring-emerald-900/8"><Logo /></div>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
-              {user?.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.image} alt="" className="h-12 w-12 rounded-2xl object-cover" />
-                : <span className="grad-bg grid h-12 w-12 place-items-center rounded-2xl text-lg font-black text-nest-200">{user?.name?.[0] || "T"}</span>}
+              {user?.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.image} alt="" className="h-14 w-14 rounded-[1.2rem] object-cover ring-2 ring-nest-300" />
+                : <span className="grad-bg grid h-14 w-14 place-items-center rounded-[1.2rem] text-lg font-black text-nest-200 shadow-xl">{user?.name?.[0] || "T"}</span>}
               <div className="min-w-0"><p className="truncate font-black">{user?.name}</p><span className="chip mt-0.5">{titleCase(user?.role)}</span></div>
             </div>
             <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
           </div>
           <nav className="mt-6 space-y-1" aria-label="Dashboard">
             {MENUS[role].map(([label, href]) => { const active = pathname === href; return (
-              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${active ? "grad-bg text-white shadow-lg" : "hover:bg-nest-50 hover:text-nest-800 dark:hover:bg-white/5 dark:hover:text-nest-200"}`}>
+              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`dashboard-nav-link flex items-center gap-3 rounded-[1.15rem] px-4 py-3 text-sm font-black transition duration-300 hover:translate-x-1 ${active ? "grad-bg text-white shadow-[0_18px_36px_-20px_rgba(11,81,50,.9)]" : "hover:bg-nest-50 hover:text-nest-800 dark:hover:bg-white/5 dark:hover:text-nest-200"}`}>
                 <LayoutDashboard size={15} className={active ? "text-white" : "text-nest-500"} />{label}</Link>); })}
           </nav>
           <div className="mt-6 border-t border-emerald-900/10 pt-4 dark:border-white/10">
@@ -45,19 +45,21 @@ export function DashboardShell({ role, title, sub, children }: { role: Role; tit
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-4">
-          <div><h1 className="text-3xl font-black tracking-tight sm:text-4xl">{title}</h1>
-            <p className="mt-1.5 text-slate-600 dark:text-emerald-100/70">{sub}</p></div>
-          <button onClick={() => setOpen(true)} className="btn-ghost !px-4 lg:hidden" aria-label="Open dashboard menu"><Menu size={17} /> Menu</button>
-        </div>
+        <div className="grad-bg pitch-lines premium-panel relative overflow-hidden rounded-[2.2rem] p-7 text-white sm:p-9">
+          <div className="relative flex items-start justify-between gap-4"><div><span className="rounded-full border border-white/18 bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-[.2em] text-nest-100 backdrop-blur">{titleCase(role)} workspace</span><h1 className="mt-4 text-4xl font-black tracking-[-.04em] sm:text-5xl">{title}</h1>
+            <p className="mt-2 max-w-2xl text-emerald-50/86">{sub}</p></div>
+          <button onClick={() => setOpen(true)} className="btn-ghost relative !border-white/25 !bg-white/12 !px-4 !text-white lg:hidden" aria-label="Open dashboard menu"><Menu size={17} /> Menu</button>
+        </div></div>
         <div className="mt-8 space-y-10">{children}</div>
       </div>
     </div>
   </PrivateRoute>;
 }
 export function Section({ id, title, children, action }: { id: string; title: string; children: ReactNode; action?: ReactNode }) {
-  return <section id={id} className="scroll-mt-28">
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-black">{title}</h2>{action}</div>{children}</section>;
+  return <section id={id} className="reveal scroll-mt-28">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div><span className="chip">TurfNest dashboard</span><h2 className="mt-3 text-3xl font-black tracking-[-.03em]">{title}</h2></div>{action}
+    </div>{children}</section>;
 }
 /** Fetch a list from the first endpoint that answers; exposes reload for mutations. */
 export function useList<T>(paths: string[], enabled = true) {
@@ -82,23 +84,23 @@ export function ListState({ loading, error, empty, onRetry, children }: { loadin
 export const ICONS = { Bell, CalendarCheck2, CreditCard, Trophy, UserRound, Users, Wallet };
 export const CHART_COLORS = ["#2f8f10", "#b7f34a", "#0b5132", "#65d61e", "#f59e0b", "#0ea5e9"];
 export function BarPanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
-  return <div className="card p-5"><h3 className="font-black">{title}</h3>
-    <div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%">
+  return <div className="card chart-card shine overflow-hidden p-6"><div className="relative flex items-center justify-between gap-3"><h3 className="text-lg font-black tracking-tight">{title}</h3><span className="chip">Live data</span></div>
+    <div className="relative mt-5 h-72"><ResponsiveContainer width="100%" height="100%">
       <BarChart data={data}><CartesianGrid strokeDasharray="3 3" opacity={0.25} /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} allowDecimals={false} />
         <Tooltip /><Bar dataKey="value" radius={[8, 8, 0, 0]}>{data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}</Bar></BarChart>
     </ResponsiveContainer></div></div>;
 }
 export function AreaPanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
-  return <div className="card p-5"><h3 className="font-black">{title}</h3>
-    <div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%">
+  return <div className="card chart-card shine overflow-hidden p-6"><div className="relative flex items-center justify-between gap-3"><h3 className="text-lg font-black tracking-tight">{title}</h3><span className="chip">Live data</span></div>
+    <div className="relative mt-5 h-72"><ResponsiveContainer width="100%" height="100%">
       <AreaChart data={data}><defs><linearGradient id="nestFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#65d61e" stopOpacity={0.55} /><stop offset="100%" stopColor="#65d61e" stopOpacity={0.05} /></linearGradient></defs>
         <CartesianGrid strokeDasharray="3 3" opacity={0.25} /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} />
         <Tooltip /><Area type="monotone" dataKey="value" stroke="#2f8f10" strokeWidth={3} fill="url(#nestFill)" /></AreaChart>
     </ResponsiveContainer></div></div>;
 }
 export function PiePanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
-  return <div className="card p-5"><h3 className="font-black">{title}</h3>
-    <div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%">
+  return <div className="card chart-card shine overflow-hidden p-6"><div className="relative flex items-center justify-between gap-3"><h3 className="text-lg font-black tracking-tight">{title}</h3><span className="chip">Live data</span></div>
+    <div className="relative mt-5 h-72"><ResponsiveContainer width="100%" height="100%">
       <PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={92} paddingAngle={3}>
         {data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}</Pie><Tooltip /></PieChart>
     </ResponsiveContainer></div>
@@ -145,8 +147,8 @@ export function NotificationsList({ items, reload }: { items: NotificationItem[]
     catch { try { await apiPatch(`/notifications/${n.id || n._id}`, { isRead: true }); reload(); } catch { toast.error("Could not mark as read."); } }
   };
   return <div className="space-y-3">{items.map((n) => { const unread = !(n.isRead ?? n.is_read); return (
-    <div key={n.id || n._id} className={`card flex items-start gap-4 p-5 ${unread ? "ring-2 ring-nest-300 dark:ring-nest-500/50" : "opacity-80"}`}>
-      <span className="grad-bg shrink-0 rounded-2xl p-2.5 text-nest-200"><Bell size={18} /></span>
+    <div key={n.id || n._id} className={`card shine flex items-start gap-4 overflow-hidden p-6 ${unread ? "ring-2 ring-nest-400/60" : "opacity-85"}`}>
+      <span className="grad-bg relative grid h-12 w-12 shrink-0 place-items-center rounded-[1.1rem] text-nest-200 shadow-xl"><Bell size={19} /></span>
       <div className="min-w-0 flex-1"><p className="font-bold">{n.title || titleCase(n.type || "Notification")}</p>
         <p className="mt-0.5 text-sm text-slate-600 dark:text-emerald-100/70">{n.message}</p>
         <p className="mt-1 text-xs text-slate-400">{fmtDate(n.createdAt)}</p></div>
@@ -169,7 +171,7 @@ export function ProfileForm() {
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not update profile."); }
     finally { setBusy(false); }
   };
-  return <form onSubmit={submit} className="card grid gap-4 p-6 sm:grid-cols-2">
+  return <form onSubmit={submit} className="card shine grid gap-5 overflow-hidden p-7 sm:grid-cols-2 sm:p-9">
     <div><label className="label" htmlFor="p-name">Full name</label><input id="p-name" name="name" required defaultValue={user.name} className="input" /></div>
     <div><label className="label" htmlFor="p-email">Email</label><input id="p-email" value={user.email} disabled className="input opacity-60" /></div>
     <div><label className="label" htmlFor="p-phone">Phone</label><input id="p-phone" name="phone" defaultValue={user.phone || ""} className="input" placeholder="01XXXXXXXXX" /></div>

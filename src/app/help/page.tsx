@@ -16,19 +16,19 @@ export default function HelpPage() {
   return <><PageHero eyebrow="Help centre" title={<>How can we <span className="grad-text">help you play?</span></>} sub="Guides for booking, payments, accounts and owner tools." />
     <section className="mx-auto max-w-7xl px-4 sm:px-6">
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{TOPICS.map(([Icon, t, d]) => (
-        <Tilt key={t} className="h-full"><div className="card h-full p-6">
-          <span className="grad-bg inline-grid place-items-center rounded-2xl p-3 text-nest-200 shadow-lg"><Icon size={22} /></span>
+        <Tilt key={t} className="h-full"><div className="card shine h-full overflow-hidden p-7">
+          <span className="grad-bg relative inline-grid place-items-center rounded-[1.25rem] p-3.5 text-nest-200 shadow-xl"><Icon size={22} /></span>
           <h2 className="mt-4 font-black">{t}</h2><p className="mt-2 text-sm text-slate-600 dark:text-emerald-100/70">{d}</p></div></Tilt>))}
       </div>
       <h2 className="mt-16 text-center text-3xl font-black">Frequently asked questions</h2>
       <div className="mx-auto mt-8 max-w-3xl space-y-3">{FAQS.map((f, i) => (
-        <div key={f.q} className="card overflow-hidden">
-          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold">{f.q}
+        <div key={f.q} className={`card faq-card overflow-hidden ${open === i ? "ring-2 ring-nest-400/50" : ""}`}>
+          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="relative flex w-full items-center justify-between gap-4 p-6 text-left font-black">{f.q}
             <ChevronDown className={`shrink-0 transition ${open === i ? "rotate-180" : ""}`} /></button>
-          {open === i && <p className="fade-up px-5 pb-5 text-sm leading-relaxed text-slate-600 dark:text-emerald-100/75">{f.a}</p>}
+          {open === i && <p className="fade-up relative px-6 pb-6 text-sm leading-7 text-slate-600 dark:text-emerald-100/75">{f.a}</p>}
         </div>))}
       </div>
-      <div className="grad-bg mt-14 rounded-[2.5rem] p-10 text-center text-white">
+      <div className="grad-bg pitch-lines premium-panel mt-16 rounded-[2.8rem] p-10 text-center text-white sm:p-14">
         <Search className="mx-auto text-nest-200" size={32} />
         <h2 className="mt-3 text-3xl font-black">Still stuck?</h2>
         <p className="mx-auto mt-2 max-w-lg text-emerald-50/90">Message the admin directly — a human (and fellow player) will sort it out.</p>

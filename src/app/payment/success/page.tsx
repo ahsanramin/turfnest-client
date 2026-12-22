@@ -27,11 +27,11 @@ function SuccessInner() {
   }, [params]);
   return <section className="relative overflow-hidden px-4 py-24 text-center">
     <div className="orb left-1/2 top-6 h-72 w-72 -translate-x-1/2 bg-nest-300/35" />
-    <div className="card fade-up relative mx-auto max-w-lg p-10">
+    <div className="card shine fade-up relative mx-auto max-w-xl overflow-hidden p-10 sm:p-12">
       {state === "checking" && <Loader2 className="mx-auto animate-spin text-nest-600 dark:text-nest-300" size={60} />}
       {state === "paid" && <BadgeCheck className="floaty mx-auto text-nest-500" size={64} />}
       {state === "failed" && <AlertTriangle className="mx-auto text-rose-500" size={60} />}
-      <h1 className="mt-6 text-3xl font-black">{state === "checking" ? "Verifying payment…" : state === "paid" ? "Payment successful!" : "Verification failed"}</h1>
+      <h1 className="relative mt-7 text-4xl font-black tracking-tight">{state === "checking" ? "Verifying payment…" : state === "paid" ? "Payment successful!" : "Verification failed"}</h1>
       <p className="mt-3 text-slate-600 dark:text-emerald-100/75">{message}</p>
       {state !== "checking" && <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href={user ? dashboardPath(user.role) : "/login"} className="btn-primary">Go to my dashboard</Link>

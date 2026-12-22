@@ -70,11 +70,11 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
     {view === "approvals" && <Section id="approvals" title={`Turf approvals${pendingTurfs.length ? ` (${pendingTurfs.length} waiting)` : ""}`}>
       <ListState loading={turfs.loading} error={turfs.error} empty="No turfs submitted yet" onRetry={turfs.reload}>
         {turfs.items.length > 0 && <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{turfs.items.map((t) => (
-          <article key={turfId(t)} className="card overflow-hidden">
-            <div className="relative h-40">{/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={turfImage(t)} alt={t.title} className="h-full w-full object-cover" />
+          <article key={turfId(t)} className="card shine group overflow-hidden">
+            <div className="relative h-48 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={turfImage(t)} alt={t.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
               <span className="absolute left-3 top-3"><StatusBadge status={t.status || "pending"} /></span></div>
-            <div className="p-5"><h3 className="line-clamp-1 font-black">{t.title}</h3>
+            <div className="relative p-6"><h3 className="line-clamp-1 text-lg font-black tracking-tight">{t.title}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/70">{titleCase(t.sport)} · {t.area || t.location} · {money(turfPrice(t))}/hour</p>
               <p className="text-xs text-slate-400">Owner: {typeof t.owner === "object" ? t.owner?.name || t.owner?.email : t.owner || "—"}</p>
               {(t.status || "pending").toLowerCase() === "pending" && <div className="mt-4 flex gap-2">
