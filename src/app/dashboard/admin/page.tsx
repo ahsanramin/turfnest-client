@@ -15,13 +15,13 @@ export default function AdminDashboard() {
   const pendingTurfs = turfs.items.filter((t) => (t.status || "pending").toLowerCase() === "pending");
 
   const setRole = (u: User, role: Role) => mutate(`${u.name} is now ${role}.`, async () => {
-    try { await apiPatch(`/users/${u.id || u._id}/role`, { role }); }
-    catch { await apiPatch(`/users/${u.id || u._id}`, { role }); }
+    try { await apiPatch(`/admin/users/${u.id || u._id}/role`, { role }); }
+    catch { await apiPatch(`/admin/users/${u.id || u._id}`, { role }); }
   }, users.reload);
   const toggleBlock = (u: User) => { const blocked = !(u.isBlocked ?? u.is_blocked);
     mutate(blocked ? `${u.name} blocked.` : `${u.name} unblocked.`, async () => {
-      try { await apiPatch(`/users/${u.id || u._id}/block`, { isBlocked: blocked }); }
-      catch { await apiPatch(`/users/${u.id || u._id}`, { isBlocked: blocked, is_blocked: blocked }); }
+      try { await apiPatch(`/admin/users/${u.id || u._id}/block`, { isBlocked: blocked }); }
+      catch { await apiPatch(`/admin/users/${u.id || u._id}`, { isBlocked: blocked, is_blocked: blocked }); }
     }, users.reload); };
   const decideTurf = (t: Turf, status: "approved" | "rejected") => mutate(
     status === "approved" ? `"${t.title}" is live.` : `"${t.title}" rejected.`, async () => {
