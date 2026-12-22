@@ -7,10 +7,32 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://turfnest-client.vercel.app"),
   title: { default: "TurfNest — Book. Play. Repeat.", template: "%s · TurfNest" },
   description: "Book turfs and courts in Bangladesh. See free slots, pay online, and manage bookings from player, owner and admin dashboards.",
   keywords: ["turf booking", "futsal", "football turf Dhaka", "box cricket", "court booking", "TurfNest"],
-  openGraph: { title: "TurfNest — Book. Play. Repeat.", description: "Book floodlit turfs and courts in under a minute.", type: "website" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+    shortcut: ["/favicon.ico"],
+  },
+  openGraph: {
+    title: "TurfNest — Book. Play. Repeat.",
+    description: "Book floodlit turfs and courts in under a minute.",
+    type: "website",
+    url: "https://turfnest-client.vercel.app",
+    siteName: "TurfNest",
+    images: [{ url: "/turfnest-og.jpg", width: 1200, height: 630, alt: "TurfNest logo — Book. Play. Repeat." }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TurfNest — Book. Play. Repeat.",
+    description: "Book floodlit turfs and courts in under a minute.",
+    images: ["/turfnest-og.jpg"],
+  },
 };
 // Runs before paint: restores the persisted theme (default dark, the premium look).
 const themeScript = `try{var t=localStorage.getItem('turfnest-theme');if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}`;

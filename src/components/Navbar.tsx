@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut, Menu, Moon, Sun, Trophy, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Moon, Sun, X } from "lucide-react";
 import { dashboardPath, useAuth } from "./AuthProvider";
 
 const LINKS = [["Home", "/"], ["Turfs", "/turfs"], ["About", "/about"], ["Blog", "/blog"], ["Contact", "/contact"], ["Help", "/help"]] as const;
@@ -17,10 +18,19 @@ export function ThemeToggle() {
   };
   return <button onClick={toggle} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} className="rounded-full border border-emerald-900/10 bg-white/70 p-2.5 transition hover:rotate-12 dark:border-white/15 dark:bg-white/5">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>;
 }
-export function Logo() {
-  return <Link href="/" className="flex items-center gap-2.5" aria-label="TurfNest home">
-    <span className="grad-bg grid h-11 w-11 place-items-center rounded-2xl text-nest-200 shadow-lg shadow-emerald-900/30"><Trophy size={22} /></span>
-    <span className="text-xl font-black tracking-tight">Turf<span className="grad-text">Nest</span><span className="block text-[10px] font-bold uppercase tracking-[.22em] text-slate-500 dark:text-emerald-100/60">Book · Play · Repeat</span></span>
+export function Logo({ large = false }: { large?: boolean }) {
+  return <Link href="/" className="group relative inline-flex shrink-0 items-center" aria-label="TurfNest home">
+    {/* Premium emerald glow behind the brand mark */}
+    <span aria-hidden="true" className={`absolute inset-0 rounded-[1.4rem] bg-gradient-to-r from-emerald-400/50 via-lime-300/40 to-emerald-600/50 blur-md transition duration-500 group-hover:opacity-100 ${large ? "opacity-80" : "opacity-45"}`} />
+    {/* Gradient ring frame */}
+    <span className="relative block rounded-[1.35rem] bg-gradient-to-br from-lime-300 via-emerald-500 to-emerald-900 p-[2px] shadow-xl shadow-emerald-950/30 transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-2xl group-hover:shadow-emerald-900/40">
+      <span className="relative block overflow-hidden rounded-[1.25rem] bg-white px-2.5 py-1.5">
+        <Image src="/turfnest-logo.webp" alt="TurfNest — Book. Play. Repeat." width={1000} height={652} priority={!large} className={`${large ? "h-24 sm:h-28" : "h-14 sm:h-16"} w-auto object-contain transition duration-500 group-hover:scale-[1.04]`} />
+        {/* Glass shine sweep on hover */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 -translate-x-[130%] bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[130%]" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-1 h-px bg-gradient-to-r from-transparent via-emerald-300/80 to-transparent" />
+      </span>
+    </span>
   </Link>;
 }
 export default function Navbar() {

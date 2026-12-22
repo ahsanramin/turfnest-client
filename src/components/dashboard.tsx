@@ -8,6 +8,7 @@ import { Bell, CalendarCheck2, CreditCard, LayoutDashboard, LogOut, Menu, Trophy
 import { apiPatch, apiPost, apiPut, apiTry, asList } from "@/lib/api";
 import { bookingTurfTitle, fmtDate, money, personName, titleCase, type Booking, type NotificationItem, type Payment, type Role } from "@/lib/types";
 import { PrivateRoute, useAuth } from "./AuthProvider";
+import { Logo } from "./Navbar";
 import { EmptyState, ErrorState, StatusBadge } from "./ui";
 
 export const MENUS: Record<Role, [string, string][]> = {
@@ -22,6 +23,7 @@ export function DashboardShell({ role, title, sub, children }: { role: Role; tit
     <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6">
       <aside className={`${open ? "fixed inset-y-0 left-0 z-[70] w-72 p-4" : "hidden"} lg:sticky lg:top-24 lg:block lg:h-fit lg:w-64 lg:shrink-0`}>
         <div className="card h-full p-5 lg:h-auto">
+          <div className="mb-5 flex justify-center"><Logo /></div>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               {user?.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.image} alt="" className="h-12 w-12 rounded-2xl object-cover" />

@@ -3,7 +3,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, ShieldCheck, Trophy, UserRound } from "lucide-react";
+import { Eye, EyeOff, Loader2, UserRound } from "lucide-react";
+import { Logo } from "./Navbar";
 import { apiPost } from "@/lib/api";
 import type { Role, User } from "@/lib/types";
 import { dashboardPath, useAuth } from "./AuthProvider";
@@ -31,7 +32,7 @@ function Shell({ title, sub, children }: { title: string; sub: string; children:
   return <section className="relative overflow-hidden px-4 py-14 sm:px-6">
     <div className="orb -left-20 top-10 h-72 w-72 bg-nest-300/35" /><div className="orb -right-16 bottom-0 h-80 w-80 bg-lime-300/25" />
     <div className="card fade-up relative mx-auto max-w-md p-8 sm:p-10">
-      <span className="grad-bg mx-auto grid h-14 w-14 place-items-center rounded-2xl text-nest-200 shadow-lg"><Trophy size={26} /></span>
+      <div className="flex justify-center"><Logo large /></div>
       <h1 className="mt-5 text-center text-3xl font-black">{title}</h1>
       <p className="mt-2 text-center text-sm text-slate-600 dark:text-emerald-100/70">{sub}</p>
       {children}

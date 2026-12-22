@@ -1,9 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 export const metadata = { title: "Page not found" };
 export default function NotFound() {
   return <section className="mx-auto max-w-2xl px-4 py-24 text-center">
-    <Compass className="floaty mx-auto text-nest-500" size={64} />
+    <Image src="/turfnest-logo.webp" alt="TurfNest" width={1000} height={652} className="mx-auto h-28 w-auto rounded-3xl bg-white object-contain px-3 py-2 shadow-xl ring-1 ring-emerald-900/10" />
+    <Compass className="floaty mx-auto mt-6 text-nest-500" size={48} />
     <p className="grad-text mt-6 text-7xl font-black">404</p>
     <h1 className="mt-3 text-3xl font-black">This pitch doesn&apos;t exist</h1>
     <p className="mt-3 text-slate-600 dark:text-emerald-100/70">The page you&apos;re looking for may have moved, or the slot was never here.</p>
