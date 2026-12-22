@@ -46,7 +46,7 @@ listings, manages roles and watches every payment.
 | `/turfs/[id]` | Gallery, facilities, rules, date + slot availability, booking modal → Stripe, reviews, similar turfs |
 | `/coaches` · `/plans` · `/articles` · `/articles/[slug]` | Experts, pricing and the Nest Journal |
 | `/about` · `/contact` · `/help` · `/privacy` · `/terms` | Company & legal pages |
-| `/login` · `/register` | Email/password, player/owner choice, one-click demo logins, Google button |
+| `/login` · `/register` | Email/password, player/owner choice, Google button |
 | `/auth/google/callback` | Exchanges the Google code via the API |
 | `/payment/success?session_id=…` | Server-side Stripe verification result |
 | `/dashboard` | Redirects to the signed-in role's dashboard |
