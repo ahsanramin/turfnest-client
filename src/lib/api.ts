@@ -45,5 +45,5 @@ export function paginationOf(raw: unknown, fallbackTotal: number) {
   const p = (o.pagination || o.meta || {}) as Record<string, number>;
   const d = (o.data || {}) as Record<string, unknown>;
   const dp = (d.pagination || d.meta || {}) as Record<string, number>;
-  return { totalPages: Number(p.totalPages || dp.totalPages || 1), total: Number(p.total || dp.total || fallbackTotal) };
+  return { totalPages: Number(p.totalPages || dp.totalPages || o.totalPages || d.totalPages || 1), total: Number(p.total || dp.total || o.total || d.total || fallbackTotal) };
 }
