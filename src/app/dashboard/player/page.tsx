@@ -9,8 +9,8 @@ import { AreaPanel, BookingsTable, DashboardShell, ListState, NotificationsList,
 import { Modal, StatCard } from "@/components/ui";
 
 export default function PlayerDashboard() {
-  const bookings = useList<Booking>(["/bookings/my", "/bookings/me", "/dashboard/player/bookings"]);
-  const payments = useList<Payment>(["/payments/my", "/payments/me"]);
+  const bookings = useList<Booking>(["/bookings/mine", "/bookings/me", "/dashboard/player/bookings"]);
+  const payments = useList<Payment>(["/payments/mine", "/payments/me"]);
   const notifications = useList<NotificationItem>(["/notifications", "/notifications/my"]);
   const [reviewFor, setReviewFor] = useState<Booking | null>(null);
   const [rating, setRating] = useState(5);

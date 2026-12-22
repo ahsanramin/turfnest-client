@@ -10,9 +10,9 @@ import { Modal, StatCard, StatusBadge } from "@/components/ui";
 
 const csv = (v: FormDataEntryValue | null) => String(v || "").split(",").map((s) => s.trim()).filter(Boolean);
 export default function OwnerDashboard() {
-  const turfs = useList<Turf>(["/turfs/my", "/turfs/owner/my", "/dashboard/owner/turfs"]);
+  const turfs = useList<Turf>(["/turfs/mine", "/turfs/owner/my", "/dashboard/owner/turfs"]);
   const requests = useList<Booking>(["/bookings/owner", "/bookings/requests", "/dashboard/owner/bookings"]);
-  const payments = useList<Payment>(["/payments/owner", "/payments/my"]);
+  const payments = useList<Payment>(["/payments/owner", "/payments/mine"]);
   const notifications = useList<NotificationItem>(["/notifications", "/notifications/my"]);
   const [editing, setEditing] = useState<Turf | null>(null);
   const [formOpen, setFormOpen] = useState(false);

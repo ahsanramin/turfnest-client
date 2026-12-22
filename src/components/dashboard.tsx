@@ -158,8 +158,8 @@ export function ProfileForm() {
     const payload = { name: String(fd.get("name")), phone: String(fd.get("phone") || ""), image: String(fd.get("image") || "") };
     try {
       let data: unknown;
-      try { data = (await apiPatch("/users/me", payload)).data; }
-      catch { data = (await apiPut("/users/me", payload)).data; }
+      try { data = (await apiPatch("/auth/me", payload)).data; }
+      catch { data = (await apiPut("/auth/me", payload)).data; }
       const updated = ((data as { user?: object })?.user || data || {}) as object;
       setUser({ ...user, ...updated, ...payload });
       toast.success("Profile updated.");
