@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, LogOut, Menu, Moon, Sun, Trophy, X } from "lucide-react";
 import { dashboardPath, useAuth } from "./AuthProvider";
 
-const LINKS = [["Home", "/"], ["Turfs", "/turfs"], ["About", "/about"], ["Contact", "/contact"], ["Help", "/help"]] as const;
+const LINKS = [["Home", "/"], ["Turfs", "/turfs"], ["About", "/about"], ["Blog", "/blog"], ["Contact", "/contact"], ["Help", "/help"]] as const;
 
 export function ThemeToggle() {
   const [dark, setDark] = useState(false);
