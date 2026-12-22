@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-nest-50: #eef9e8; --color-nest-100: #d9f2c8; --color-nest-200: #b7f34a;
+  --color-nest-300: #8fe63a; --color-nest-400: #65d61e; --color-nest-500: #43b50f;
+  --color-nest-600: #2f8f10; --color-nest-700: #257013; --color-nest-800: #0b5132;
+  --color-nest-900: #06281a; --color-nest-950: #04170f;
+  --font-sans: ui-sans-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+html { scroll-behavior: smooth; }
+body { @apply bg-[#f4f8f1] text-slate-900 antialiased dark:bg-nest-950 dark:text-emerald-50; font-family: var(--font-sans); }
+::selection { background: #b7f34a; color: #06281a; }
+
+/* ---------- premium surfaces ---------- */
+.glass { @apply border border-white/40 bg-white/70 shadow-[0_18px_50px_-20px_rgba(6,40,26,.45)] backdrop-blur-xl dark:border-white/10 dark:bg-white/[.06]; }
+.card { @apply rounded-3xl border border-emerald-900/10 bg-white shadow-[0_16px_44px_-22px_rgba(6,40,26,.4)] dark:border-white/10 dark:bg-white/[.05] dark:shadow-none; }
+.grad-text { @apply bg-gradient-to-r from-nest-600 via-nest-400 to-lime-400 bg-clip-text text-transparent dark:from-nest-200 dark:via-nest-300 dark:to-lime-300; }
+.grad-bg { background: linear-gradient(135deg, #06281a, #0b5132 55%, #1d7a3a); }
+.btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-nest-700 to-nest-500 px-6 py-3 font-semibold text-white shadow-lg shadow-emerald-900/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-emerald-900/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nest-400 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-full border border-emerald-900/15 bg-white/70 px-6 py-3 font-semibold text-emerald-950 backdrop-blur transition hover:-translate-y-0.5 hover:border-nest-400 dark:border-white/15 dark:bg-white/5 dark:text-emerald-50; }
+.input { @apply w-full rounded-2xl border border-emerald-900/15 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-nest-500 focus:ring-4 focus:ring-nest-300/30 dark:border-white/15 dark:bg-white/5 dark:placeholder:text-emerald-100/40; }
+.label { @apply mb-1.5 block text-sm font-semibold; }
+.chip { @apply inline-flex items-center gap-1.5 rounded-full bg-nest-100 px-3 py-1 text-xs font-bold text-nest-800 dark:bg-nest-200/15 dark:text-nest-200; }
+.badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize; }
+.table-wrap { @apply overflow-x-auto rounded-3xl border border-emerald-900/10 bg-white dark:border-white/10 dark:bg-white/[.04]; }
+table.tbl { @apply w-full min-w-[640px] text-left text-sm; }
+table.tbl th { @apply bg-nest-50 px-4 py-3 text-xs font-bold uppercase tracking-wide text-nest-800 dark:bg-white/5 dark:text-nest-200; }
+table.tbl td { @apply border-t border-emerald-900/5 px-4 py-3 align-middle dark:border-white/5; }
+
+/* ---------- 3D / motion (transform+opacity only, GPU friendly) ---------- */
+.tilt-wrap { perspective: 1100px; }
+.tilt { transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; will-change: transform; }
+.tilt:hover { box-shadow: 0 34px 64px -28px rgba(6,40,26,.55); }
+.tilt .lift { transform: translateZ(34px); }
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(22px) } to { opacity: 1; transform: none } }
+.fade-up { animation: fadeUp .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes kenburns { from { transform: scale(1.12) } to { transform: scale(1) } }
+.kenburns { animation: kenburns 7s ease-out both; }
+@keyframes shimmer { from { background-position: 200% 0 } to { background-position: -200% 0 } }
+.skeleton { background: linear-gradient(100deg, rgba(11,81,50,.08) 40%, rgba(183,243,74,.22) 50%, rgba(11,81,50,.08) 60%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.orb { @apply pointer-events-none absolute rounded-full blur-3xl; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .tilt:hover { transform: none !important; }
+}
