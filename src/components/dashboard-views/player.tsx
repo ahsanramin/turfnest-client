@@ -7,11 +7,13 @@ import { apiPatch, apiPost } from "@/lib/api";
 import { money, type Booking, type NotificationItem, type Payment } from "@/lib/types";
 import { AreaPanel, BookingsTable, DashboardShell, ListState, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, useList, BarPanel } from "@/components/dashboard";
 import { Modal, StatCard } from "@/components/ui";
+import { useAuth } from "@/components/AuthProvider";
 
 export function PlayerDashboard({ view = "overview" }: { view?: string }) {
-  const bookings = useList<Booking>(["/bookings/mine", "/bookings/me", "/dashboard/player/bookings"]);
-  const payments = useList<Payment>(["/payments/mine", "/payments/me"]);
-  const notifications = useList<NotificationItem>(["/notifications", "/notifications/my"]);
+  const { user } = useAuth(); const isPlayer = user?.role === "player";
+  const bookings = useList<Booking>(["/bookings/mine"], isPlayer);
+  const payments = useList<Payment>(["/payments/mine"], isPlayer);
+  const notifications = useList<NotificationItem>(["/notifications"], isPlayer);
   const [reviewFor, setReviewFor] = useState<Booking | null>(null);
   const [rating, setRating] = useState(5);
   const spent = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid").reduce((s, p) => s + Number(p.amount || 0), 0);

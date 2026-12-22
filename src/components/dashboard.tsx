@@ -58,15 +58,16 @@ export function Section({ id, title, children, action }: { id: string; title: st
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-black">{title}</h2>{action}</div>{children}</section>;
 }
 /** Fetch a list from the first endpoint that answers; exposes reload for mutations. */
-export function useList<T>(paths: string[]) {
+export function useList<T>(paths: string[], enabled = true) {
   const [items, setItems] = useState<T[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
   const key = paths.join("|");
   const reload = useCallback(async () => {
+    if (!enabled) { setItems([]); setError(""); setLoading(false); return; }
     setLoading(true); setError("");
     try { setItems(asList<T>(await apiTry(key.split("|")))); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not load data."); }
     finally { setLoading(false); }
-  }, [key]);
+  }, [key, enabled]);
   useEffect(() => { reload(); }, [reload]);
   return { items, loading, error, reload, setItems };
 }

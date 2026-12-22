@@ -34,9 +34,9 @@ export function PrivateRoute({ roles, children }: { roles?: Role[]; children: Re
   useEffect(() => {
     if (loading) return;
     if (!user) router.replace(`/login?next=${encodeURIComponent(pathname || "/dashboard")}`);
-    else if (roles && !roles.includes(user.role) && user.role !== "admin") router.replace(`/dashboard/${user.role}`);
+    else if (roles && !roles.includes(user.role)) router.replace(`/dashboard/${user.role}`);
   }, [loading, user, roles, router, pathname]);
-  if (loading || !user || (roles && !roles.includes(user.role) && user.role !== "admin"))
+  if (loading || !user || (roles && !roles.includes(user.role)))
     return <div className="flex min-h-[50vh] items-center justify-center gap-3 text-nest-700 dark:text-nest-200"><Loader2 className="animate-spin" /> Checking your session…</div>;
   return <>{children}</>;
 }

@@ -7,13 +7,15 @@ import { CATEGORIES } from "@/lib/data";
 import { money, turfBookings, turfId, turfImage, turfPrice, type Booking, type NotificationItem, type Payment, type Turf } from "@/lib/types";
 import { AreaPanel, BarPanel, BookingsTable, DashboardShell, ListState, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, uploadImage, useList } from "@/components/dashboard";
 import { Modal, StatCard, StatusBadge } from "@/components/ui";
+import { useAuth } from "@/components/AuthProvider";
 
 const csv = (v: FormDataEntryValue | null) => String(v || "").split(",").map((s) => s.trim()).filter(Boolean);
 export function OwnerDashboard({ view = "overview" }: { view?: string }) {
-  const turfs = useList<Turf>(["/turfs/mine", "/turfs/owner/my", "/dashboard/owner/turfs"]);
-  const requests = useList<Booking>(["/bookings/owner", "/bookings/requests", "/dashboard/owner/bookings"]);
-  const payments = useList<Payment>(["/payments/owner", "/payments/mine"]);
-  const notifications = useList<NotificationItem>(["/notifications", "/notifications/my"]);
+  const { user } = useAuth(); const isOwner = user?.role === "owner";
+  const turfs = useList<Turf>(["/turfs/mine"], isOwner);
+  const requests = useList<Booking>(["/bookings/owner"], isOwner);
+  const payments = useList<Payment>(["/payments/owner"], isOwner);
+  const notifications = useList<NotificationItem>(["/notifications"], isOwner);
   const [editing, setEditing] = useState<Turf | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [images, setImages] = useState<string[]>([]);

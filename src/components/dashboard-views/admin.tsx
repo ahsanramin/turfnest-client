@@ -4,13 +4,15 @@ import { apiPatch } from "@/lib/api";
 import { fmtDate, money, titleCase, turfId, turfImage, turfPrice, type Booking, type NotificationItem, type Payment, type Role, type Turf, type User } from "@/lib/types";
 import { AreaPanel, BarPanel, BookingsTable, DashboardShell, ListState, NotificationsList, PaymentsTable, PiePanel, ProfileForm, Section, byMonth, countBy, mutate, useList } from "@/components/dashboard";
 import { StatCard, StatusBadge } from "@/components/ui";
+import { useAuth } from "@/components/AuthProvider";
 
 export function AdminDashboard({ view = "overview" }: { view?: string }) {
-  const users = useList<User>(["/users", "/admin/users"]);
-  const turfs = useList<Turf>(["/turfs/admin/all", "/admin/turfs", "/turfs?limit=100&status=all"]);
-  const bookings = useList<Booking>(["/bookings", "/admin/bookings"]);
-  const payments = useList<Payment>(["/payments", "/admin/payments"]);
-  const notifications = useList<NotificationItem>(["/notifications", "/notifications/my"]);
+  const { user } = useAuth(); const isAdmin = user?.role === "admin";
+  const users = useList<User>(["/admin/users?limit=100"], isAdmin);
+  const turfs = useList<Turf>(["/admin/turfs?limit=100"], isAdmin);
+  const bookings = useList<Booking>(["/bookings?limit=100"], isAdmin);
+  const payments = useList<Payment>(["/payments?limit=100"], isAdmin);
+  const notifications = useList<NotificationItem>(["/notifications"], isAdmin);
   const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid").reduce((s, p) => s + Number(p.amount || 0), 0);
   const pendingTurfs = turfs.items.filter((t) => (t.status || "pending").toLowerCase() === "pending");
 
