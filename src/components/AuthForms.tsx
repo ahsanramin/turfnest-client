@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, ShieldCheck, Trophy, UserRound } from "lucide-react";
 import { apiPost } from "@/lib/api";
-import { DEMO_ACCOUNTS } from "@/lib/data";
 import type { Role, User } from "@/lib/types";
 import { dashboardPath, useAuth } from "./AuthProvider";
 
@@ -65,15 +64,6 @@ export function LoginForm() {
     </form>
     <div className="my-6 flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-slate-400"><span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />or<span className="h-px flex-1 bg-slate-200 dark:bg-white/10" /></div>
     <GoogleButton />
-    <div className="mt-7 rounded-3xl bg-nest-50 p-5 dark:bg-white/5">
-      <p className="flex items-center gap-2 text-sm font-black"><ShieldCheck size={16} className="text-nest-600 dark:text-nest-300" /> One-click demo logins</p>
-      <p className="mt-1 text-xs text-slate-600 dark:text-emerald-100/65">For examiners — credentials auto-fill and submit instantly.</p>
-      <div className="mt-4 grid grid-cols-3 gap-2">{DEMO_ACCOUNTS.map((d) => (
-        <button key={d.role} disabled={!!busy} onClick={() => { setEmail(d.email); setPassword(d.password); doLogin(d.email, d.password, d.role); }}
-          className="rounded-2xl bg-white px-2 py-3 text-sm font-bold shadow-sm ring-1 ring-emerald-900/10 transition hover:-translate-y-0.5 hover:ring-nest-400 disabled:opacity-60 dark:bg-white/10 dark:ring-white/10">
-          {busy === d.role ? <Loader2 className="mx-auto animate-spin" size={16} /> : d.label.replace("Demo ", "")}</button>))}
-      </div>
-    </div>
     <p className="mt-6 text-center text-sm text-slate-600 dark:text-emerald-100/70">New to TurfNest? <Link href="/register" className="font-bold text-nest-700 dark:text-nest-200">Create an account</Link></p>
   </Shell>;
 }
@@ -89,7 +79,7 @@ export function RegisterForm() {
     try {
       const r = await apiPost("/auth/register", { name: String(fd.get("name")), email: String(fd.get("email")), phone: String(fd.get("phone") || ""), password, role });
       try { const { token, user } = extractSession(r.data, r.raw as Record<string, unknown>); login(token, user);
-        toast.success("Account created — welcome to the nest!"); router.push(dashboardPath(user.role));
+        toast.success("Account created — welcome to TurfNest!"); router.push(dashboardPath(user.role));
       } catch { toast.success("Account created. Please login."); router.push("/login"); }
     } catch (err) { toast.error(err instanceof Error ? err.message : "Registration failed."); }
     finally { setBusy(false); }

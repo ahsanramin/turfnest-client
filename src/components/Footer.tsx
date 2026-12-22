@@ -6,10 +6,10 @@ export default function Footer() {
   return <footer className="grad-bg mt-24 text-emerald-50">
     <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
       <div><div className="[&_span]:!text-white"><Logo /></div>
-        <p className="mt-4 text-sm leading-relaxed text-emerald-100/80">Bangladesh&apos;s premium turf &amp; court booking nest. Real slots, verified payments, zero double bookings.</p>
+        <p className="mt-4 text-sm leading-relaxed text-emerald-100/80">Book turfs and courts across Bangladesh. Free slots shown up front, payments checked on the server, no double bookings.</p>
         <div className="mt-5 flex gap-2">{[Facebook, Instagram, Linkedin].map((Icon, i) => <a key={i} href="#" aria-label="Social link" className="rounded-full bg-white/10 p-2.5 transition hover:-translate-y-1 hover:bg-nest-200 hover:text-nest-900"><Icon size={17} /></a>)}</div></div>
       <nav aria-label="Explore"><h3 className="font-black">Explore</h3><ul className="mt-4 space-y-2.5 text-sm text-emerald-100/85">
-        {[["All turfs", "/turfs"], ["Coaches", "/coaches"], ["Plans", "/plans"], ["Articles", "/articles"], ["About us", "/about"], ["Contact", "/contact"], ["Help & FAQ", "/help"]].map(([l, h]) => <li key={h}><Link className="hover:text-nest-200" href={h}>{l}</Link></li>)}</ul></nav>
+        {[["All turfs", "/turfs"], ["Plans", "/plans"], ["Articles", "/articles"], ["About us", "/about"], ["Contact", "/contact"], ["Help & FAQ", "/help"]].map(([l, h]) => <li key={h}><Link className="hover:text-nest-200" href={h}>{l}</Link></li>)}</ul></nav>
       <nav aria-label="Account"><h3 className="font-black">Account</h3><ul className="mt-4 space-y-2.5 text-sm text-emerald-100/85">
         {[["Login", "/login"], ["Register", "/register"], ["Dashboard", "/dashboard"], ["Privacy policy", "/privacy"], ["Terms of service", "/terms"]].map(([l, h]) => <li key={h}><Link className="hover:text-nest-200" href={h}>{l}</Link></li>)}</ul></nav>
       <div><h3 className="font-black">Get in touch</h3><ul className="mt-4 space-y-3 text-sm text-emerald-100/85">

@@ -145,7 +145,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
 
         <div className="card mt-8 p-7">
           <h2 className="text-2xl font-black">About this ground</h2>
-          <p className="mt-3 leading-relaxed text-slate-600 dark:text-emerald-100/75">{turf.description || "Premium playing surface with floodlights, changing rooms and everything your squad needs for a proper match."}</p>
+          <p className="mt-3 leading-relaxed text-slate-600 dark:text-emerald-100/75">{turf.description || "Playing surface with floodlights, changing rooms and space for your whole squad."}</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <span className="chip">{titleCase(turf.surfaceType || turf.surface_type || "Artificial grass")}</span>
             <span className="chip">{titleCase(turf.indoorOutdoor || turf.indoor_outdoor || "Outdoor")}</span>

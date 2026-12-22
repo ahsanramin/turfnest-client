@@ -8,7 +8,7 @@ import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: { default: "TurfNest — Book. Play. Repeat.", template: "%s · TurfNest" },
-  description: "Premium turf and court booking platform for Bangladesh. Real slot availability, secure sandbox payments, and dashboards for players, owners and admins.",
+  description: "Book turfs and courts in Bangladesh. See free slots, pay online, and manage bookings from player, owner and admin dashboards.",
   keywords: ["turf booking", "futsal", "football turf Dhaka", "box cricket", "court booking", "TurfNest"],
   openGraph: { title: "TurfNest — Book. Play. Repeat.", description: "Book floodlit turfs and courts in under a minute.", type: "website" },
 };

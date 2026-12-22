@@ -23,7 +23,7 @@ export const turfPrice = (t: Turf) => Number(t.pricePerHour ?? t.price_per_hour 
 export const turfRating = (t: Turf) => Number(t.ratingAvg ?? t.rating_avg ?? t.rating ?? 0);
 export const turfBookings = (t: Turf) => Number(t.bookingCount ?? t.booking_count ?? 0);
 export const turfImage = (t: Turf) => t.images?.[0] || t.image || FALLBACK_IMG;
-export const FALLBACK_IMG = "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?q=80&w=1600&auto=format&fit=crop";
+export const FALLBACK_IMG = "https://images.unsplash.com/photo-1547347298-4074fc3086f0?q=80&w=1600&auto=format&fit=crop";
 export const money = (n?: number) => `৳${Number(n || 0).toLocaleString("en-US")}`;
 export const titleCase = (s?: string) => (s || "").replace(/[_-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 export const fmtDate = (s?: string) => { if (!s) return "—"; const d = new Date(s); return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };

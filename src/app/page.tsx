@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowRight, BadgeCheck, CalendarCheck2, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Mail, MapPin, Phone, Quote, Search, ShieldCheck, Sparkles, Star, Trophy, Users, Zap } from "lucide-react";
 import { apiGet, asList } from "@/lib/api";
-import { ADMIN_INFO, ARTICLES, CATEGORIES, COACHES, FAQS, FALLBACK_TURFS, HERO_SLIDES, PLANS, REVIEWS } from "@/lib/data";
+import { ADMIN_INFO, ARTICLES, CATEGORIES, FAQS, FALLBACK_TURFS, HERO_SLIDES, PLANS } from "@/lib/data";
 import { money, turfBookings, type Turf } from "@/lib/types";
 import { TurfCard } from "@/components/TurfCard";
 import { SectionHead, Stars, Tilt } from "@/components/ui";
@@ -35,7 +35,9 @@ export default function HomePage() {
   const [search, setSearch] = useState(""); const [sport, setSport] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
   const featured = useTurfs("featured=true&limit=6");
-  const topBooked = useTurfs("sort=popular&limit=3");
+  const popular = useTurfs("sort=popular&limit=12");
+  const featuredIds = new Set(featured.map((t) => t.id || t._id));
+  const topBooked = popular.filter((t) => !featuredIds.has(t.id || t._id));
   useEffect(() => { if (paused) return; const id = setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 5000); return () => clearInterval(id); }, [paused]);
   const goSearch = (e: FormEvent) => { e.preventDefault(); const q = new URLSearchParams(); if (search) q.set("search", search); if (sport) q.set("sport", sport); router.push(`/turfs${q.toString() ? `?${q}` : ""}`); };
   const contact = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); toast.success("Message received! We'll reply within one working day."); e.currentTarget.reset(); };
@@ -51,7 +53,7 @@ export default function HomePage() {
         </div>)}
         <div className="orb -left-24 top-24 h-72 w-72 bg-nest-300/40" /><div className="orb -right-16 bottom-24 h-80 w-80 bg-lime-300/30" />
         <div className={`${wrap} relative z-10 flex h-full flex-col items-center justify-center text-center text-white`}>
-          <span className="glass fade-up inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold text-nest-100"><Sparkles size={15} className="text-nest-200" /> Bangladesh&apos;s premium turf booking nest</span>
+          <span className="glass fade-up inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold text-nest-100"><Sparkles size={15} className="text-nest-200" /> Turf booking across Bangladesh</span>
           <h1 className="fade-up mt-6 max-w-4xl text-5xl font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl" style={{ animationDelay: ".08s" }}>
             {HERO_SLIDES[slide].title.split(" ").slice(0, -1).join(" ")} <span className="grad-text">{HERO_SLIDES[slide].title.split(" ").slice(-1)}</span>
           </h1>
@@ -80,21 +82,21 @@ export default function HomePage() {
     {/* ---------- IMPACT STATS ---------- */}
     <section className={`${wrap} relative z-10 -mt-14`}>
       <div className="glass grid grid-cols-2 gap-6 rounded-[2rem] p-8 text-center lg:grid-cols-4">
-        {[[120, "+", "Partner turfs & courts"], [25000, "+", "Matches booked"], [48000, "+", "Happy players"], [98, "%", "On-time confirmations"]].map(([n, s, l]) => (
+        {[[6, "", "Sports to book"], [3, "", "Dashboards: player, owner, admin"], [15, " min", "Slot hold while you pay"], [0, "", "Double bookings allowed"]].map(([n, s, l]) => (
           <div key={l as string}><p className="grad-text text-4xl font-black"><Counter to={n as number} suffix={s as string} /></p><p className="mt-1 text-sm font-semibold text-slate-600 dark:text-emerald-100/70">{l}</p></div>))}
       </div>
     </section>
 
     {/* ---------- FEATURED ---------- */}
     <section className={`${wrap} py-24`}>
-      <SectionHead eyebrow="Featured turfs" title={<>Hand-picked grounds, <span className="grad-text">ready tonight</span></>} sub="Admin-verified listings with premium surfaces, floodlights and honest slot availability." />
+      <SectionHead eyebrow="Featured turfs" title={<>Grounds you can <span className="grad-text">book today</span></>} sub="Every listing is checked by an admin before it appears here. Prices and free slots are shown up front." />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.slice(0, 6).map((t) => <TurfCard key={t.id || t._id} turf={t} />)}</div>
       <div className="mt-10 text-center"><Link href="/turfs" className="btn-ghost">View all turfs <ArrowRight size={16} /></Link></div>
     </section>
 
     {/* ---------- CATEGORIES ---------- */}
     <section className="bg-nest-50 py-24 dark:bg-white/[.03]"><div className={wrap}>
-      <SectionHead eyebrow="Categories" title={<>Every game has a <span className="grad-text">home here</span></>} sub="From floodlit football to rooftop box cricket — pick your sport, we will find the nest." />
+      <SectionHead eyebrow="Sports" title={<>Pick your <span className="grad-text">sport</span></>} sub="Football under floodlights, rooftop box cricket, indoor futsal — choose a sport to see grounds near you." />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{CATEGORIES.map((c) => (
         <Tilt key={c.sport}><Link href={`/turfs?sport=${c.sport}`} className="group relative block h-52 overflow-hidden rounded-3xl shadow-xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -106,31 +108,16 @@ export default function HomePage() {
       </div></div>
     </section>
 
-    {/* ---------- EXPERTS / COACHES ---------- */}
-    <section className={`${wrap} py-24`}>
-      <SectionHead eyebrow="Experts & coaches" title={<>Train with <span className="grad-text">certified coaches</span></>} sub="Book a session with licensed coaches who train at TurfNest partner grounds." />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{COACHES.map((c) => (
-        <Tilt key={c.name} className="h-full"><article className="card h-full overflow-hidden">
-          <div className="relative h-48 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={c.src} alt={c.name} loading="lazy" className="h-full w-full object-cover" />
-            <span className="chip absolute left-3 top-3 !bg-white/90">{c.sport}</span></div>
-          <div className="p-5"><h3 className="font-black">{c.name}</h3><p className="text-xs font-semibold text-nest-700 dark:text-nest-200">{c.exp}</p>
-            <p className="mt-2 line-clamp-3 text-sm text-slate-600 dark:text-emerald-100/70">{c.bio}</p>
-            <div className="mt-4 flex items-center justify-between"><Stars value={c.rating} /><span className="font-black text-nest-700 dark:text-nest-200">{money(c.price)}<span className="text-xs font-medium text-slate-500">/session</span></span></div>
-          </div></article></Tilt>))}
-      </div>
-      <div className="mt-10 text-center"><Link href="/coaches" className="btn-ghost">Meet all coaches <ArrowRight size={16} /></Link></div>
-    </section>
 
     {/* ---------- HOW IT WORKS + TRUST ---------- */}
     <section className="grad-bg relative overflow-hidden py-24 text-white">
       <div className="orb -top-20 right-0 h-80 w-80 bg-nest-200/25" />
       <div className={`${wrap} relative`}>
-        <SectionHead eyebrow="How it works" title="From search to kickoff in three steps" sub="No phone calls. No notebook promises. Just real slots and verified payments." />
+        <SectionHead eyebrow="How it works" title="Booking in three steps" sub="No phone calls and no notebook. You see the free slots, pay, and the slot is yours." />
         <div className="grid gap-6 md:grid-cols-3">
-          {[[Search, "Find your turf", "Search by sport, area and price. Every listing is admin-approved with real photos and facilities."],
-            [CalendarCheck2, "Pick a real slot", "The slot grid shows live availability. One slot, one booking — enforced by the database itself."],
-            [CreditCard, "Pay & play", "Secure Stripe sandbox checkout, verified on our server before your booking is confirmed."]].map(([Icon, t, d], i) => {
+          {[[Search, "Find your turf", "Search by sport, area and price. Listings show photos, facilities and the hourly rate."],
+            [CalendarCheck2, "Pick a real slot", "The slot grid shows what is still free. The server blocks a second booking on the same slot."],
+            [CreditCard, "Pay & play", "Pay with Stripe. Our server checks the payment before confirming your booking."]].map(([Icon, t, d], i) => {
             const I = Icon as typeof Search;
             return <Tilt key={t as string} className="h-full"><div className="glass h-full rounded-3xl p-7 !border-white/15 !bg-white/10">
               <div className="lift"><span className="inline-grid h-14 w-14 place-items-center rounded-2xl bg-nest-200 text-nest-900 shadow-lg"><I size={26} /></span>
@@ -149,27 +136,16 @@ export default function HomePage() {
 
     {/* ---------- TOP BOOKED ---------- */}
     <section className={`${wrap} py-24`}>
-      <SectionHead eyebrow="Top booked" title={<>The grounds everyone <span className="grad-text">keeps rebooking</span></>} sub="Ranked by real completed bookings on the platform." />
+      <SectionHead eyebrow="Popular" title={<>More grounds <span className="grad-text">players book</span></>} sub="Other approved grounds on TurfNest, sorted by bookings." />
       <div className="grid gap-6 md:grid-cols-3">{[...topBooked].sort((a, b) => turfBookings(b) - turfBookings(a)).slice(0, 3).map((t, i) => (
         <div key={t.id || t._id} className="relative"><span className="grad-bg absolute -left-2 -top-3 z-10 grid h-11 w-11 place-items-center rounded-2xl font-black text-nest-200 shadow-xl">#{i + 1}</span><TurfCard turf={t} /></div>))}
       </div>
     </section>
 
-    {/* ---------- TESTIMONIALS ---------- */}
-    <section className="bg-nest-50 py-24 dark:bg-white/[.03]"><div className={wrap}>
-      <SectionHead eyebrow="Testimonials" title={<>Players & owners <span className="grad-text">love the nest</span></>} />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{REVIEWS.map((r) => (
-        <Tilt key={r.name} className="h-full"><figure className="card h-full p-6"><Quote className="text-nest-400" />
-          <blockquote className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-emerald-50/85">“{r.text}”</blockquote>
-          <figcaption className="mt-5 flex items-center gap-3"><span className="grad-bg grid h-11 w-11 place-items-center rounded-full font-black text-nest-200">{r.name[0]}</span>
-            <span><span className="block font-bold">{r.name}</span><span className="block text-xs text-slate-500 dark:text-emerald-100/60">{r.role}</span></span></figcaption>
-          <div className="mt-3"><Stars value={r.rating} /></div></figure></Tilt>))}
-      </div></div>
-    </section>
 
     {/* ---------- ARTICLES ---------- */}
     <section className={`${wrap} py-24`}>
-      <SectionHead eyebrow="From the nest journal" title={<>Guides, tactics & <span className="grad-text">owner playbooks</span></>} />
+      <SectionHead eyebrow="Guides" title={<>Tips for players <span className="grad-text">and owners</span></>} />
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{ARTICLES.map((a) => (
         <Tilt key={a.slug} className="h-full"><Link href={`/articles/${a.slug}`} className="card block h-full overflow-hidden">
           <div className="h-40 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={a.src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 hover:scale-110" /></div>
@@ -183,7 +159,7 @@ export default function HomePage() {
 
     {/* ---------- PLANS ---------- */}
     <section className="bg-nest-50 py-24 dark:bg-white/[.03]"><div className={wrap}>
-      <SectionHead eyebrow="Plans" title={<>Simple plans for <span className="grad-text">players & owners</span></>} sub="Start free. Upgrade when the nest becomes your home ground." />
+      <SectionHead eyebrow="Plans" title={<>Plans for <span className="grad-text">players and owners</span></>} sub="Booking is free. Paid plans add extras for regular players and turf owners." />
       <div className="grid items-stretch gap-6 lg:grid-cols-3">{PLANS.map((p) => (
         <Tilt key={p.name} className="h-full"><div className={`relative h-full rounded-[2rem] p-8 ${p.featured ? "grad-bg text-white shadow-2xl shadow-emerald-900/40" : "card"}`}>
           {p.featured && <span className="badge absolute -top-3 left-1/2 -translate-x-1/2 bg-nest-200 px-4 py-1 text-nest-900">Most popular</span>}
@@ -197,7 +173,7 @@ export default function HomePage() {
 
     {/* ---------- FAQ ---------- */}
     <section className={`${wrap} py-24`}>
-      <SectionHead eyebrow="FAQ" title={<>Questions, <span className="grad-text">answered</span></>} />
+      <SectionHead eyebrow="FAQ" title={<>Common <span className="grad-text">questions</span></>} />
       <div className="mx-auto max-w-3xl space-y-3">{FAQS.map((f, i) => (
         <div key={f.q} className="card overflow-hidden">
           <button onClick={() => setOpenFaq(openFaq === i ? -1 : i)} aria-expanded={openFaq === i} className="flex w-full items-center justify-between gap-4 p-5 text-left font-bold">{f.q}
@@ -230,18 +206,18 @@ export default function HomePage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="relative overflow-hidden rounded-[2.5rem]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={HERO_SLIDES[3].src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img src="https://images.unsplash.com/photo-1551958219-acbc608c6377?q=80&w=1600&auto=format&fit=crop" alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-nest-950/90 via-nest-950/40 to-transparent" />
           <div className="relative flex h-full min-h-[380px] flex-col justify-end p-8 text-white sm:p-10">
             <Trophy className="text-nest-200" size={36} />
-            <h2 className="mt-4 text-4xl font-black leading-tight">Your next match is one slot away.</h2>
-            <p className="mt-2 max-w-md text-emerald-50/90">Join thousands of players booking floodlit turfs across Bangladesh — free to start, confirmed in seconds.</p>
+            <h2 className="mt-4 text-4xl font-black leading-tight">Find a free slot for your next match.</h2>
+            <p className="mt-2 max-w-md text-emerald-50/90">Create a free account, pick a time, and pay online. Your booking is confirmed as soon as payment is checked.</p>
             <div className="mt-6 flex flex-wrap gap-3"><Link href="/turfs" className="btn-primary">Browse turfs <ArrowRight size={16} /></Link><Link href="/register" className="btn-ghost !border-white/30 !bg-white/10 !text-white">Create free account</Link></div>
           </div>
         </div>
         <div className="card p-8 sm:p-10">
           <span className="chip">Contact us</span>
-          <h2 className="mt-3 text-3xl font-black">Talk to the nest</h2>
+          <h2 className="mt-3 text-3xl font-black">Send us a message</h2>
           <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600 dark:text-emerald-100/70">
             <span className="inline-flex items-center gap-1.5"><MapPin size={14} /> Dhaka, Bangladesh</span>
             <span className="inline-flex items-center gap-1.5"><Mail size={14} /> {ADMIN_INFO.email}</span>

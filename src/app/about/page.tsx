@@ -6,7 +6,7 @@ import { PageHero, Prose } from "@/components/StaticPage";
 import { StatCard } from "@/components/ui";
 export const metadata: Metadata = { title: "About TurfNest" };
 export default function AboutPage() {
-  return <><PageHero eyebrow="About TurfNest" title={<>Built so no match dies to a <span className="grad-text">double booking</span></>} sub="TurfNest brings players, turf owners and admins into one premium booking platform for Bangladesh." />
+  return <><PageHero eyebrow="About TurfNest" title={<>Built so no match dies to a <span className="grad-text">double booking</span></>} sub="TurfNest lets players book grounds, owners manage their turfs, and admins check every listing — in one place." />
   <section className="mx-auto max-w-7xl px-4 sm:px-6">
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard icon={<Trophy size={22} />} label="Partner turfs & courts" value="120+" />

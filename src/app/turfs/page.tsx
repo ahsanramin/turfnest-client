@@ -86,7 +86,7 @@ function TurfsInner() {
           <span className="chip"><MapPin size={12} /> {quick.area || quick.location || "Dhaka"}</span>
           <span className="chip"><Star size={12} className="fill-amber-400 text-amber-400" /> {turfRating(quick).toFixed(1)}</span>
         </div>
-        <p className="mt-4 text-slate-600 dark:text-emerald-100/75">{quick.description || "Premium playing surface with floodlights and player facilities."}</p>
+        <p className="mt-4 text-slate-600 dark:text-emerald-100/75">{quick.description || "Playing surface with floodlights and player facilities."}</p>
         {!!quick.facilities?.length && <div className="mt-4 flex flex-wrap gap-2">{quick.facilities.map((f) => <span key={f} className="badge bg-nest-50 text-nest-800 dark:bg-white/10 dark:text-nest-200">{f}</span>)}</div>}
         <div className="mt-6 flex items-center justify-between gap-4">
           <p><span className="text-3xl font-black text-nest-700 dark:text-nest-200">{money(turfPrice(quick))}</span><span className="text-sm text-slate-500"> /hour</span></p>
