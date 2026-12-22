@@ -1,0 +1,123 @@
+# TurfNest — Client 🏟️
+
+**Book. Play. Repeat.** — a premium turf & court booking platform for Bangladesh,
+built for the Programming Hero Web Instructor Trainee (Mentor Track) Task Assessment.
+
+Players find floodlit turfs, see **real slot availability**, pay through **Stripe
+sandbox checkout verified on the server**, and manage everything from a personal
+dashboard. Turf owners list grounds and approve requests; the admin approves
+listings, manages roles and watches every payment.
+
+![Stack](https://img.shields.io/badge/Next.js-15-black) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX%20only-blue) ![Tailwind](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8)
+
+## ✨ Highlights
+
+- **Premium 3D/interactive design** — pointer-tracked CSS 3D tilt cards, glass
+  surfaces, gradient orbs, Ken Burns hero slider (5 slides), animated counters;
+  transform/opacity only, `prefers-reduced-motion` respected.
+- **Persistent theme toggle** — dark (default) / light, restored before paint
+  from `localStorage` (`turfnest-theme`), no flash.
+- **Three role dashboards** — Player, Owner and Admin with sidebar menus,
+  Recharts analytics (area/bar/pie), tables, notifications and profile editing.
+- **Server-driven discovery** — search, sport/area/price filters, sorting and
+  pagination all happen on the API; skeleton, empty and error states included,
+  plus a quick-view modal.
+- **Honest slot grid** — booked/past hours are struck through; booking requires
+  login and returns you to the turf afterwards (`?next=`).
+- **Stripe sandbox flow** — booking → hosted Checkout → `/payment/success`
+  verifies the session **on the server** before anything is marked paid.
+  Test card: `4242 4242 4242 4242`, any future date + CVC. No real money.
+- **Google sign-in** — OAuth code flow; the browser only holds the public
+  client ID, the code is exchanged by the server.
+- **ImgBB uploads via the API** — owners upload turf images (JPG/PNG/WebP,
+  ≤5 MB, preview + remove) or paste image URLs as a fallback. The ImgBB key
+  never reaches the browser.
+
+## 🗺️ Routes
+
+| Route | What it does |
+| --- | --- |
+| `/` | Hero slider, impact stats, featured turfs, categories, coaches, how-it-works, trust strip, top booked, testimonials, articles, plans, FAQ, meet-the-admin, CTA + contact |
+| `/turfs` | Server search/filter/sort/pagination, quick-view modal |
+| `/turfs/[id]` | Gallery, facilities, rules, date + slot availability, booking modal → Stripe, reviews, similar turfs |
+| `/coaches` · `/plans` · `/articles` · `/articles/[slug]` | Experts, pricing and the Nest Journal |
+| `/about` · `/contact` · `/help` · `/privacy` · `/terms` | Company & legal pages |
+| `/login` · `/register` | Email/password, player/owner choice, one-click demo logins, Google button |
+| `/auth/google/callback` | Exchanges the Google code via the API |
+| `/payment/success?session_id=…` | Server-side Stripe verification result |
+| `/dashboard` | Redirects to the signed-in role's dashboard |
+| `/dashboard/player` | Stats + charts, bookings (cancel/review), payments, notifications, profile |
+| `/dashboard/owner` | Stats + chart, turf CRUD (ImgBB upload + URL), booking requests (approve/reject/complete), payments, notifications, profile |
+| `/dashboard/admin` | Stats + charts, users (role/block), turf approvals, all bookings, payments, notifications |
+
+## 🔐 Demo accounts (seeded on the server)
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Player | `player@turfnest.com` | `Player@123` |
+| Owner | `owner@turfnest.com` | `Owner@123` |
+| Admin | `admin@turfnest.com` | `Admin@123` |
+
+The login page has one-click demo buttons that auto-fill **and submit** these.
+
+## 🚀 Local setup
+
+```bash
+npm install
+cp .env.example .env.local   # fill in the two values below
+npm run dev                  # http://localhost:3000
+npm run build                # production build
+```
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | TurfNest API base, e.g. `http://localhost:5000/api` (no trailing slash) |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth **Web** client ID. Authorised redirect URI: `<origin>/auth/google/callback` |
+
+Only public values belong here — Stripe/ImgBB/Google secrets live on the server.
+
+## 🧠 Design decisions
+
+- **Token storage:** the JWT and basic profile are kept in `localStorage`
+  (`turfnest-token`, `turfnest-user`) so the SPA can attach
+  `Authorization: Bearer …` to every API call and private dashboards survive
+  reloads. Trade-off: localStorage is readable by any script on the origin, so
+  we keep the token short-lived on the server, never render unsanitised HTML,
+  and clear both keys on logout. An httpOnly-cookie variant is the documented
+  hardening path if the API and client share a parent domain.
+- **One slot, one booking:** the client only *displays* availability — the
+  server re-checks and a database unique constraint on (turf, date, slot)
+  guarantees exactly one winner under concurrency.
+- **Payment trust:** amounts come from the booking on the server, never the
+  browser; the success page asks the server to verify the Stripe session
+  (status, amount, currency, booking metadata) before showing "paid".
+- **TypeScript/TSX only** — zero `.js`/`.jsx` app files (only
+  `postcss.config.mjs`, as Tailwind v4 requires).
+- **Performance:** CSS-only 3D (no WebGL), lazy images, debounced search,
+  transform/opacity animations, reduced-motion support.
+
+## 🔌 API contract used by this client
+
+`POST /auth/register|login|google` · `GET /turfs?search&sport&area&maxPrice&sort&page&limit`
+· `GET /turfs/:id` · `GET /turfs/:id/availability?date=` · `GET|POST /turfs/:id/reviews`
+· `POST /bookings` · `POST /payments/checkout` · `GET /payments/verify?session_id=`
+· `GET /bookings/my|owner` · `PATCH /bookings/:id/status|cancel`
+· `GET /payments/my|owner` · `GET /notifications` · `PATCH /notifications/:id/read`
+· `PATCH /users/me` · owner: `GET /turfs/my`, `POST|PATCH|DELETE /turfs[/:id]`, `POST /upload`
+· admin: `GET /users`, `PATCH /users/:id/role|block`, `GET /turfs/admin/all`,
+`PATCH /turfs/:id/approve`, `GET /bookings`, `GET /payments`.
+
+Responses use the `{ success, message, data }` envelope; list payloads may be a
+bare array or wrapped (`items`/`turfs`/`bookings`/…), which `src/lib/api.ts`
+normalises.
+
+## 👤 Admin
+
+**Ahsan Labib Ramin** — Founder & Platform Admin · ahsanramin25@gmail.com · 01791709212
+
+## 🔮 Future scope
+
+Team rosters with split payments, recurring league bookings, push notifications,
+owner payout reports, and a React Native companion app.

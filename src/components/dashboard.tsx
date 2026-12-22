@@ -1,0 +1,192 @@
+"use client";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bell, CalendarCheck2, CreditCard, LayoutDashboard, LogOut, Menu, Trophy, UserRound, Users, Wallet, X } from "lucide-react";
+import { apiPatch, apiPost, apiPut, apiTry, asList } from "@/lib/api";
+import { bookingTurfTitle, fmtDate, money, personName, titleCase, type Booking, type NotificationItem, type Payment, type Role } from "@/lib/types";
+import { PrivateRoute, useAuth } from "./AuthProvider";
+import { EmptyState, ErrorState, StatusBadge } from "./ui";
+
+export const MENUS: Record<Role, [string, string][]> = {
+  player: [["Overview", "#overview"], ["My bookings", "#bookings"], ["Payments", "#payments"], ["Notifications", "#notifications"], ["Profile", "#profile"]],
+  owner: [["Overview", "#overview"], ["My turfs", "#turfs"], ["Booking requests", "#requests"], ["Payments", "#payments"], ["Notifications", "#notifications"], ["Profile", "#profile"]],
+  admin: [["Overview", "#overview"], ["Users", "#users"], ["Turf approvals", "#approvals"], ["All bookings", "#bookings"], ["Payments", "#payments"], ["Notifications", "#notifications"]],
+};
+export function DashboardShell({ role, title, sub, children }: { role: Role; title: string; sub: string; children: ReactNode }) {
+  const { user, logout } = useAuth(); const router = useRouter(); const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  return <PrivateRoute roles={[role]}>
+    <div className="mx-auto flex max-w-7xl gap-6 px-4 py-8 sm:px-6">
+      <aside className={`${open ? "fixed inset-y-0 left-0 z-[70] w-72 p-4" : "hidden"} lg:sticky lg:top-24 lg:block lg:h-fit lg:w-64 lg:shrink-0`}>
+        <div className="card h-full p-5 lg:h-auto">
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3">
+              {user?.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={user.image} alt="" className="h-12 w-12 rounded-2xl object-cover" />
+                : <span className="grad-bg grid h-12 w-12 place-items-center rounded-2xl text-lg font-black text-nest-200">{user?.name?.[0] || "T"}</span>}
+              <div className="min-w-0"><p className="truncate font-black">{user?.name}</p><span className="chip mt-0.5">{titleCase(user?.role)}</span></div>
+            </div>
+            <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
+          </div>
+          <nav className="mt-6 space-y-1" aria-label="Dashboard">
+            {MENUS[role].map(([label, href]) => (
+              <a key={href} href={href} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-sm font-semibold transition hover:bg-nest-50 hover:text-nest-800 dark:hover:bg-white/5 dark:hover:text-nest-200">
+                <LayoutDashboard size={15} className="text-nest-500" />{label}</a>))}
+          </nav>
+          <div className="mt-6 border-t border-emerald-900/10 pt-4 dark:border-white/10">
+            <Link href="/turfs" className="flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-sm font-semibold hover:bg-nest-50 dark:hover:bg-white/5"><Trophy size={15} className="text-nest-500" /> Browse turfs</Link>
+            <button onClick={() => { logout(); router.push("/"); }} className="flex w-full items-center gap-2.5 rounded-2xl px-4 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-400/10"><LogOut size={15} /> Logout</button>
+          </div>
+          <p className="mt-4 truncate px-4 text-xs text-slate-400">{pathname}</p>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-4">
+          <div><h1 className="text-3xl font-black tracking-tight sm:text-4xl">{title}</h1>
+            <p className="mt-1.5 text-slate-600 dark:text-emerald-100/70">{sub}</p></div>
+          <button onClick={() => setOpen(true)} className="btn-ghost !px-4 lg:hidden" aria-label="Open dashboard menu"><Menu size={17} /> Menu</button>
+        </div>
+        <div className="mt-8 space-y-10">{children}</div>
+      </div>
+    </div>
+  </PrivateRoute>;
+}
+export function Section({ id, title, children, action }: { id: string; title: string; children: ReactNode; action?: ReactNode }) {
+  return <section id={id} className="scroll-mt-28">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-2xl font-black">{title}</h2>{action}</div>{children}</section>;
+}
+/** Fetch a list from the first endpoint that answers; exposes reload for mutations. */
+export function useList<T>(paths: string[]) {
+  const [items, setItems] = useState<T[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
+  const key = paths.join("|");
+  const reload = useCallback(async () => {
+    setLoading(true); setError("");
+    try { setItems(asList<T>(await apiTry(key.split("|")))); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not load data."); }
+    finally { setLoading(false); }
+  }, [key]);
+  useEffect(() => { reload(); }, [reload]);
+  return { items, loading, error, reload, setItems };
+}
+export function ListState({ loading, error, empty, onRetry, children }: { loading: boolean; error: string; empty: string; onRetry: () => void; children: ReactNode }) {
+  if (loading) return <div className="space-y-3" aria-busy="true">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-16 rounded-3xl" />)}</div>;
+  if (error) return <ErrorState message={error} onRetry={onRetry} />;
+  if (!children) return <EmptyState title={empty} />;
+  return <>{children}</>;
+}
+export const ICONS = { Bell, CalendarCheck2, CreditCard, Trophy, UserRound, Users, Wallet };
+export const CHART_COLORS = ["#2f8f10", "#b7f34a", "#0b5132", "#65d61e", "#f59e0b", "#0ea5e9"];
+export function BarPanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
+  return <div className="card p-5"><h3 className="font-black">{title}</h3>
+    <div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%">
+      <BarChart data={data}><CartesianGrid strokeDasharray="3 3" opacity={0.25} /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} allowDecimals={false} />
+        <Tooltip /><Bar dataKey="value" radius={[8, 8, 0, 0]}>{data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}</Bar></BarChart>
+    </ResponsiveContainer></div></div>;
+}
+export function AreaPanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
+  return <div className="card p-5"><h3 className="font-black">{title}</h3>
+    <div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={data}><defs><linearGradient id="nestFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#65d61e" stopOpacity={0.55} /><stop offset="100%" stopColor="#65d61e" stopOpacity={0.05} /></linearGradient></defs>
+        <CartesianGrid strokeDasharray="3 3" opacity={0.25} /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} />
+        <Tooltip /><Area type="monotone" dataKey="value" stroke="#2f8f10" strokeWidth={3} fill="url(#nestFill)" /></AreaChart>
+    </ResponsiveContainer></div></div>;
+}
+export function PiePanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
+  return <div className="card p-5"><h3 className="font-black">{title}</h3>
+    <div className="mt-4 h-64"><ResponsiveContainer width="100%" height="100%">
+      <PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={92} paddingAngle={3}>
+        {data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}</Pie><Tooltip /></PieChart>
+    </ResponsiveContainer></div>
+    <div className="flex flex-wrap justify-center gap-3 text-xs font-semibold">{data.map((d, i) => (
+      <span key={d.name} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />{d.name}: {d.value}</span>))}</div></div>;
+}
+/** Count items by a key extractor, for charts. */
+export function countBy<T>(items: T[], key: (item: T) => string) {
+  const map = new Map<string, number>();
+  items.forEach((i) => { const k = titleCase(key(i) || "Unknown"); map.set(k, (map.get(k) || 0) + 1); });
+  return [...map.entries()].map(([name, value]) => ({ name, value }));
+}
+export function byMonth<T extends { createdAt?: string }>(items: T[], amount?: (i: T) => number) {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const map = new Map<string, number>();
+  items.forEach((i) => { const d = i.createdAt ? new Date(i.createdAt) : new Date(); if (!Number.isNaN(d.getTime())) { const k = months[d.getMonth()]; map.set(k, (map.get(k) || 0) + (amount ? amount(i) : 1)); } });
+  return months.filter((m) => map.has(m)).map((name) => ({ name, value: map.get(name) || 0 }));
+}
+export function BookingsTable({ bookings, actions }: { bookings: Booking[]; actions?: (b: Booking) => ReactNode }) {
+  if (!bookings.length) return <EmptyState title="No bookings yet" sub="When bookings appear, they will show up here with live status." />;
+  return <div className="table-wrap"><table className="tbl"><thead><tr><th>Turf</th><th>Player</th><th>Date & slot</th><th>Amount</th><th>Status</th><th>Payment</th>{actions && <th>Actions</th>}</tr></thead>
+    <tbody>{bookings.map((b) => <tr key={b.id || b._id}>
+      <td className="font-bold">{bookingTurfTitle(b)}</td>
+      <td>{personName(b.player || b.user)}</td>
+      <td>{fmtDate(b.date || b.bookingDate || b.booking_date)}<span className="block text-xs text-slate-500">{b.slot || `${b.startTime || b.start_time || ""}${b.endTime || b.end_time ? `–${b.endTime || b.end_time}` : ""}`}</span></td>
+      <td className="font-bold">{money(b.totalAmount ?? b.amount ?? b.total_amount)}</td>
+      <td><StatusBadge status={b.status} /></td>
+      <td><StatusBadge status={b.paymentStatus || b.payment_status || "pending"} /></td>
+      {actions && <td><div className="flex flex-wrap gap-2">{actions(b)}</div></td>}
+    </tr>)}</tbody></table></div>;
+}
+export function PaymentsTable({ payments }: { payments: Payment[] }) {
+  if (!payments.length) return <EmptyState title="No payments yet" sub="Verified Stripe sandbox payments will appear here." />;
+  return <div className="table-wrap"><table className="tbl"><thead><tr><th>Transaction</th><th>Payer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>{payments.map((p) => <tr key={p.id || p._id}>
+      <td className="max-w-44 truncate font-mono text-xs">{p.transactionId || p.stripeSessionId || p.id || p._id}</td>
+      <td>{personName(p.user)}</td><td className="font-bold">{money(p.amount)} <span className="text-xs text-slate-400">{(p.currency || "BDT").toUpperCase()}</span></td>
+      <td><StatusBadge status={p.status} /></td><td>{fmtDate(p.createdAt)}</td></tr>)}</tbody></table></div>;
+}
+export function NotificationsList({ items, reload }: { items: NotificationItem[]; reload: () => void }) {
+  if (!items.length) return <EmptyState title="All caught up" sub="Booking updates and platform notices will land here." />;
+  const markRead = async (n: NotificationItem) => {
+    try { await apiPatch(`/notifications/${n.id || n._id}/read`, {}); reload(); }
+    catch { try { await apiPatch(`/notifications/${n.id || n._id}`, { isRead: true }); reload(); } catch { toast.error("Could not mark as read."); } }
+  };
+  return <div className="space-y-3">{items.map((n) => { const unread = !(n.isRead ?? n.is_read); return (
+    <div key={n.id || n._id} className={`card flex items-start gap-4 p-5 ${unread ? "ring-2 ring-nest-300 dark:ring-nest-500/50" : "opacity-80"}`}>
+      <span className="grad-bg shrink-0 rounded-2xl p-2.5 text-nest-200"><Bell size={18} /></span>
+      <div className="min-w-0 flex-1"><p className="font-bold">{n.title || titleCase(n.type || "Notification")}</p>
+        <p className="mt-0.5 text-sm text-slate-600 dark:text-emerald-100/70">{n.message}</p>
+        <p className="mt-1 text-xs text-slate-400">{fmtDate(n.createdAt)}</p></div>
+      {unread && <button onClick={() => markRead(n)} className="btn-ghost shrink-0 !px-4 !py-2 text-xs">Mark read</button>}
+    </div>); })}</div>;
+}
+export function ProfileForm() {
+  const { user, setUser } = useAuth(); const [busy, setBusy] = useState(false);
+  if (!user) return null;
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); const fd = new FormData(e.currentTarget); setBusy(true);
+    const payload = { name: String(fd.get("name")), phone: String(fd.get("phone") || ""), image: String(fd.get("image") || "") };
+    try {
+      let data: unknown;
+      try { data = (await apiPatch("/users/me", payload)).data; }
+      catch { data = (await apiPut("/users/me", payload)).data; }
+      const updated = ((data as { user?: object })?.user || data || {}) as object;
+      setUser({ ...user, ...updated, ...payload });
+      toast.success("Profile updated.");
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Could not update profile."); }
+    finally { setBusy(false); }
+  };
+  return <form onSubmit={submit} className="card grid gap-4 p-6 sm:grid-cols-2">
+    <div><label className="label" htmlFor="p-name">Full name</label><input id="p-name" name="name" required defaultValue={user.name} className="input" /></div>
+    <div><label className="label" htmlFor="p-email">Email</label><input id="p-email" value={user.email} disabled className="input opacity-60" /></div>
+    <div><label className="label" htmlFor="p-phone">Phone</label><input id="p-phone" name="phone" defaultValue={user.phone || ""} className="input" placeholder="01XXXXXXXXX" /></div>
+    <div><label className="label" htmlFor="p-image">Profile image URL</label><input id="p-image" name="image" defaultValue={user.image || ""} className="input" placeholder="https://…" /></div>
+    <div className="sm:col-span-2"><button disabled={busy} className="btn-primary">{busy ? "Saving…" : "Save profile"}</button>
+      <span className="ml-3 text-sm text-slate-500">Role: <b className="capitalize">{user.role}</b></span></div>
+  </form>;
+}
+/** Upload an image through the API (server forwards to ImgBB; key stays server-side). */
+export async function uploadImage(file: File): Promise<string> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error("Only JPG, PNG or WebP images are allowed.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("Image must be 5 MB or smaller.");
+  const fd = new FormData(); fd.append("image", file);
+  const r = await apiPost<Record<string, unknown>>("/upload", fd);
+  const d = r.data as Record<string, unknown>;
+  const url = String(d.url || d.imageUrl || d.displayUrl || (d.data as Record<string, unknown>)?.url || "");
+  if (!url) throw new Error("Upload succeeded but no image URL was returned.");
+  return url;
+}
+export async function mutate(label: string, fn: () => Promise<unknown>, reload: () => void) {
+  try { await fn(); toast.success(label); reload(); }
+  catch (e) { toast.error(e instanceof Error ? e.message : "Action failed."); }
+}
