@@ -9,7 +9,7 @@ const TOPICS = [
   [CalendarCheck2, "Booking a slot", "Choose a turf, date and green slot, then confirm. Login is required to book; guests can browse freely."],
   [CreditCard, "Payments", "Checkout runs on Stripe sandbox. Test card 4242 4242 4242 4242, any future date and CVC. The server verifies every payment."],
   [ShieldCheck, "Double-booking protection", "Availability is checked on the server and locked by a database constraint — one slot, one booking, always."],
-  [UserRound, "Accounts & roles", "Players book, owners list grounds, admins approve. Use the one-click demo logins on the login page to explore each dashboard."],
+  [UserRound, "Accounts & roles", "Players book, owners list grounds, admins approve."],
 ] as const;
 export default function HelpPage() {
   const [open, setOpen] = useState(0);

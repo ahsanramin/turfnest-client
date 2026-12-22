@@ -5,30 +5,20 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowRight, BadgeCheck, CalendarCheck2, ChevronDown, ChevronLeft, ChevronRight, Clock3, CreditCard, Mail, MapPin, Phone, Quote, Search, ShieldCheck, Sparkles, Star, Trophy, Users, Zap } from "lucide-react";
 import { apiGet, asList } from "@/lib/api";
-import { ADMIN_INFO, ARTICLES, CATEGORIES, FAQS, FALLBACK_TURFS, HERO_SLIDES, PLANS } from "@/lib/data";
-import { money, turfBookings, type Turf } from "@/lib/types";
+import { ADMIN_INFO, CATEGORIES, FAQS, HERO_SLIDES } from "@/lib/data";
+import { turfBookings, type Turf } from "@/lib/types";
 import { TurfCard } from "@/components/TurfCard";
-import { SectionHead, Stars, Tilt } from "@/components/ui";
+import { EmptyState, SectionHead, Tilt } from "@/components/ui";
 
 const wrap = "mx-auto max-w-7xl px-4 sm:px-6";
 function useTurfs(query: string) {
-  const [turfs, setTurfs] = useState<Turf[]>(FALLBACK_TURFS);
+  const [turfs, setTurfs] = useState<Turf[]>([]);
   useEffect(() => { let live = true;
-    apiGet(`/turfs?${query}`).then((r) => { const list = asList<Turf>(r.data); if (live && list.length) setTurfs(list); }).catch(() => { /* showcase fallback stays */ });
+    apiGet(`/turfs?${query}`).then((r) => { const list = asList<Turf>(r.data); if (live) setTurfs(list); }).catch(() => { if (live) setTurfs([]); });
     return () => { live = false; };
   }, [query]);
   return turfs;
 }
-function Counter({ to, suffix }: { to: number; suffix: string }) {
-  const [v, setV] = useState(0);
-  useEffect(() => { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setV(to); return; }
-    const t0 = performance.now(); let raf = 0;
-    const tick = (t: number) => { const p = Math.min(1, (t - t0) / 1600); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
-  }, [to]);
-  return <>{v.toLocaleString()}{suffix}</>;
-}
-
 export default function HomePage() {
   const router = useRouter();
   const [slide, setSlide] = useState(0); const [paused, setPaused] = useState(false);
@@ -40,7 +30,7 @@ export default function HomePage() {
   const topBooked = popular.filter((t) => !featuredIds.has(t.id || t._id));
   useEffect(() => { if (paused) return; const id = setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 5000); return () => clearInterval(id); }, [paused]);
   const goSearch = (e: FormEvent) => { e.preventDefault(); const q = new URLSearchParams(); if (search) q.set("search", search); if (sport) q.set("sport", sport); router.push(`/turfs${q.toString() ? `?${q}` : ""}`); };
-  const contact = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); toast.success("Message received! We'll reply within one working day."); e.currentTarget.reset(); };
+  const contact = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const fd = new FormData(e.currentTarget); const subject = encodeURIComponent(`TurfNest message from ${String(fd.get("name") || "")}`); const body = encodeURIComponent(`${String(fd.get("message") || "")}\n\nFrom: ${String(fd.get("email") || "")}`); window.location.href = `mailto:${ADMIN_INFO.email}?subject=${subject}&body=${body}`; };
 
   return <>
     {/* ---------- HERO SLIDER ---------- */}
@@ -67,7 +57,7 @@ export default function HomePage() {
             <button className="btn-primary">Find my turf</button>
           </form>
           <div className="mt-8 flex items-center gap-4 text-sm font-semibold text-emerald-50/90">
-            <span className="inline-flex items-center gap-1.5"><Star size={15} className="fill-amber-400 text-amber-400" /> 4.9 player rating</span>
+            <span className="inline-flex items-center gap-1.5"><Star size={15} className="fill-amber-400 text-amber-400" /> Real owner listings</span>
             <span className="hidden items-center gap-1.5 sm:inline-flex"><ShieldCheck size={15} className="text-nest-200" /> No double bookings</span>
             <span className="hidden items-center gap-1.5 md:inline-flex"><Zap size={15} className="text-nest-200" /> Book in 60 seconds</span>
           </div>
@@ -79,18 +69,10 @@ export default function HomePage() {
       </div>
     </section>
 
-    {/* ---------- IMPACT STATS ---------- */}
-    <section className={`${wrap} relative z-10 -mt-14`}>
-      <div className="glass grid grid-cols-2 gap-6 rounded-[2rem] p-8 text-center lg:grid-cols-4">
-        {[[6, "", "Sports to book"], [3, "", "Dashboards: player, owner, admin"], [15, " min", "Slot hold while you pay"], [0, "", "Double bookings allowed"]].map(([n, s, l]) => (
-          <div key={l as string}><p className="grad-text text-4xl font-black"><Counter to={n as number} suffix={s as string} /></p><p className="mt-1 text-sm font-semibold text-slate-600 dark:text-emerald-100/70">{l}</p></div>))}
-      </div>
-    </section>
-
     {/* ---------- FEATURED ---------- */}
     <section className={`${wrap} py-24`}>
       <SectionHead eyebrow="Featured turfs" title={<>Grounds you can <span className="grad-text">book today</span></>} sub="Every listing is checked by an admin before it appears here. Prices and free slots are shown up front." />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.slice(0, 6).map((t) => <TurfCard key={t.id || t._id} turf={t} />)}</div>
+      {featured.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.slice(0, 6).map((t) => <TurfCard key={t.id || t._id} turf={t} />)}</div> : <EmptyState title="No turfs listed yet" sub="No approved grounds are available right now. Turf owners can register and add the first real listing." action={<Link href="/register" className="btn-primary">List your turf</Link>} />}
       <div className="mt-10 text-center"><Link href="/turfs" className="btn-ghost">View all turfs <ArrowRight size={16} /></Link></div>
     </section>
 
@@ -137,39 +119,11 @@ export default function HomePage() {
     {/* ---------- TOP BOOKED ---------- */}
     <section className={`${wrap} py-24`}>
       <SectionHead eyebrow="Popular" title={<>More grounds <span className="grad-text">players book</span></>} sub="Other approved grounds on TurfNest, sorted by bookings." />
-      <div className="grid gap-6 md:grid-cols-3">{[...topBooked].sort((a, b) => turfBookings(b) - turfBookings(a)).slice(0, 3).map((t, i) => (
+      {topBooked.length ? <div className="grid gap-6 md:grid-cols-3">{[...topBooked].sort((a, b) => turfBookings(b) - turfBookings(a)).slice(0, 3).map((t, i) => (
         <div key={t.id || t._id} className="relative"><span className="grad-bg absolute -left-2 -top-3 z-10 grid h-11 w-11 place-items-center rounded-2xl font-black text-nest-200 shadow-xl">#{i + 1}</span><TurfCard turf={t} /></div>))}
-      </div>
+      </div> : <EmptyState title="No bookings yet" sub="Popular grounds will appear here after real players book approved turfs." />}
     </section>
 
-
-    {/* ---------- ARTICLES ---------- */}
-    <section className={`${wrap} py-24`}>
-      <SectionHead eyebrow="Guides" title={<>Tips for players <span className="grad-text">and owners</span></>} />
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{ARTICLES.map((a) => (
-        <Tilt key={a.slug} className="h-full"><Link href={`/articles/${a.slug}`} className="card block h-full overflow-hidden">
-          <div className="h-40 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={a.src} alt="" loading="lazy" className="h-full w-full object-cover transition duration-700 hover:scale-110" /></div>
-          <div className="p-5"><span className="chip">{a.tag}</span><h3 className="mt-3 line-clamp-2 font-black leading-snug">{a.title}</h3>
-            <p className="mt-2 line-clamp-2 text-sm text-slate-600 dark:text-emerald-100/70">{a.excerpt}</p>
-            <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-nest-700 dark:text-nest-200"><Clock3 size={13} /> {a.mins} min read <ArrowRight size={13} /></p></div>
-        </Link></Tilt>))}
-      </div>
-      <div className="mt-10 text-center"><Link href="/articles" className="btn-ghost">All articles <ArrowRight size={16} /></Link></div>
-    </section>
-
-    {/* ---------- PLANS ---------- */}
-    <section className="bg-nest-50 py-24 dark:bg-white/[.03]"><div className={wrap}>
-      <SectionHead eyebrow="Plans" title={<>Plans for <span className="grad-text">players and owners</span></>} sub="Booking is free. Paid plans add extras for regular players and turf owners." />
-      <div className="grid items-stretch gap-6 lg:grid-cols-3">{PLANS.map((p) => (
-        <Tilt key={p.name} className="h-full"><div className={`relative h-full rounded-[2rem] p-8 ${p.featured ? "grad-bg text-white shadow-2xl shadow-emerald-900/40" : "card"}`}>
-          {p.featured && <span className="badge absolute -top-3 left-1/2 -translate-x-1/2 bg-nest-200 px-4 py-1 text-nest-900">Most popular</span>}
-          <h3 className="text-xl font-black">{p.name}</h3><p className={`mt-1 text-sm ${p.featured ? "text-emerald-50/85" : "text-slate-600 dark:text-emerald-100/70"}`}>{p.tagline}</p>
-          <p className="mt-6"><span className="text-5xl font-black">{money(p.price)}</span><span className="font-semibold opacity-70"> /{p.period}</span></p>
-          <ul className="mt-6 space-y-3 text-sm">{p.features.map((f) => <li key={f} className="flex gap-2.5"><BadgeCheck size={18} className="shrink-0 text-nest-400" />{f}</li>)}</ul>
-          <Link href={p.name.startsWith("Owner") ? "/register" : "/plans"} className={`${p.featured ? "btn-primary !bg-none !bg-nest-200 !text-nest-900" : "btn-ghost"} mt-8 w-full`}>{p.cta}</Link>
-        </div></Tilt>))}
-      </div></div>
-    </section>
 
     {/* ---------- FAQ ---------- */}
     <section className={`${wrap} py-24`}>
@@ -223,9 +177,9 @@ export default function HomePage() {
             <span className="inline-flex items-center gap-1.5"><Mail size={14} /> {ADMIN_INFO.email}</span>
             <span className="inline-flex items-center gap-1.5"><Phone size={14} /> {ADMIN_INFO.phone}</span></p>
           <form onSubmit={contact} className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div><label className="label" htmlFor="c-name">Your name</label><input id="c-name" required className="input" placeholder="Full name" /></div>
-            <div><label className="label" htmlFor="c-email">Email</label><input id="c-email" type="email" required className="input" placeholder="you@example.com" /></div>
-            <div className="sm:col-span-2"><label className="label" htmlFor="c-msg">Message</label><textarea id="c-msg" required rows={4} className="input" placeholder="How can we help?" /></div>
+            <div><label className="label" htmlFor="c-name">Your name</label><input id="c-name" name="name" required className="input" placeholder="Full name" /></div>
+            <div><label className="label" htmlFor="c-email">Email</label><input id="c-email" name="email" type="email" required className="input" placeholder="you@example.com" /></div>
+            <div className="sm:col-span-2"><label className="label" htmlFor="c-msg">Message</label><textarea id="c-msg" name="message" required rows={4} className="input" placeholder="How can we help?" /></div>
             <button className="btn-primary sm:col-span-2">Send message <ArrowRight size={16} /></button>
           </form>
         </div>

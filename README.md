@@ -41,10 +41,9 @@ listings, manages roles and watches every payment.
 
 | Route | What it does |
 | --- | --- |
-| `/` | Hero slider, impact stats, featured turfs, categories, coaches, how-it-works, trust strip, top booked, testimonials, articles, plans, FAQ, meet-the-admin, CTA + contact |
+| `/` | Hero slider, real approved turfs or empty state, categories, how-it-works, trust strip, FAQ, meet-the-admin, CTA + contact |
 | `/turfs` | Server search/filter/sort/pagination, quick-view modal |
 | `/turfs/[id]` | Gallery, facilities, rules, date + slot availability, booking modal → Stripe, reviews, similar turfs |
-| `/coaches` · `/plans` · `/articles` · `/articles/[slug]` | Experts, pricing and the Nest Journal |
 | `/about` · `/contact` · `/help` · `/privacy` · `/terms` | Company & legal pages |
 | `/login` · `/register` | Email/password, player/owner choice, Google button |
 | `/auth/google/callback` | Exchanges the Google code via the API |
@@ -62,7 +61,7 @@ listings, manages roles and watches every payment.
 | Owner | `owner@turfnest.demo` | `Owner@123` |
 | Admin | `admin@turfnest.demo` | `Admin@123` |
 
-The login page has one-click demo buttons that auto-fill **and submit** these.
+These test accounts are documented here only and are not shown on the website. No fake turfs are seeded; listings appear only after a real owner adds one and an admin approves it.
 
 ## 🚀 Local setup
 

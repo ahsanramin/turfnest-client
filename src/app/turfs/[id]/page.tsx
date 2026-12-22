@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, BadgeCheck, CalendarDays, Clock3, CreditCard, Loader2, MapPin, ShieldCheck, Star } from "lucide-react";
 import { apiGet, apiPost, apiTry, asList } from "@/lib/api";
-import { FALLBACK_TURFS } from "@/lib/data";
 import { fmtDate, money, personName, titleCase, turfBookings, turfId, turfImage, turfPrice, turfRating, type Review, type Turf } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
 import { TurfCard } from "@/components/TurfCard";
@@ -51,9 +50,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
       const t = (r.data as { turf?: Turf }).turf || r.data;
       setTurf(t);
     } catch (e) {
-      const demo = FALLBACK_TURFS.find((t) => turfId(t) === id);
-      if (demo) setTurf(demo);
-      else setError(e instanceof Error ? e.message : "Turf not found.");
+      setError(e instanceof Error ? e.message : "Turf not found.");
     } finally { setLoading(false); }
   }, [id]);
   useEffect(() => { load(); }, [load]);
@@ -63,7 +60,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
     const sport = turf.sport || turf.category || "";
     apiGet(`/turfs?sport=${encodeURIComponent(sport)}&limit=4`).then((r) => {
       if (live) setSimilar(asList<Turf>(r.data).filter((t) => turfId(t) !== id).slice(0, 3));
-    }).catch(() => { if (live) setSimilar(FALLBACK_TURFS.filter((t) => turfId(t) !== id).slice(0, 3)); });
+    }).catch(() => { if (live) setSimilar([]); });
     return () => { live = false; };
   }, [turf, id]);
 
