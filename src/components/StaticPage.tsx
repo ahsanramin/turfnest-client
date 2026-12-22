@@ -8,9 +8,15 @@ export function PageHero({ eyebrow, title, sub }: { eyebrow: string; title: Reac
     <div className="grad-bg pitch-lines page-hero-panel relative mx-auto max-w-7xl overflow-hidden rounded-[2.6rem] px-5 py-14 text-white sm:px-10 sm:py-20">
       <div className="orb -left-20 top-0 h-72 w-72 bg-nest-200/30" />
       <div className="orb -right-16 bottom-0 h-80 w-80 bg-lime-300/25" />
-      <Image src="/turfnest-logo.webp" alt="" width={1000} height={652} aria-hidden
-        className="pointer-events-none absolute -right-10 top-1/2 hidden w-72 -translate-y-1/2 rotate-[-4deg] rounded-[2rem] bg-white/95 object-contain p-3 opacity-90 shadow-2xl ring-1 ring-white/40 lg:block" />
-      <div className="relative max-w-4xl lg:pr-64">
+      <div aria-hidden className="pointer-events-none absolute -right-4 top-1/2 hidden -translate-y-1/2 rotate-[-3deg] items-center gap-4 lg:flex">
+        <span className="text-right leading-none">
+          <span className="block text-5xl font-black tracking-[-.045em] text-white drop-shadow-xl">Turf<span className="text-nest-200">Nest</span></span>
+          <span className="mt-2 block text-[10px] font-black uppercase tracking-[.34em] text-nest-100/90">Book · Play · Repeat</span>
+        </span>
+        <Image src="/turfnest-logo.webp" alt="" width={1000} height={652}
+          className="w-64 rounded-[2rem] bg-white/95 object-contain p-3 opacity-95 shadow-2xl ring-1 ring-white/40" />
+      </div>
+      <div className="relative max-w-4xl lg:pr-[30rem]">
         <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-black uppercase tracking-[.2em] text-nest-100">
           <Sparkles size={14} className="text-nest-200" /> {eyebrow}
         </span>
