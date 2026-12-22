@@ -11,9 +11,9 @@ import { PrivateRoute, useAuth } from "./AuthProvider";
 import { EmptyState, ErrorState, StatusBadge } from "./ui";
 
 export const MENUS: Record<Role, [string, string][]> = {
-  player: [["Overview", "#overview"], ["My bookings", "#bookings"], ["Payments", "#payments"], ["Notifications", "#notifications"], ["Profile", "#profile"]],
-  owner: [["Overview", "#overview"], ["My turfs", "#turfs"], ["Booking requests", "#requests"], ["Payments", "#payments"], ["Notifications", "#notifications"], ["Profile", "#profile"]],
-  admin: [["Overview", "#overview"], ["Users", "#users"], ["Turf approvals", "#approvals"], ["All bookings", "#bookings"], ["Payments", "#payments"], ["Notifications", "#notifications"]],
+  player: [["Overview", "/dashboard/player"], ["My bookings", "/dashboard/player/bookings"], ["Payments", "/dashboard/player/payments"], ["Notifications", "/dashboard/player/notifications"], ["Profile", "/dashboard/player/profile"]],
+  owner: [["Overview", "/dashboard/owner"], ["My turfs", "/dashboard/owner/turfs"], ["Booking requests", "/dashboard/owner/requests"], ["Payments", "/dashboard/owner/payments"], ["Notifications", "/dashboard/owner/notifications"], ["Profile", "/dashboard/owner/profile"]],
+  admin: [["Overview", "/dashboard/admin"], ["Users", "/dashboard/admin/users"], ["Turf approvals", "/dashboard/admin/approvals"], ["All bookings", "/dashboard/admin/bookings"], ["Payments", "/dashboard/admin/payments"], ["Notifications", "/dashboard/admin/notifications"], ["Profile", "/dashboard/admin/profile"]],
 };
 export function DashboardShell({ role, title, sub, children }: { role: Role; title: string; sub: string; children: ReactNode }) {
   const { user, logout } = useAuth(); const router = useRouter(); const pathname = usePathname();
@@ -31,9 +31,9 @@ export function DashboardShell({ role, title, sub, children }: { role: Role; tit
             <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
           </div>
           <nav className="mt-6 space-y-1" aria-label="Dashboard">
-            {MENUS[role].map(([label, href]) => (
-              <a key={href} href={href} onClick={() => setOpen(false)} className="flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-sm font-semibold transition hover:bg-nest-50 hover:text-nest-800 dark:hover:bg-white/5 dark:hover:text-nest-200">
-                <LayoutDashboard size={15} className="text-nest-500" />{label}</a>))}
+            {MENUS[role].map(([label, href]) => { const active = pathname === href; return (
+              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-sm font-semibold transition ${active ? "grad-bg text-white shadow-lg" : "hover:bg-nest-50 hover:text-nest-800 dark:hover:bg-white/5 dark:hover:text-nest-200"}`}>
+                <LayoutDashboard size={15} className={active ? "text-white" : "text-nest-500"} />{label}</Link>); })}
           </nav>
           <div className="mt-6 border-t border-emerald-900/10 pt-4 dark:border-white/10">
             <Link href="/turfs" className="flex items-center gap-2.5 rounded-2xl px-4 py-2.5 text-sm font-semibold hover:bg-nest-50 dark:hover:bg-white/5"><Trophy size={15} className="text-nest-500" /> Browse turfs</Link>
