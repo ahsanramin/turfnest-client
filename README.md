@@ -54,9 +54,9 @@ listings, manages roles and watches every payment.
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Player | `player@turfnest.com` | `Player@123` |
-| Owner | `owner@turfnest.com` | `Owner@123` |
-| Admin | `admin@turfnest.com` | `Admin@123` |
+| Player | `player@turfnest.demo` | `Player@123` |
+| Owner | `owner@turfnest.demo` | `Owner@123` |
+| Admin | `admin@turfnest.demo` | `Admin@123` |
 
 The login page has one-click demo buttons that auto-fill **and submit** these.
 

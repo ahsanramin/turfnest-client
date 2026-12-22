@@ -37,9 +37,9 @@ export const FAQS = [
   { q: "Is real money charged in checkout?", a: "No — TurfNest runs Stripe in sandbox/test mode. Use Stripe's test card 4242 4242 4242 4242 with any future date and CVC." },
 ];
 export const DEMO_ACCOUNTS = [
-  { role: "player" as const, label: "Demo Player", email: "player@turfnest.com", password: "Player@123" },
-  { role: "owner" as const, label: "Demo Owner", email: "owner@turfnest.com", password: "Owner@123" },
-  { role: "admin" as const, label: "Demo Admin", email: "admin@turfnest.com", password: "Admin@123" },
+  { role: "player" as const, label: "Demo Player", email: "player@turfnest.demo", password: "Player@123" },
+  { role: "owner" as const, label: "Demo Owner", email: "owner@turfnest.demo", password: "Owner@123" },
+  { role: "admin" as const, label: "Demo Admin", email: "admin@turfnest.demo", password: "Admin@123" },
 ];
 export const ADMIN_INFO = { name: "Ahsan Labib Ramin", role: "Founder & Platform Admin", email: "ahsanramin25@gmail.com", phone: "01791709212", bio: "Full-stack developer who built TurfNest so players never lose a match to a double-booked slot again. He reviews every turf listing and keeps the nest fair for players and owners alike." };
 
