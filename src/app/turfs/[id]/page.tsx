@@ -89,7 +89,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
     setSubmitting(true);
     try {
       const created = await apiPost<Record<string, unknown>>("/bookings", {
-        turfId: id, date, bookingDate: date, startTime: hh(selected), endTime: hh(selected + 1),
+        turfId: id, date, bookingDate: date, startTime: hh(selected), endTime: hh(selected + 1), durationHours: 1,
         slot: `${hh(selected)}-${hh(selected + 1)}`, teamSize: Number(fd.get("teamSize") || 10),
         phone: String(fd.get("phone") || ""), note: String(fd.get("note") || ""),
       });

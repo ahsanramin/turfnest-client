@@ -3,6 +3,10 @@
 **Book. Play. Repeat.** — a premium turf & court booking platform for Bangladesh,
 built for the Programming Hero Web Instructor Trainee (Mentor Track) Task Assessment.
 
+🌐 **Live client:** https://turfnest-client.vercel.app ·
+**Live server:** https://turfnest-server.vercel.app ·
+**Server repo:** https://github.com/ahsanramin/turfnest-server
+
 Players find floodlit turfs, see **real slot availability**, pay through **Stripe
 sandbox checkout verified on the server**, and manage everything from a personal
 dashboard. Turf owners list grounds and approve requests; the admin approves
@@ -100,14 +104,16 @@ Only public values belong here — Stripe/ImgBB/Google secrets live on the serve
 
 ## 🔌 API contract used by this client
 
-`POST /auth/register|login|google` · `GET /turfs?search&sport&area&maxPrice&sort&page&limit`
-· `GET /turfs/:id` · `GET /turfs/:id/availability?date=` · `GET|POST /turfs/:id/reviews`
-· `POST /bookings` · `POST /payments/checkout` · `GET /payments/verify?session_id=`
-· `GET /bookings/my|owner` · `PATCH /bookings/:id/status|cancel`
-· `GET /payments/my|owner` · `GET /notifications` · `PATCH /notifications/:id/read`
-· `PATCH /users/me` · owner: `GET /turfs/my`, `POST|PATCH|DELETE /turfs[/:id]`, `POST /upload`
-· admin: `GET /users`, `PATCH /users/:id/role|block`, `GET /turfs/admin/all`,
-`PATCH /turfs/:id/approve`, `GET /bookings`, `GET /payments`.
+`POST /auth/register|login|google` · `GET|PATCH /auth/me`
+· `GET /turfs?search&sport&area&minPrice&maxPrice&sort&page&limit`
+· `GET /turfs/:id` · `GET /turfs/:id/availability?date=` · `GET /reviews?turfId=`
+· `POST /reviews` · `POST /bookings {turfId, bookingDate, startTime, durationHours, phone}`
+· `POST /payments/checkout {bookingId}` · `POST /payments/verify {sessionId}`
+· `GET /bookings/mine|owner` · `PATCH /bookings/:id/status` · `DELETE /bookings/:id`
+· `GET /payments/mine|owner` · `GET /notifications` · `PATCH /notifications/:id/read`
+· owner: `GET /turfs/mine`, `POST|PATCH|DELETE /turfs[/:id]`, `POST /upload`
+· admin: `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/turfs?status=`,
+`GET /admin/stats`, `PATCH /turfs/:id/approve`, `GET /bookings`, `GET /payments`.
 
 Responses use the `{ success, message, data }` envelope; list payloads may be a
 bare array or wrapped (`items`/`turfs`/`bookings`/…), which `src/lib/api.ts`
