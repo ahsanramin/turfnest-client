@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Bell, CalendarCheck2, CreditCard, LayoutDashboard, LogOut, Menu, Trophy, UserRound, Users, Wallet, X } from "lucide-react";
 import { apiPatch, apiPost, apiPut, apiTry, asList } from "@/lib/api";
-import { bookingTurfTitle, fmtDate, money, personName, titleCase, type Booking, type NotificationItem, type Payment, type Role } from "@/lib/types";
+import { bookingPlayerName, bookingTurfTitle, fmtDate, money, personName, titleCase, type Booking, type NotificationItem, type Payment, type Role } from "@/lib/types";
 import { PrivateRoute, useAuth } from "./AuthProvider";
 import { Logo } from "./Navbar";
 import { EmptyState, ErrorState, StatusBadge } from "./ui";
@@ -123,8 +123,10 @@ export function BookingsTable({ bookings, actions }: { bookings: Booking[]; acti
   if (!bookings.length) return <EmptyState title="No bookings yet" sub="When bookings appear, they will show up here with live status." />;
   return <div className="table-wrap"><table className="tbl"><thead><tr><th>Turf</th><th>Player</th><th>Date & slot</th><th>Amount</th><th>Status</th><th>Payment</th>{actions && <th>Actions</th>}</tr></thead>
     <tbody>{bookings.map((b) => <tr key={b.id || b._id}>
-      <td className="font-bold">{bookingTurfTitle(b)}</td>
-      <td>{personName(b.player || b.user)}</td>
+      <td className="font-bold">{bookingTurfTitle(b)}
+        {b.reference && <span className="mt-0.5 block font-mono text-xs font-bold tracking-wider text-nest-600 dark:text-nest-300">{b.reference}</span>}
+        {b.turfArea && <span className="block text-xs font-medium text-slate-500">{b.turfArea}</span>}</td>
+      <td>{bookingPlayerName(b)}{b.playerEmail && <span className="block text-xs text-slate-500">{b.playerEmail}</span>}</td>
       <td>{fmtDate(b.date || b.bookingDate || b.booking_date)}<span className="block text-xs text-slate-500">{b.slot || `${b.startTime || b.start_time || ""}${b.endTime || b.end_time ? `–${b.endTime || b.end_time}` : ""}`}</span></td>
       <td className="font-bold">{money(b.totalAmount ?? b.amount ?? b.total_amount)}</td>
       <td><StatusBadge status={b.status} /></td>

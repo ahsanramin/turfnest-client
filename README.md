@@ -32,7 +32,12 @@ listings, manages roles and watches every payment.
   pagination all happen on the API; skeleton, empty and error states included,
   plus a quick-view modal.
 - **Honest slot grid** — booked/past hours are struck through; booking requires
-  login and returns you to the turf afterwards (`?next=`).
+  login and returns you to the turf afterwards (`?next=`). Duration is
+  **1–3 hours**, dates open **30 days** ahead, cancellation is free until
+  **24 hours** before the slot, and paid/approved bookings show a
+  `TRF-XXXXXX` reference in the dashboards. The homepage is server-rendered
+  (ISR, 60s) so real turfs appear on first paint — skeletons, never an
+  empty-state flash, while data loads.
 - **Stripe sandbox flow** — booking → hosted Checkout → `/payment/success`
   verifies the session **on the server** before anything is marked paid.
   Test card: `4242 4242 4242 4242`, any future date + CVC. No real money.

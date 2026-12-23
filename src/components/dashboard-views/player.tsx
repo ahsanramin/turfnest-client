@@ -20,8 +20,8 @@ export function PlayerDashboard({ view = "overview" }: { view?: string }) {
   const upcoming = bookings.items.filter((b) => ["pending", "approved", "confirmed", "paid"].includes((b.status || "").toLowerCase())).length;
 
   const cancel = (b: Booking) => mutate("Booking cancelled. The slot is free again.", async () => {
-    try { await apiPatch(`/bookings/${b.id || b._id}/cancel`, {}); }
-    catch { await apiPatch(`/bookings/${b.id || b._id}/status`, { status: "cancelled" }); }
+    // Server enforces the 24-hour cancellation cutoff; its message is shown as-is.
+    await apiPatch(`/bookings/${b.id || b._id}/status`, { status: "cancelled" });
   }, bookings.reload);
   const submitReview = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault(); if (!reviewFor) return;

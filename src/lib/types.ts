@@ -14,6 +14,7 @@ export interface Booking {
   date?: string; bookingDate?: string; booking_date?: string; slot?: string; startTime?: string; endTime?: string;
   start_time?: string; end_time?: string; totalAmount?: number; amount?: number; total_amount?: number;
   status?: string; paymentStatus?: string; payment_status?: string; teamSize?: number; phone?: string; note?: string; createdAt?: string;
+  reference?: string; turfName?: string; turfArea?: string; sport?: string; playerName?: string; playerEmail?: string; durationHours?: number;
 }
 export interface Payment { id: string; _id?: string; booking?: Booking | string; bookingId?: string; user?: User | string; amount?: number; currency?: string; status?: string; transactionId?: string; stripeSessionId?: string; createdAt?: string; }
 export interface Review { id: string; _id?: string; user?: User | string; player?: User | string; name?: string; rating?: number; comment?: string; text?: string; createdAt?: string; turf?: Turf | string; }
@@ -28,4 +29,8 @@ export const money = (n?: number) => `৳${Number(n || 0).toLocaleString("en-US"
 export const titleCase = (s?: string) => (s || "").replace(/[_-]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 export const fmtDate = (s?: string) => { if (!s) return "—"; const d = new Date(s); return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 export const personName = (p?: User | string) => (typeof p === "string" ? p : p?.name || p?.email || "—");
-export const bookingTurfTitle = (b: Booking) => (typeof b.turf === "object" && b.turf ? b.turf.title || b.turf.name || "Turf" : "Turf booking");
+export const bookingTurfTitle = (b: Booking) => b.turfName || (typeof b.turf === "object" && b.turf ? b.turf.title || b.turf.name || "Turf" : "Turf booking");
+export const bookingPlayerName = (b: Booking) => b.playerName || personName(b.player || b.user);
+
+export interface PublicStats { totalTurfs: number; totalPlayers: number; totalOwners: number; totalBookings: number; totalReviews: number; areas: string[]; sports: string[]; }
+export interface HomeReview { id?: string; _id?: string; playerName: string; playerImage?: string; rating: number; comment: string; turfName?: string; }
