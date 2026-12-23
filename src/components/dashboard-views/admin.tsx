@@ -112,14 +112,14 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
                 <option value="player">Player</option><option value="owner">Owner</option><option value="admin">Admin</option></select></td>
               <td><StatusBadge status={blocked ? "blocked" : "approved"} /></td>
               <td>{fmtDate(u.createdAt)}</td>
-              <td><button onClick={() => toggleBlock(u)} className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${blocked
+              <td><span className="flex flex-nowrap items-center gap-2"><button onClick={() => toggleBlock(u)} className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition ${blocked
                 ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"
                 : "bg-rose-100 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300"}`}>
                 <Ban size={12} className="mr-1 inline" />{blocked ? "Unblock" : "Block"}</button>
                 <button disabled={(u.id || u._id) === (user?.id || (user as User | null)?._id)} title={(u.id || u._id) === (user?.id || (user as User | null)?._id) ? "You cannot delete yourself" : `Delete ${u.name}`}
                   onClick={() => setDeleteTarget(u)}
-                  className="ml-2 rounded-full bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-rose-600/25 transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40">
-                  <Trash2 size={12} className="mr-1 inline" />Delete</button></td>
+                  className="shrink-0 whitespace-nowrap rounded-full bg-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-rose-600/25 transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-40">
+                  <Trash2 size={12} className="mr-1 inline" />Delete</button></span></td>
             </tr>); })}</tbody></table></div>}
       </ListState>
     </Section>}
