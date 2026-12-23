@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { CalendarCheck2, ImagePlus, Loader2, Pencil, Plus, Trash2, Trophy, Wallet } from "lucide-react";
+import { CalendarCheck2, ImagePlus, Loader2, MapPinned, Pencil, Plus, Sparkles, Trash2, Trophy, Wallet } from "lucide-react";
 import { apiDelete, apiPatch, apiPost, apiPut } from "@/lib/api";
 import { CATEGORIES } from "@/lib/data";
 import { money, turfBookings, turfId, turfImage, turfPrice, type Booking, type NotificationItem, type Payment, type Turf } from "@/lib/types";
@@ -114,34 +114,42 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
     </Section>}
     {view === "profile" && <Section id="profile" title="Profile"><ProfileForm /></Section>}
 
-    <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? "Edit turf" : "Add a new turf"}>
+    <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? "Edit turf" : "Add a new turf"} size="xl"
+      eyebrow="Owner studio" icon={<Sparkles size={22} />}
+      subtitle={editing ? "Update your ground — changes go live for players right away." : "List your ground on TurfNest. The admin approves it, then players can book every slot."}>
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
+        <p className="flex items-center gap-2.5 sm:col-span-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-nest-100 text-nest-700 ring-1 ring-nest-300/50 dark:bg-white/8 dark:text-nest-200"><Trophy size={15} /></span>
+          <span className="text-sm font-black uppercase tracking-[.16em]">Ground basics</span><span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-nest-400/60 to-transparent" /></p>
         <div className="sm:col-span-2"><label className="label" htmlFor="t-title">Turf title</label>
-          <input id="t-title" name="title" required defaultValue={editing?.title || ""} className="input" placeholder="Emerald Arena — Mirpur" /></div>
+          <input id="t-title" name="title" required defaultValue={editing?.title || ""} className="input !py-3.5" placeholder="Emerald Arena — Mirpur" /></div>
         <div><label className="label" htmlFor="t-sport">Sport</label>
-          <select id="t-sport" name="sport" defaultValue={editing?.sport || "football"} className="input">
+          <select id="t-sport" name="sport" defaultValue={editing?.sport || "football"} className="input !py-3.5">
             {CATEGORIES.map((c) => <option key={c.sport} value={c.sport}>{c.name}</option>)}</select></div>
         <div><label className="label" htmlFor="t-price">Price per hour (৳)</label>
-          <input id="t-price" name="pricePerHour" type="number" min={100} required defaultValue={editing ? turfPrice(editing) : 1500} className="input" /></div>
-        <div><label className="label" htmlFor="t-area">Area</label><input id="t-area" name="area" required defaultValue={editing?.area || ""} className="input" placeholder="Mirpur" /></div>
-        <div><label className="label" htmlFor="t-location">Full location</label><input id="t-location" name="location" required defaultValue={editing?.location || ""} className="input" placeholder="Mirpur 10, Dhaka" /></div>
-        <div><label className="label" htmlFor="t-surface">Surface</label><input id="t-surface" name="surfaceType" defaultValue={editing?.surfaceType || editing?.surface_type || "Artificial grass"} className="input" /></div>
+          <input id="t-price" name="pricePerHour" type="number" min={100} required defaultValue={editing ? turfPrice(editing) : 1500} className="input !py-3.5" /></div>
+        <p className="mt-2 flex items-center gap-2.5 sm:col-span-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-nest-100 text-nest-700 ring-1 ring-nest-300/50 dark:bg-white/8 dark:text-nest-200"><MapPinned size={15} /></span>
+          <span className="text-sm font-black uppercase tracking-[.16em]">Location & surface</span><span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-nest-400/60 to-transparent" /></p>
+        <div><label className="label" htmlFor="t-area">Area</label><input id="t-area" name="area" required defaultValue={editing?.area || ""} className="input !py-3.5" placeholder="Mirpur" /></div>
+        <div><label className="label" htmlFor="t-location">Full location</label><input id="t-location" name="location" required defaultValue={editing?.location || ""} className="input !py-3.5" placeholder="Mirpur 10, Dhaka" /></div>
+        <div><label className="label" htmlFor="t-surface">Surface</label><input id="t-surface" name="surfaceType" defaultValue={editing?.surfaceType || editing?.surface_type || "Artificial grass"} className="input !py-3.5" /></div>
         <div><label className="label" htmlFor="t-io">Indoor / outdoor</label>
-          <select id="t-io" name="indoorOutdoor" defaultValue={editing?.indoorOutdoor || editing?.indoor_outdoor || "outdoor"} className="input">
+          <select id="t-io" name="indoorOutdoor" defaultValue={editing?.indoorOutdoor || editing?.indoor_outdoor || "outdoor"} className="input !py-3.5">
             <option value="outdoor">Outdoor</option><option value="indoor">Indoor</option></select></div>
+        <p className="mt-2 flex items-center gap-2.5 sm:col-span-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-nest-100 text-nest-700 ring-1 ring-nest-300/50 dark:bg-white/8 dark:text-nest-200"><Sparkles size={15} /></span>
+          <span className="text-sm font-black uppercase tracking-[.16em]">Story, facilities & photos</span><span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-nest-400/60 to-transparent" /></p>
         <div className="sm:col-span-2"><label className="label" htmlFor="t-desc">Description</label>
-          <textarea id="t-desc" name="description" rows={3} defaultValue={editing?.description || ""} className="input" placeholder="What makes this ground special?" /></div>
+          <textarea id="t-desc" name="description" rows={3} defaultValue={editing?.description || ""} className="input !py-3.5" placeholder="What makes this ground special?" /></div>
         <div className="sm:col-span-2"><label className="label" htmlFor="t-fac">Facilities (comma separated)</label>
-          <input id="t-fac" name="facilities" defaultValue={editing?.facilities?.join(", ") || "Floodlights, Showers, Parking"} className="input" /></div>
+          <input id="t-fac" name="facilities" defaultValue={editing?.facilities?.join(", ") || "Floodlights, Showers, Parking"} className="input !py-3.5" /></div>
         <div className="sm:col-span-2"><label className="label" htmlFor="t-rules">Rules (comma separated)</label>
-          <input id="t-rules" name="rules" defaultValue={Array.isArray(editing?.rules) ? editing.rules.join(", ") : editing?.rules || ""} className="input" placeholder="Turf shoes only, Arrive 10 minutes early" /></div>
+          <input id="t-rules" name="rules" defaultValue={Array.isArray(editing?.rules) ? editing.rules.join(", ") : editing?.rules || ""} className="input !py-3.5" placeholder="Turf shoes only, Arrive 10 minutes early" /></div>
         <div className="sm:col-span-2">
           <span className="label">Images</span>
           {images.length > 0 && <div className="mb-3 flex flex-wrap gap-2">{images.map((src) => (
             <span key={src} className="relative">{/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="h-20 w-28 rounded-2xl object-cover" />
+              <img src={src} alt="" className="h-24 w-36 rounded-2xl object-cover shadow-lg ring-1 ring-nest-200/70 transition hover:scale-[1.03] dark:ring-white/10" />
               <button type="button" aria-label="Remove image" onClick={() => setImages(images.filter((i) => i !== src))}
-                className="absolute -right-2 -top-2 rounded-full bg-rose-500 p-1 text-white"><Trash2 size={12} /></button></span>))}</div>}
+                className="absolute -right-2 -top-2 rounded-full bg-rose-500 p-1.5 text-white shadow-lg transition hover:scale-110 hover:bg-rose-600"><Trash2 size={12} /></button></span>))}</div>}
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" disabled={uploading} onClick={() => fileRef.current?.click()} className="btn-ghost !py-2.5 text-sm">
               {uploading ? <Loader2 className="animate-spin" size={15} /> : <ImagePlus size={15} />} Upload via ImgBB</button>
@@ -149,9 +157,9 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
               onChange={(e) => onFile(e.target.files?.[0])} />
             <span className="text-xs text-slate-500">JPG/PNG/WebP, max 5 MB — uploaded through the API.</span>
           </div>
-          <input name="imageUrls" className="input mt-3" placeholder="…or paste image URL(s), comma separated" aria-label="Image URLs" />
+          <input name="imageUrls" className="input mt-3 !py-3.5" placeholder="…or paste image URL(s), comma separated" aria-label="Image URLs" />
         </div>
-        <button disabled={saving} className="btn-primary sm:col-span-2">{saving && <Loader2 className="animate-spin" size={16} />} {editing ? "Save changes" : "Submit for approval"}</button>
+        <button disabled={saving} className="btn-primary mt-2 !py-4 text-base sm:col-span-2">{saving && <Loader2 className="animate-spin" size={16} />} {editing ? "Save changes" : "Submit for approval"}</button>
       </form>
     </Modal>
   </DashboardShell>;

@@ -111,3 +111,24 @@ table.tbl tbody tr:hover { background: linear-gradient(90deg, rgba(183,243,74,.1
 /* Payment receipt perforation */
 .receipt-edge { border-top: 2px dashed rgb(6 40 26 / .18); }
 .dark .receipt-edge { border-top-color: rgb(255 255 255 / .18); }
+
+/* ---------- premium modal system ---------- */
+@keyframes modalBackdrop { from { opacity:0 } to { opacity:1 } }
+@keyframes modalIn { 0% { opacity:0; transform:translateY(34px) scale(.96) } 60% { opacity:1; transform:translateY(-4px) scale(1.004) } 100% { opacity:1; transform:none } }
+@keyframes modalSheet { from { opacity:.4; transform:translateY(56px) } to { opacity:1; transform:none } }
+.modal-backdrop { animation:modalBackdrop .32s ease both; background:radial-gradient(circle at 18% 0%,rgba(183,243,74,.22),transparent 30rem),radial-gradient(circle at 88% 100%,rgba(47,143,16,.28),transparent 32rem),rgba(3,19,12,.72); backdrop-filter:blur(10px) saturate(1.25); }
+.modal-panel { animation:modalIn .48s cubic-bezier(.2,.9,.25,1.08) both; }
+@media (max-width:639px) { .modal-panel { animation:modalSheet .42s cubic-bezier(.2,.9,.25,1) both; } }
+.modal-scroll { scrollbar-width:thin; scrollbar-color:rgba(101,214,30,.55) transparent; }
+.modal-scroll::-webkit-scrollbar { width:6px; }
+.modal-scroll::-webkit-scrollbar-thumb { border-radius:999px; background:linear-gradient(180deg,#65d61e,#0b5132); }
+.modal-header { position:relative; isolation:isolate; overflow:hidden; background:radial-gradient(circle at 8% 0%,rgba(183,243,74,.42),transparent 16rem),radial-gradient(circle at 96% 120%,rgba(183,243,74,.26),transparent 15rem),linear-gradient(128deg,#03130c,#06281a 42%,#0b5132 78%,#1d7a3a); }
+.modal-header::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.32; background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px); background-size:44px 44px; mask-image:radial-gradient(circle at 72% 20%,black,transparent 74%); }
+.modal-header::after { content:""; position:absolute; right:-4.5rem; top:50%; width:15rem; height:15rem; transform:translateY(-50%); border:1.5px solid rgba(183,243,74,.30); border-radius:999px; box-shadow:inset 0 0 0 2.6rem rgba(183,243,74,.045),0 0 70px rgba(101,214,30,.18); pointer-events:none; }
+.modal-close { transition:transform .35s cubic-bezier(.2,.8,.2,1),background .25s,color .25s; }
+.modal-close:hover { transform:rotate(90deg) scale(1.06); }
+.modal-close:focus-visible { outline:2px solid #b7f34a; outline-offset:3px; }
+.modal-field-panel { border:1px solid rgba(11,81,50,.10); background:linear-gradient(155deg,rgba(255,255,255,.96),rgba(238,249,232,.78)); box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 38px -30px rgba(6,40,26,.55); }
+.dark .modal-field-panel { border-color:rgba(183,243,74,.14); background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(101,214,30,.045)); box-shadow:inset 0 1px 0 rgba(255,255,255,.08); }
+.modal-perforation { background-image:linear-gradient(90deg,rgba(11,81,50,.34) 42%,transparent 42%); background-size:12px 2px; background-repeat:repeat-x; height:2px; }
+.dark .modal-perforation { background-image:linear-gradient(90deg,rgba(183,243,74,.42) 42%,transparent 42%); }

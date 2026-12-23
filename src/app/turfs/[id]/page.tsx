@@ -3,7 +3,7 @@ import { use, useCallback, useEffect, useMemo, useState, type FormEvent } from "
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, BadgeCheck, CalendarDays, Clock3, CreditCard, Loader2, MapPin, ShieldCheck, Star } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarDays, Clock3, CreditCard, Loader2, MapPin, Phone, ShieldCheck, Star, TicketCheck, Timer, Users } from "lucide-react";
 import { apiGet, apiPost, apiTry, asList } from "@/lib/api";
 import { fmtDate, money, personName, slugify, titleCase, turfBookings, turfId, turfImage, turfPrice, turfRating, type Review, type Turf } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
@@ -219,19 +219,44 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
     </div>}
     {similar.length === 0 && <div className="mt-16"><EmptyState title="More grounds coming soon" sub="New turfs are approved by the admin every week." /></div>}
 
-    <Modal open={modal} onClose={() => setModal(false)} title="Confirm your booking">
-      <form onSubmit={book} className="space-y-4">
-        <div className="rounded-[1.7rem] border border-emerald-900/8 bg-gradient-to-br from-nest-50 to-white p-6 dark:border-white/8 dark:from-white/6 dark:to-white/3">
-          <p className="font-black">{turf.title}</p>
-          <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/75">{fmtDate(date)} · {selected !== null ? `${hh(selected)}–${hh(selected + duration)}` : ""} · {duration} hour{duration > 1 ? "s" : ""} · {money(turfPrice(turf) * duration)}</p>
+    <Modal open={modal} onClose={() => setModal(false)} title="Confirm your booking" eyebrow="Match ticket" icon={<TicketCheck size={22} />} size="md"
+      subtitle="One last check — then your slot is held for 15 minutes while you pay on TurfNest.">
+      <form onSubmit={book} className="space-y-5">
+        {/* match-ticket stub */}
+        <div className="relative overflow-hidden rounded-[1.8rem] shadow-[0_30px_60px_-32px_rgba(6,40,26,.85)] ring-1 ring-nest-200/60 dark:ring-white/10">
+          <div className="grad-bg relative px-6 py-5 text-white">
+            <p className="text-[10px] font-black uppercase tracking-[.26em] text-nest-200">Your ground</p>
+            <p className="mt-1.5 break-words text-2xl font-black leading-tight tracking-[-.02em]">{turf.title}</p>
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-50/85"><MapPin size={14} className="text-nest-300" /> {turf.area || turf.location || "Dhaka"}</p>
+          </div>
+          <div className="modal-field-panel grid grid-cols-3 divide-x divide-emerald-900/8 rounded-none border-0 dark:divide-white/8">
+            {[
+              { icon: <CalendarDays size={16} />, label: "Match date", value: fmtDate(date) },
+              { icon: <Clock3 size={16} />, label: "Kick-off slot", value: selected !== null ? `${hh(selected)}–${hh(selected + duration)}` : "—" },
+              { icon: <Timer size={16} />, label: "Duration", value: `${duration} hour${duration > 1 ? "s" : ""}` },
+            ].map((r) => <div key={r.label} className="px-4 py-4 text-center sm:px-5">
+              <span className="mx-auto grid h-9 w-9 place-items-center rounded-xl bg-nest-100 text-nest-700 ring-1 ring-nest-300/50 dark:bg-white/8 dark:text-nest-200">{r.icon}</span>
+              <p className="mt-2.5 text-[9px] font-black uppercase tracking-[.2em] text-slate-500 dark:text-emerald-100/55">{r.label}</p>
+              <p className="mt-1 break-words text-sm font-black leading-snug">{r.value}</p>
+            </div>)}
+          </div>
+          <div className="modal-perforation mx-6" aria-hidden="true" />
+          <div className="modal-field-panel flex items-center justify-between gap-4 rounded-none border-0 px-6 py-4">
+            <span className="text-[10px] font-black uppercase tracking-[.24em] text-slate-500 dark:text-emerald-100/55">Total due</span>
+            <span className="text-3xl font-black tracking-[-.03em] text-nest-700 dark:text-nest-200">{money(turfPrice(turf) * duration)}</span>
+          </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><label className="label" htmlFor="phone">Phone</label><input id="phone" name="phone" required className="input" placeholder="01XXXXXXXXX" defaultValue={user?.phone || ""} /></div>
-          <div><label className="label" htmlFor="teamSize">Team size</label><input id="teamSize" name="teamSize" type="number" min={2} max={30} defaultValue={10} className="input" /></div>
+          <div><label className="label" htmlFor="phone"><span className="inline-flex items-center gap-1.5"><Phone size={13} className="text-nest-600 dark:text-nest-300" /> Phone</span></label>
+            <input id="phone" name="phone" required className="input !py-3.5" placeholder="01XXXXXXXXX" defaultValue={user?.phone || ""} /></div>
+          <div><label className="label" htmlFor="teamSize"><span className="inline-flex items-center gap-1.5"><Users size={13} className="text-nest-600 dark:text-nest-300" /> Team size</span></label>
+            <input id="teamSize" name="teamSize" type="number" min={2} max={30} defaultValue={10} className="input !py-3.5" /></div>
         </div>
-        <div><label className="label" htmlFor="note">Note for the owner (optional)</label><textarea id="note" name="note" rows={2} className="input" placeholder="e.g. Need bibs and a referee" /></div>
-        <button disabled={submitting} className="btn-primary w-full">{submitting ? <Loader2 className="animate-spin" size={17} /> : <CreditCard size={17} />} Create booking & continue to payment</button>
-        <p className="text-center text-xs text-slate-500 dark:text-emerald-100/60">Your slot is held while you complete sandbox checkout. Payment is verified on our server.</p>
+        <div><label className="label" htmlFor="note">Note for the owner <span className="font-semibold text-slate-400">(optional)</span></label>
+          <textarea id="note" name="note" rows={2} className="input" placeholder="e.g. Need bibs and a referee" /></div>
+        <button disabled={submitting} className="btn-primary w-full !py-4 text-base">{submitting ? <Loader2 className="animate-spin" size={18} /> : <CreditCard size={18} />} Create booking & continue to payment</button>
+        <p className="flex items-center justify-center gap-2 text-center text-xs font-semibold text-slate-500 dark:text-emerald-100/60">
+          <ShieldCheck size={14} className="shrink-0 text-nest-600 dark:text-nest-300" /> Slot held 15 minutes · payment verified on our server · no double booking</p>
       </form>
     </Modal>
   </section>;

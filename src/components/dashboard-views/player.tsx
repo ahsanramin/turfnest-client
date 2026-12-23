@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { CalendarCheck2, CreditCard, Star, Trophy, Wallet } from "lucide-react";
+import { CalendarCheck2, CreditCard, MessageSquareHeart, Send, Star, Trophy, Wallet } from "lucide-react";
 import { apiPatch, apiPost } from "@/lib/api";
 import { money, type Booking, type NotificationItem, type Payment } from "@/lib/types";
 import { AreaPanel, BookingsTable, DashboardShell, ListState, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, useList, BarPanel } from "@/components/dashboard";
@@ -67,14 +67,24 @@ export function PlayerDashboard({ view = "overview" }: { view?: string }) {
         {notifications.items.length > 0 && <NotificationsList items={notifications.items} reload={notifications.reload} />}</ListState>
     </Section>}
     {view === "profile" && <Section id="profile" title="Profile"><ProfileForm /></Section>}
-    <Modal open={!!reviewFor} onClose={() => setReviewFor(null)} title="Review this turf">
-      <form onSubmit={submitReview} className="space-y-4">
-        <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => (
-          <button type="button" key={n} onClick={() => setRating(n)} aria-label={`${n} stars`}>
-            <Star size={28} className={n <= rating ? "fill-amber-400 text-amber-400" : "text-slate-300 dark:text-white/25"} /></button>))}</div>
+    <Modal open={!!reviewFor} onClose={() => setReviewFor(null)} title="Review this turf" size="md"
+      eyebrow="Player voice" icon={<MessageSquareHeart size={22} />}
+      subtitle={reviewFor?.turfName ? `How was ${reviewFor.turfName}? Your review helps the next team pick their ground.` : "Your review helps the next team pick their ground."}>
+      <form onSubmit={submitReview} className="space-y-5">
+        <div className="modal-field-panel rounded-[1.8rem] px-6 py-6 text-center">
+          <p className="text-[10px] font-black uppercase tracking-[.26em] text-slate-500 dark:text-emerald-100/55">Your rating</p>
+          <div className="mt-4 flex items-center justify-center gap-1.5 sm:gap-2" role="radiogroup" aria-label="Star rating">{[1, 2, 3, 4, 5].map((n) => (
+            <button type="button" key={n} role="radio" aria-checked={rating === n} onClick={() => setRating(n)} aria-label={`${n} star${n > 1 ? "s" : ""}`}
+              className={`rounded-2xl p-2 transition duration-300 hover:-translate-y-1 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nest-400 ${n <= rating ? "bg-amber-100 shadow-[0_14px_28px_-14px_rgba(245,158,11,.8)] ring-1 ring-amber-300/70 dark:bg-amber-400/15" : "bg-white/70 ring-1 ring-emerald-900/8 dark:bg-white/5 dark:ring-white/10"}`}>
+              <Star size={34} className={n <= rating ? "fill-amber-400 text-amber-500 drop-shadow-[0_4px_10px_rgba(245,158,11,.55)]" : "text-slate-300 dark:text-white/25"} /></button>))}</div>
+          <p className="mt-4 text-lg font-black tracking-tight" aria-live="polite">
+            {["", "Not for us", "Below par", "Decent ground", "Great matchday", "World-class turf"][rating]}
+            <span className="ml-2 align-middle text-sm font-black text-amber-500">{rating}.0 / 5</span></p>
+        </div>
         <div><label className="label" htmlFor="comment">Your review</label>
-          <textarea id="comment" name="comment" required rows={4} className="input" placeholder="Surface, lighting, staff — how was it?" /></div>
-        <button className="btn-primary w-full">Publish review</button>
+          <textarea id="comment" name="comment" required rows={4} className="input !rounded-[1.4rem] !px-5 !py-4 leading-relaxed" placeholder="Surface, lighting, staff — how was it?" /></div>
+        <button className="btn-primary w-full !py-4 text-base"><Send size={17} /> Publish review</button>
+        <p className="text-center text-xs font-semibold text-slate-500 dark:text-emerald-100/60">Only players with a completed booking can review — every TurfNest review is real.</p>
       </form>
     </Modal>
   </DashboardShell>;

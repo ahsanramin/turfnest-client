@@ -2,7 +2,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, ChevronLeft, ChevronRight, MapPin, RotateCcw, Search, SlidersHorizontal, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, MapPin, RotateCcw, Search, ShieldCheck, SlidersHorizontal, Sparkles, Star, Trophy } from "lucide-react";
 import { apiGet, asList, paginationOf } from "@/lib/api";
 import { CATEGORIES } from "@/lib/data";
 import { money, titleCase, turfImage, turfPrice, turfRating, type Turf, turfPath } from "@/lib/types";
@@ -77,22 +77,35 @@ function TurfsInner() {
         <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="btn-ghost !px-4 !py-2.5 disabled:opacity-40" aria-label="Next page"><ChevronRight size={16} /></button>
       </nav>}
     </section>
-    <Modal open={!!quick} onClose={() => setQuick(null)} title={quick?.title || "Turf"}>
+    <Modal open={!!quick} onClose={() => setQuick(null)} title={quick?.title || "Turf"} eyebrow="Ground quick-view" icon={<Trophy size={22} />}
+      subtitle={quick ? `${titleCase(quick.sport || "Turf")} · ${quick.area || quick.location || "Dhaka"} — live slots, server-verified payment, no double booking.` : undefined}>
       {quick && <div>
-        <div className="gradient-frame"><div className="relative overflow-hidden rounded-[2rem]">{/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={turfImage(quick)} alt={quick.title} className="h-72 w-full object-cover" /></div></div>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <span className="chip">{titleCase(quick.sport || "Turf")}</span>
-          <span className="chip"><MapPin size={12} /> {quick.area || quick.location || "Dhaka"}</span>
-          <span className="chip"><Star size={12} className="fill-amber-400 text-amber-400" /> {turfRating(quick).toFixed(1)}</span>
+        <div className="relative overflow-hidden rounded-[2rem] shadow-[0_34px_70px_-34px_rgba(6,40,26,.8)] ring-1 ring-nest-200/60 dark:ring-white/10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={turfImage(quick)} alt={quick.title} className="kenburns h-64 w-full object-cover sm:h-80" />
+          <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-nest-950/85 via-nest-950/15 to-transparent" />
+          <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-nest-950/55 px-3.5 py-1.5 text-xs font-black text-nest-100 shadow-lg backdrop-blur-md"><BadgeCheck size={13} className="text-nest-300" /> Admin-approved ground</span>
+          <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/92 px-3.5 py-1.5 text-xs font-black text-nest-900 shadow-lg backdrop-blur-md"><Star size={13} className="fill-amber-400 text-amber-400" /> {turfRating(quick).toFixed(1)}</span>
+          <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-nest-300 px-3.5 py-1.5 text-xs font-black text-nest-950 shadow-lg"><Sparkles size={12} /> {titleCase(quick.sport || "Turf")}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/16 px-3.5 py-1.5 text-xs font-black text-white shadow-lg ring-1 ring-white/30 backdrop-blur-md"><MapPin size={12} /> {quick.area || quick.location || "Dhaka"}</span>
+            </div>
+            <Stars value={turfRating(quick)} />
+          </div>
         </div>
-        <p className="mt-4 text-slate-600 dark:text-emerald-100/75">{quick.description || "Playing surface with floodlights and player facilities."}</p>
-        {!!quick.facilities?.length && <div className="mt-4 flex flex-wrap gap-2">{quick.facilities.map((f) => <span key={f} className="badge bg-nest-50 text-nest-800 dark:bg-white/10 dark:text-nest-200">{f}</span>)}</div>}
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <p><span className="text-3xl font-black text-nest-700 dark:text-nest-200">{money(turfPrice(quick))}</span><span className="text-sm text-slate-500"> /hour</span></p>
-          <Stars value={turfRating(quick)} />
+        <p className="mt-5 leading-relaxed text-slate-600 dark:text-emerald-100/78">{quick.description || "Playing surface with floodlights and player facilities."}</p>
+        {!!quick.facilities?.length && <div className="modal-field-panel mt-5 rounded-[1.6rem] p-4">
+          <p className="text-[11px] font-black uppercase tracking-[.22em] text-nest-700 dark:text-nest-200">Facilities</p>
+          <div className="mt-3 flex flex-wrap gap-2">{quick.facilities.map((f) => <span key={f} className="badge !px-3 !py-1.5 !text-xs bg-nest-100 text-nest-800 ring-1 ring-nest-300/50 dark:bg-white/10 dark:text-nest-200">{f}</span>)}</div>
+        </div>}
+        <div className="modal-perforation mt-6" aria-hidden="true" />
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <p><span className="block text-[10px] font-black uppercase tracking-[.24em] text-slate-500 dark:text-emerald-100/55">Per hour</span>
+            <span className="text-4xl font-black tracking-[-.03em] text-nest-700 dark:text-nest-200">{money(turfPrice(quick))}</span></p>
+          <p className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-emerald-100/65"><ShieldCheck size={15} className="text-nest-600 dark:text-nest-300" /> 15-min slot hold while you pay</p>
         </div>
-        <Link href={turfPath(quick)} className="btn-primary mt-6 w-full">View slots & book <ArrowRight size={16} /></Link>
+        <Link href={turfPath(quick)} className="btn-primary mt-6 w-full !py-4 text-base">View slots & book <ArrowRight size={17} /></Link>
       </div>}
     </Modal>
   </>;
