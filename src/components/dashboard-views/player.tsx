@@ -50,6 +50,8 @@ export function PlayerDashboard({ view = "overview" }: { view?: string }) {
     {view === "bookings" && <Section id="bookings" title="My bookings">
       <ListState loading={bookings.loading} error={bookings.error} empty="No bookings yet" onRetry={bookings.reload}>
         {bookings.items.length > 0 && <BookingsTable bookings={bookings.items} actions={(b) => <>
+          {(b.paymentStatus || b.payment_status || "").toLowerCase() !== "paid" && !["cancelled", "rejected"].includes((b.status || "").toLowerCase()) &&
+            <Link href={`/payment/${b.id || b._id}`} className="grad-bg inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold text-white shadow transition hover:-translate-y-0.5"><CreditCard size={13} /> Pay now</Link>}
           {!["cancelled", "completed", "rejected"].includes((b.status || "").toLowerCase()) &&
             <button onClick={() => cancel(b)} className="rounded-full bg-rose-100 px-3.5 py-1.5 text-xs font-bold text-rose-700 transition hover:bg-rose-200 dark:bg-rose-400/15 dark:text-rose-300">Cancel</button>}
           <button onClick={() => setReviewFor(b)} className="rounded-full bg-nest-100 px-3.5 py-1.5 text-xs font-bold text-nest-800 transition hover:bg-nest-200 dark:bg-nest-200/15 dark:text-nest-200">Review</button>

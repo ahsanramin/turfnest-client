@@ -96,16 +96,12 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
       });
       const booking = (created.data.booking || created.data) as Record<string, unknown>;
       const bookingId = String(booking.id || booking._id || "");
-      toast.success("Booking created — redirecting to secure checkout…");
-      // Stripe hosted checkout: server builds the session from the booking amount.
-      let url = "";
-      for (const path of ["/payments/checkout", "/payments/create-checkout-session", "/payments/stripe/checkout"]) {
-        try { const r = await apiPost<Record<string, unknown>>(path, { bookingId }); const d = (r.data.session || r.data) as Record<string, unknown>;
-          url = String(d.url || d.checkoutUrl || d.sessionUrl || ""); if (url) break; } catch { /* try next */ }
-      }
-      if (url) { window.location.href = url; return; }
+      toast.success("Booking created — opening TurfNest payment page…");
+      // Own premium payment page first; Stripe session is created only when
+      // the player presses Pay there, and verified on the server afterwards.
+      if (bookingId) { router.push(`/payment/${bookingId}`); return; }
       toast.info("Booking saved. Complete payment from your dashboard.");
-      router.push(`/dashboard/${user?.role || "player"}`);
+      router.push(`/dashboard/${user?.role || "player"}/bookings`);
     } catch (err) { toast.error(err instanceof Error ? err.message : "Booking failed. The slot may have just been taken."); }
     finally { setSubmitting(false); }
   };
@@ -208,7 +204,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
             {selected !== null && <p className="fade-up mt-4 rounded-2xl bg-nest-50 p-4 text-sm font-semibold dark:bg-white/5">
               {fmtDate(date)} · {hh(selected)}–{hh(selected + duration)} · {duration} hour{duration > 1 ? "s" : ""} · <span className="text-nest-700 dark:text-nest-200">{money(turfPrice(turf) * duration)}</span></p>}
             <button onClick={openBooking} className="btn-primary mt-5 w-full"><CreditCard size={17} /> {user ? "Book this slot" : "Login to book"}</button>
-            <p className="mt-3 text-center text-xs text-slate-500 dark:text-emerald-100/60">Stripe sandbox checkout · test card 4242 4242 4242 4242</p>
+            <p className="mt-3 text-center text-xs text-slate-500 dark:text-emerald-100/60">TurfNest payment page · Stripe sandbox test card 4242 4242 4242 4242</p>
           </div>
         </div>
       </aside>
@@ -231,7 +227,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
           <div><label className="label" htmlFor="teamSize">Team size</label><input id="teamSize" name="teamSize" type="number" min={2} max={30} defaultValue={10} className="input" /></div>
         </div>
         <div><label className="label" htmlFor="note">Note for the owner (optional)</label><textarea id="note" name="note" rows={2} className="input" placeholder="e.g. Need bibs and a referee" /></div>
-        <button disabled={submitting} className="btn-primary w-full">{submitting ? <Loader2 className="animate-spin" size={17} /> : <CreditCard size={17} />} Create booking & pay with Stripe</button>
+        <button disabled={submitting} className="btn-primary w-full">{submitting ? <Loader2 className="animate-spin" size={17} /> : <CreditCard size={17} />} Create booking & continue to payment</button>
         <p className="text-center text-xs text-slate-500 dark:text-emerald-100/60">Your slot is held while you complete sandbox checkout. Payment is verified on our server.</p>
       </form>
     </Modal>
