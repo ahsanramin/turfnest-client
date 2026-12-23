@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="https://turfnest-client.vercel.app/turfnest-logo.webp" alt="TurfNest — Book. Play. Repeat." width="380" />
-</p>
+<h1 align="center">
+  <img src="https://turfnest-client.vercel.app/turfnest-logo.webp" alt="TurfNest — Book. Play. Repeat." width="280" align="middle" />
+  TurfNest
+</h1>
 
-# TurfNest — Client 🏟️
+## TurfNest — Client 🏟️
 
 **Book. Play. Repeat.** — a premium turf & court booking platform for Bangladesh,
 built for the Programming Hero Web Instructor Trainee (Mentor Track) Task Assessment.
