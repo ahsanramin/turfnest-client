@@ -166,21 +166,27 @@ export function PaymentsTable({ payments, role }: { payments: Payment[]; role?: 
   const paidAll = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
   const paid = paidAll.filter((p) => !isFeePayment(p));
   const feePaid = paidAll.filter(isFeePayment);
-  const total = paid.reduce((sum, p) => sum + Number(p.amount || 0), 0);
-  const average = paid.length ? Math.round(total / paid.length) : 0;
-  const commission = Math.round(total * 0.10);
-  const ownerNet = total - commission;
+  const bookingTotal = paid.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const feesTotal = feePaid.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const total = bookingTotal + feesTotal;
+  const average = paid.length ? Math.round(bookingTotal / paid.length) : 0;
+  const commission = Math.round(bookingTotal * 0.10);
+  const ownerNet = bookingTotal - commission;
   const stats: [string, string, typeof Wallet][] = role === "player" ? [
     ["Total collected", money(total), CircleDollarSign],
     ["Transactions", String(payments.length), ReceiptText],
     ["Verified paid", `${paid.length} / ${payments.length}`, BadgeCheck],
     ["Average payment", money(average), Wallet],
-  ] : [
+  ] : role === "admin" ? [
     ["Total collected", money(total), CircleDollarSign],
+    ["Booking payments", money(bookingTotal), ReceiptText],
+    ["Turf fees collected", money(feesTotal), Wallet],
+    ["Admin commission (10%)", money(commission), BadgeCheck],
+  ] : [
+    ["Booking payments", money(bookingTotal), CircleDollarSign],
     ["Admin commission (10%)", money(commission), ReceiptText],
     ["Owner net (90%)", money(ownerNet), BadgeCheck],
-    [role === "admin" ? "Turf fees collected" : "Turf fees to admin",
-     money(feePaid.reduce((s, p) => s + Number(p.amount || 0), 0)), Wallet],
+    ["Turf fees to admin", money(feesTotal), Wallet],
   ];
   return <div className="space-y-6">
     <div className="grad-bg pitch-lines premium-panel relative overflow-hidden p-7 text-white sm:p-9">
@@ -190,7 +196,9 @@ export function PaymentsTable({ payments, role }: { payments: Payment[]; role?: 
           <p className="mt-1.5 max-w-xl text-sm text-emerald-50/85">Every amount was confirmed by our server directly with Stripe. Admin commission is 10% of each paid booking; the owner nets 90%. Each turf has its own ৳100,000 publish fee to the admin — no turf is published until its fee is paid and an admin approves it.</p></div>
         <div className="rounded-[1.6rem] border border-white/18 bg-white/10 px-6 py-4 text-right backdrop-blur-xl">
           <p className="text-[11px] font-black uppercase tracking-[.2em] text-nest-200">Collected</p>
-          <p className="mt-1 text-3xl font-black tracking-tight">{money(total)}</p></div>
+          <p className="mt-1 text-3xl font-black tracking-tight">{money(role === "owner" ? bookingTotal : total)}</p>
+          {role !== "player" && <p className="mt-1.5 text-xs font-semibold text-emerald-50/80">
+            Bookings {money(bookingTotal)} + Turf fees {money(feesTotal)}</p>}</div>
       </div>
       <div className="relative mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map(([label, value, Icon]) => <div key={label} className="rounded-[1.4rem] border border-white/14 bg-white/[.08] p-5 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:bg-white/[.13]">
