@@ -16,10 +16,10 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("turfnest-theme", next ? "dark" : "light");
   };
-  return <button onClick={toggle} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} className="rounded-full border border-emerald-900/10 bg-white/70 p-2.5 transition hover:rotate-12 dark:border-white/15 dark:bg-white/5">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>;
+  return <button onClick={toggle} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} className="nav-icon-3d rounded-full border border-emerald-900/10 bg-white/80 p-2.5 dark:border-white/15 dark:bg-white/10">{dark ? <Sun size={18} /> : <Moon size={18} />}</button>;
 }
 export function Logo({ large = false, tone = "auto" }: { large?: boolean; tone?: "auto" | "light" }) {
-  return <Link href="/" className="group relative inline-flex shrink-0 items-center gap-3" aria-label="TurfNest home">
+  return <Link href="/" className="logo-3d group relative inline-flex shrink-0 items-center gap-3" aria-label="TurfNest home">
     {/* Premium emerald glow behind the brand mark */}
     <span aria-hidden="true" className={`absolute inset-0 rounded-[1.4rem] bg-gradient-to-r from-emerald-400/50 via-lime-300/40 to-emerald-600/50 blur-md transition duration-500 group-hover:opacity-100 ${large ? "opacity-80" : "opacity-45"}`} />
     {/* Gradient ring frame */}
@@ -31,7 +31,7 @@ export function Logo({ large = false, tone = "auto" }: { large?: boolean; tone?:
         <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-1 h-px bg-gradient-to-r from-transparent via-emerald-300/80 to-transparent" />
       </span>
     </span>
-    <span className="relative leading-none">
+    <span className="logo-name relative leading-none">
       <span className={`block font-black tracking-[-.045em] ${large ? "text-4xl sm:text-5xl" : "text-[1.65rem] sm:text-3xl"}`}>
         <span className={tone === "light" ? "text-white" : "text-[#062d4d] dark:text-white"}>Turf</span><span className="bg-gradient-to-r from-nest-600 to-lime-400 bg-clip-text text-transparent dark:from-nest-300 dark:to-lime-300">Nest</span>
       </span>
@@ -44,11 +44,11 @@ export default function Navbar() {
   const [open, setOpen] = useState(false); const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const f = () => setScrolled(window.scrollY > 12); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
   useEffect(() => setOpen(false), [pathname]);
-  return <header className={`sticky top-0 z-50 transition-all ${scrolled ? "glass !rounded-none shadow-lg" : "bg-transparent"}`}>
-    <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6" aria-label="Main">
+  return <header className={`nav-shell sticky top-2 z-50 px-2 pt-1 transition-all sm:top-3 sm:px-4 ${scrolled ? "nav-scrolled" : ""}`}>
+    <nav className="nav-bar mx-auto flex max-w-7xl items-center justify-between gap-2 rounded-[1.9rem] px-3 py-2.5 sm:gap-3 sm:px-5" aria-label="Main">
       <Logo />
       <div className="hidden items-center gap-1 lg:flex">{LINKS.map(([label, href]) => (
-        <Link key={href} href={href} className={`rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-nest-100 dark:hover:bg-white/10 ${pathname === href ? "bg-nest-100 text-nest-800 dark:bg-nest-200/15 dark:text-nest-200" : ""}`}>{label}</Link>))}
+        <Link key={href} href={href} className={`nav-link-3d rounded-full px-4 py-2 text-sm font-bold hover:bg-white/85 dark:hover:bg-white/10 ${pathname === href ? "nav-link-active" : ""}`} aria-current={pathname === href ? "page" : undefined}>{label}</Link>))}
       </div>
       <div className="flex items-center gap-2">
         <ThemeToggle />
@@ -59,13 +59,13 @@ export default function Navbar() {
           <Link href="/login" className="btn-ghost hidden !px-5 !py-2.5 text-sm sm:inline-flex">Login</Link>
           <Link href="/register" className="btn-primary !px-5 !py-2.5 text-sm">Get started</Link>
         </>}
-        <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="rounded-full border border-emerald-900/10 p-2.5 dark:border-white/15 lg:hidden">{open ? <X size={19} /> : <Menu size={19} />}</button>
+        <button onClick={() => setOpen(!open)} aria-label="Toggle menu" aria-expanded={open} className="nav-icon-3d rounded-full border border-emerald-900/10 bg-white/80 p-2.5 dark:border-white/15 dark:bg-white/10 lg:hidden">{open ? <X size={19} /> : <Menu size={19} />}</button>
       </div>
     </nav>
-    {open && <div className="glass mx-4 mb-4 rounded-3xl p-3 lg:hidden">{LINKS.map(([label, href]) => (
-      <Link key={href} href={href} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-nest-100 dark:hover:bg-white/10">{label}</Link>))}
-      {!user && <Link href="/login" className="block rounded-2xl px-4 py-3 font-semibold hover:bg-nest-100 dark:hover:bg-white/10">Login</Link>}
-      {user && <Link href={dashboardPath(user.role)} className="block rounded-2xl px-4 py-3 font-semibold hover:bg-nest-100 dark:hover:bg-white/10">Dashboard ({user.name})</Link>}
+    {open && <div className="mobile-menu-3d nav-bar mx-auto mt-2 max-w-7xl rounded-[1.9rem] p-3 lg:hidden">{LINKS.map(([label, href]) => (
+      <Link key={href} href={href} className={`nav-link-3d block rounded-2xl px-4 py-3 font-bold hover:bg-white/85 dark:hover:bg-white/10 ${pathname === href ? "nav-link-active" : ""}`}>{label}</Link>))}
+      {!user && <Link href="/login" className="nav-link-3d block rounded-2xl px-4 py-3 font-bold hover:bg-white/85 dark:hover:bg-white/10">Login</Link>}
+      {user && <Link href={dashboardPath(user.role)} className="nav-link-3d block rounded-2xl px-4 py-3 font-bold hover:bg-white/85 dark:hover:bg-white/10">Dashboard ({user.name})</Link>}
     </div>}
   </header>;
 }
