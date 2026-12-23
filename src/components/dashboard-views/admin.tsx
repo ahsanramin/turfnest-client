@@ -35,8 +35,8 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
       catch { await apiPatch(`/admin/users/${u.id || u._id}`, { isBlocked: blocked, is_blocked: blocked }); }
     }, users.reload); };
   const deleteUser = () => { if (!deleteTarget) return; const u = deleteTarget; setDeleting(true);
-    mutate(`${u.name} deleted.`, async () => { await apiDelete(`/admin/users/${u.id || u._id}`); },
-      () => { setDeleting(false); setDeleteTarget(null); users.reload(); turfs.reload(); bookings.reload(); }); };
+    mutate(`${u.name} deleted.`, async () => { try { await apiDelete(`/admin/users/${u.id || u._id}`); } finally { setDeleting(false); } },
+      () => { setDeleteTarget(null); users.reload(); turfs.reload(); bookings.reload(); }); };
   const decideTurf = (t: Turf, status: "approved" | "rejected") => mutate(
     status === "approved" ? `"${t.title}" is live.` : `"${t.title}" rejected.`,
     async () => { await apiPatch(`/turfs/${turfId(t)}`, { status }); }, turfs.reload);
