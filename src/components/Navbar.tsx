@@ -23,7 +23,7 @@ export function Logo({ large = false, tone = "auto" }: { large?: boolean; tone?:
     {/* Premium emerald glow behind the brand mark */}
     <span aria-hidden="true" className={`absolute inset-0 rounded-[1.4rem] bg-gradient-to-r from-emerald-400/50 via-lime-300/40 to-emerald-600/50 blur-md transition duration-500 group-hover:opacity-100 ${large ? "opacity-80" : "opacity-45"}`} />
     {/* Gradient ring frame */}
-    <span className="relative block rounded-[1.35rem] bg-gradient-to-br from-lime-300 via-emerald-500 to-emerald-900 p-[2px] shadow-xl shadow-emerald-950/30 transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-2xl group-hover:shadow-emerald-900/40">
+    <span className="relative block shrink-0 rounded-[1.35rem] bg-gradient-to-br from-lime-300 via-emerald-500 to-emerald-900 p-[2px] shadow-xl shadow-emerald-950/30 transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-2xl group-hover:shadow-emerald-900/40">
       <span className="relative block overflow-hidden rounded-[1.25rem] bg-white px-2.5 py-1.5">
         <Image src="/turfnest-logo.webp" alt="TurfNest — Book. Play. Repeat." width={1000} height={652} priority={!large} className={`${large ? "h-20 sm:h-24" : "h-11 sm:h-12"} w-auto object-contain transition duration-500 group-hover:scale-[1.04]`} />
         {/* Glass shine sweep on hover */}

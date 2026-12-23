@@ -30,7 +30,7 @@ export default function Footer() {
 
       <div className="grid gap-5 pb-36 md:grid-cols-2 lg:grid-cols-4">
         <div className="footer-card rounded-[2rem] p-6">
-          <Logo large tone="light" />
+          <Logo tone="light" />
           <p className="mt-4 text-sm leading-relaxed text-emerald-100/85">Book turfs and courts across Bangladesh. Free slots shown up front, payments checked on the server, no double bookings.</p>
           <div className="mt-5 flex gap-2.5">{SOCIAL.map(([Icon, href, label]) => <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="social-3d rounded-2xl bg-white/10 p-3 hover:bg-nest-200 hover:text-nest-900"><Icon size={18} /></a>)}</div>
         </div>
