@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, BadgeCheck, CalendarDays, Clock3, CreditCard, Loader2, MapPin, ShieldCheck, Star } from "lucide-react";
 import { apiGet, apiPost, apiTry, asList } from "@/lib/api";
-import { fmtDate, money, personName, titleCase, turfBookings, turfId, turfImage, turfPrice, turfRating, type Review, type Turf } from "@/lib/types";
+import { fmtDate, money, personName, slugify, titleCase, turfBookings, turfId, turfImage, turfPrice, turfRating, type Review, type Turf } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
 import { TurfCard } from "@/components/TurfCard";
 import { EmptyState, ErrorState, Modal, Stars, StatusBadge } from "@/components/ui";
@@ -51,14 +51,17 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
       const r = await apiGet<Turf>(`/turfs/${id}`);
       const t = (r.data as { turf?: Turf }).turf || r.data;
       setTurf(t);
+      // Old ID links keep working but canonicalise to the name slug.
+      const slug = t.slug || slugify(t.name || t.title || "");
+      if (slug && slug !== id) router.replace(`/turfs/${slug}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Turf not found.");
     } finally { setLoading(false); }
-  }, [id]);
+  }, [id, router]);
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => { if (!turf) return; let live = true;
-    apiTry([`/turfs/${id}/reviews`, `/reviews?turfId=${id}`]).then((d) => { if (live) setReviews(asList<Review>(d)); }).catch(() => {});
+    apiTry([`/reviews?turfId=${turfId(t)}`]).then((d) => { if (live) setReviews(asList<Review>(d)); }).catch(() => {});
     const sport = turf.sport || turf.category || "";
     apiGet(`/turfs?sport=${encodeURIComponent(sport)}&limit=4`).then((r) => {
       if (live) setSimilar(asList<Turf>(r.data).filter((t) => turfId(t) !== id).slice(0, 3));
@@ -90,7 +93,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
     setSubmitting(true);
     try {
       const created = await apiPost<Record<string, unknown>>("/bookings", {
-        turfId: id, date, bookingDate: date, startTime: hh(selected), endTime: hh(selected + duration), durationHours: duration,
+        turfId: turfId(turf) || id, date, bookingDate: date, startTime: hh(selected), endTime: hh(selected + duration), durationHours: duration,
         slot: `${hh(selected)}-${hh(selected + duration)}`, teamSize: Number(fd.get("teamSize") || 10),
         phone: String(fd.get("phone") || ""), note: String(fd.get("note") || ""),
       });
@@ -109,10 +112,10 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
     e.preventDefault();
     if (!user) { router.push(`/login?next=${encodeURIComponent(`/turfs/${id}`)}`); return; }
     try {
-      try { await apiPost("/reviews", { turfId: id, rating, comment }); }
+      try { await apiPost("/reviews", { turfId: turf ? turfId(turf) : id, rating, comment }); }
       catch { await apiPost(`/turfs/${id}/reviews`, { rating, comment }); }
       toast.success("Review published. Thank you!"); setComment("");
-      const d = await apiTry([`/turfs/${id}/reviews`, `/reviews?turfId=${id}`]).catch(() => []);
+      const d = await apiTry([`/reviews?turfId=${turfId(t)}`]).catch(() => []);
       setReviews(asList<Review>(d));
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not publish review."); }
   };

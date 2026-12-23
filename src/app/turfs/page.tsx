@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowRight, ChevronLeft, ChevronRight, MapPin, RotateCcw, Search, SlidersHorizontal, Star } from "lucide-react";
 import { apiGet, asList, paginationOf } from "@/lib/api";
 import { CATEGORIES } from "@/lib/data";
-import { money, titleCase, turfImage, turfPrice, turfRating, type Turf } from "@/lib/types";
+import { money, titleCase, turfImage, turfPrice, turfRating, type Turf, turfPath } from "@/lib/types";
 import { TurfCard } from "@/components/TurfCard";
 import { PageHero } from "@/components/StaticPage";
 import { EmptyState, ErrorState, Modal, SkeletonCards, Stars } from "@/components/ui";
@@ -92,7 +92,7 @@ function TurfsInner() {
           <p><span className="text-3xl font-black text-nest-700 dark:text-nest-200">{money(turfPrice(quick))}</span><span className="text-sm text-slate-500"> /hour</span></p>
           <Stars value={turfRating(quick)} />
         </div>
-        <Link href={`/turfs/${quick.id || quick._id}`} className="btn-primary mt-6 w-full">View slots & book <ArrowRight size={16} /></Link>
+        <Link href={turfPath(quick)} className="btn-primary mt-6 w-full">View slots & book <ArrowRight size={16} /></Link>
       </div>}
     </Modal>
   </>;

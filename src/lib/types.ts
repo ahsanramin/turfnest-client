@@ -20,6 +20,10 @@ export interface Payment { id: string; _id?: string; booking?: Booking | string;
 export interface Review { id: string; _id?: string; user?: User | string; player?: User | string; name?: string; rating?: number; comment?: string; text?: string; createdAt?: string; turf?: Turf | string; }
 export interface NotificationItem { id: string; _id?: string; title?: string; message?: string; type?: string; isRead?: boolean; is_read?: boolean; createdAt?: string; }
 export const turfId = (t: Turf) => String(t.id || t._id || "");
+export const slugify = (name: string) => name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+/** Public turf URL uses the name slug, e.g. /turfs/bashundhara-basketball-court */
+export const turfSlug = (t: Turf) => t.slug || slugify(t.name || t.title || "") || turfId(t);
+export const turfPath = (t: Turf) => `/turfs/${turfSlug(t)}`;
 export const turfPrice = (t: Turf) => Number(t.pricePerHour ?? t.price_per_hour ?? t.price ?? 0);
 export const turfRating = (t: Turf) => Number(t.ratingAvg ?? t.rating_avg ?? t.rating ?? 0);
 export const turfBookings = (t: Turf) => Number(t.bookingCount ?? t.booking_count ?? 0);

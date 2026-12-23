@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, Eye, MapPin, Star, Trophy } from "lucide-react";
-import { money, titleCase, turfBookings, turfId, turfImage, turfPrice, turfRating, type Turf } from "@/lib/types";
+import { money, titleCase, turfBookings, turfId, turfPath, turfImage, turfPrice, turfRating, type Turf } from "@/lib/types";
 import { Tilt } from "./ui";
 
 /** Ticket-style turf card: photo cut with an SVG wave mask, pitch-line
@@ -36,7 +36,7 @@ export function TurfCard({ turf, onQuickView }: { turf: Turf; onQuickView?: (t: 
         <p><span className="bg-gradient-to-r from-nest-700 to-nest-400 bg-clip-text text-[1.7rem] font-black tracking-tight text-transparent dark:from-nest-200 dark:to-lime-300">{money(turfPrice(turf))}</span><span className="text-sm text-slate-500"> /hour</span></p>
         <div className="flex gap-2">
           {onQuickView && <button onClick={() => onQuickView(turf)} aria-label={`Quick view ${turf.title}`} className="rounded-full border border-emerald-900/15 p-3 transition hover:border-nest-400 dark:border-white/15"><Eye size={17} /></button>}
-          <Link href={`/turfs/${id}`} className="btn-primary !px-5 !py-2.5 text-sm">Book <ArrowRight size={16} /></Link>
+          <Link href={turfPath(turf)} className="btn-primary !px-5 !py-2.5 text-sm">Book <ArrowRight size={16} /></Link>
         </div>
       </div>
     </div>
