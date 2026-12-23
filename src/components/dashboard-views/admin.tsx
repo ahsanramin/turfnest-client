@@ -9,11 +9,14 @@ import { useAuth } from "@/components/AuthProvider";
 
 export function AdminDashboard({ view = "overview" }: { view?: string }) {
   const { user } = useAuth(); const isAdmin = user?.role === "admin";
-  const users = useList<User>(["/admin/users?limit=100"], isAdmin);
-  const turfs = useList<Turf>(["/admin/turfs?limit=100"], isAdmin);
-  const bookings = useList<Booking>(["/bookings?limit=100"], isAdmin);
-  const payments = useList<Payment>(["/payments?limit=100"], isAdmin);
-  const notifications = useList<NotificationItem>(["/notifications"], isAdmin);
+  // Fetch only what this page renders (was: all 5 lists on every admin page,
+  // so even Profile waited on users+turfs+bookings+payments+notifications).
+  const need = (...views: string[]) => isAdmin && views.includes(view);
+  const users = useList<User>(["/admin/users?limit=100"], need("overview", "users"));
+  const turfs = useList<Turf>(["/admin/turfs?limit=100"], need("overview", "approvals", "income"));
+  const bookings = useList<Booking>(["/bookings?limit=100"], need("overview", "bookings"));
+  const payments = useList<Payment>(["/payments?limit=100"], need("overview", "payments", "income"));
+  const notifications = useList<NotificationItem>(["/notifications?limit=50"], need("notifications"));
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [deleting, setDeleting] = useState(false);
   const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && !isFeePayment(p)).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -82,6 +85,12 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
 
   return <DashboardShell role="admin" title={view === "overview" ? "Admin dashboard" : view.charAt(0).toUpperCase() + view.slice(1)} sub="Open each task from the sidebar — every page has one job.">
     {view === "overview" && <Section id="overview" title="Overview">
+      {(users.loading || turfs.loading || bookings.loading || payments.loading)
+        && !users.items.length && !turfs.items.length
+        ? <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => <div key={i} className="skeleton h-32 rounded-3xl" />)}
+          </div>
+        : <>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={<Users size={22} />} label="Total users" value={users.items.length} />
         <StatCard icon={<Trophy size={22} />} label="Turfs" value={turfs.items.length} hint={`${pendingTurfs.length} pending`} />
@@ -96,6 +105,7 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
         <BarPanel title="Bookings by status" data={countBy(bookings.items, (b) => b.status || "pending")} />
         <AreaPanel title="Revenue by month (৳)" data={byMonth(payments.items, (p) => Number(p.amount || 0))} />
       </div>
+      </>}
     </Section>}
     {view === "users" && <Section id="users" title="Users & roles">
       <ListState loading={users.loading} error={users.error} empty="No users found" onRetry={users.reload}>

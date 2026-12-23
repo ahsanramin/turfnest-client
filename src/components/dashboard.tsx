@@ -60,16 +60,26 @@ export function Section({ id, title, children, action }: { id: string; title: st
       <div><span className="chip">TurfNest dashboard</span><h2 className="mt-3 text-3xl font-black tracking-[-.03em]">{title}</h2></div>{action}
     </div>{children}</section>;
 }
-/** Fetch a list from the first endpoint that answers; exposes reload for mutations. */
+/** Fetch a list from the first endpoint that answers; exposes reload for mutations.
+ *  Stale-while-revalidate: revisiting a dashboard page paints the cached list
+ *  instantly and refreshes in the background, instead of a skeleton + full
+ *  API wait on every sidebar click. reload() always refetches fresh. */
+const listCache = new Map<string, unknown[]>();
 export function useList<T>(paths: string[], enabled = true) {
-  const [items, setItems] = useState<T[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
   const key = paths.join("|");
+  const cached = enabled ? (listCache.get(key) as T[] | undefined) : undefined;
+  const [items, setItems] = useState<T[]>(cached ?? []);
+  const [loading, setLoading] = useState(!cached); const [error, setError] = useState("");
   const reload = useCallback(async () => {
     if (!enabled) { setItems([]); setError(""); setLoading(false); return; }
-    setLoading(true); setError("");
-    try { setItems(asList<T>(await apiTry(key.split("|")))); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not load data."); }
-    finally { setLoading(false); }
+    setError("");
+    if (!listCache.has(key)) setLoading(true);
+    try {
+      const fresh = asList<T>(await apiTry(key.split("|")));
+      listCache.set(key, fresh); setItems(fresh);
+    } catch (e) {
+      if (!listCache.has(key)) setError(e instanceof Error ? e.message : "Could not load data.");
+    } finally { setLoading(false); }
   }, [key, enabled]);
   useEffect(() => { reload(); }, [reload]);
   return { items, loading, error, reload, setItems };

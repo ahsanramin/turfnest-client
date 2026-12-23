@@ -19,7 +19,16 @@ export async function api<T = unknown>(path: string, options: RequestInit = {}):
   if (!res.ok || raw.success === false) throw new Error(raw.message || `Request failed (${res.status})`);
   return { data: (raw.data ?? raw) as T, message: raw.message || "Done", raw };
 }
-export const apiGet = <T,>(p: string) => api<T>(p);
+/** GETs are deduped while in flight (dashboard widgets asking for the same
+ *  list at once share one request instead of racing duplicates). */
+const inflightGets = new Map<string, Promise<unknown>>();
+export const apiGet = <T,>(p: string): Promise<{ data: T; message: string; raw: ApiEnvelope<T> }> => {
+  const existing = inflightGets.get(p);
+  if (existing) return existing as Promise<{ data: T; message: string; raw: ApiEnvelope<T> }>;
+  const req = api<T>(p).finally(() => inflightGets.delete(p));
+  inflightGets.set(p, req);
+  return req;
+};
 export const apiPost = <T,>(p: string, body?: unknown) => api<T>(p, { method: "POST", body: body instanceof FormData ? body : JSON.stringify(body ?? {}) });
 export const apiPatch = <T,>(p: string, body?: unknown) => api<T>(p, { method: "PATCH", body: JSON.stringify(body ?? {}) });
 export const apiPut = <T,>(p: string, body?: unknown) => api<T>(p, { method: "PUT", body: JSON.stringify(body ?? {}) });
