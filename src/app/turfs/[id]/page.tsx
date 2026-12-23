@@ -128,7 +128,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
     <Link href="/turfs" className="inline-flex items-center gap-2 font-semibold text-nest-700 dark:text-nest-200"><ArrowLeft size={16} /> All turfs</Link>
     <div className="mt-6 grid gap-8 lg:grid-cols-[1.55fr_1fr]">
       <div>
-        <div className="gradient-frame"><div className="shine relative overflow-hidden rounded-[2.4rem] shadow-2xl">
+        <div className="gradient-frame"><div className="detail-gallery shine relative overflow-hidden rounded-[2.4rem] shadow-2xl">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={images[photo]} alt={turf.title} className="h-[500px] w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-nest-950/70 via-transparent to-transparent" />
@@ -140,7 +140,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
           </div>
         </div></div>
         {images.length > 1 && <div className="mt-3 grid grid-cols-4 gap-3">{images.slice(0, 4).map((src, i) => (
-          <button key={src + i} onClick={() => setPhoto(i)} aria-label={`Photo ${i + 1}`} className={`overflow-hidden rounded-2xl ring-offset-2 transition ${photo === i ? "ring-4 ring-nest-400" : "opacity-75 hover:opacity-100"}`}>
+          <button key={src + i} onClick={() => setPhoto(i)} aria-label={`Photo ${i + 1}`} className={`thumb-3d overflow-hidden rounded-2xl ring-offset-2 transition ${photo === i ? "ring-4 ring-nest-400" : "opacity-75 hover:opacity-100"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}<img src={src} alt="" className="h-20 w-full object-cover" /></button>))}</div>}
 
         <div className="card shine mt-8 overflow-hidden p-7 sm:p-9">
@@ -154,7 +154,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
           </div>
           {!!turf.facilities?.length && <><h3 className="mt-7 text-lg font-black">Facilities</h3>
             <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">{turf.facilities.map((f) => (
-              <span key={f} className="flex items-center gap-2 rounded-2xl bg-nest-50 px-3.5 py-2.5 text-sm font-semibold dark:bg-white/5"><BadgeCheck size={16} className="shrink-0 text-nest-500" />{f}</span>))}</div></>}
+              <span key={f} className="facility-chip flex items-center gap-2 rounded-2xl bg-nest-50 px-3.5 py-2.5 text-sm font-semibold dark:bg-white/5"><BadgeCheck size={16} className="shrink-0 text-nest-500" />{f}</span>))}</div></>}
           <h3 className="mt-7 text-lg font-black">Ground rules</h3>
           <ul className="mt-3 space-y-2 text-sm text-slate-600 dark:text-emerald-100/75">{rules.map((r) => <li key={r} className="flex gap-2.5"><ShieldCheck size={17} className="mt-0.5 shrink-0 text-nest-500" />{r}</li>)}</ul>
         </div>
@@ -163,7 +163,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
           <span className="chip relative">Real player reviews</span><h2 className="relative mt-4 text-3xl font-black tracking-tight">Player reviews</h2>
           {reviews.length === 0 ? <p className="mt-3 text-slate-600 dark:text-emerald-100/70">No reviews yet — be the first to rate this ground after your match.</p>
             : <div className="mt-5 space-y-4">{reviews.map((r) => (
-              <div key={r.id || r._id} className="rounded-[1.7rem] border border-emerald-900/8 bg-gradient-to-br from-nest-50 to-white p-6 shadow-sm dark:border-white/8 dark:from-white/6 dark:to-white/3">
+              <div key={r.id || r._id} className="review-card rounded-[1.7rem] border border-emerald-900/8 bg-gradient-to-br from-nest-50 to-white p-6 shadow-sm dark:border-white/8 dark:from-white/6 dark:to-white/3">
                 <div className="flex items-center justify-between gap-3"><p className="font-bold">{r.name || personName(r.user || r.player)}</p><Stars value={Number(r.rating || 5)} /></div>
                 <p className="mt-2 text-sm text-slate-600 dark:text-emerald-100/75">{r.comment || r.text}</p>
                 {r.createdAt && <p className="mt-2 text-xs text-slate-400">{fmtDate(r.createdAt)}</p>}</div>))}</div>}
@@ -179,7 +179,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
 
       {/* Booking panel */}
       <aside className="h-fit lg:sticky lg:top-24">
-        <div className="card shine overflow-hidden">
+        <div className="card shine booking-panel overflow-hidden">
           <div className="grad-bg pitch-lines relative p-7 text-white">
             <p className="relative"><span className="text-5xl font-black tracking-tight">{money(turfPrice(turf))}</span><span className="text-emerald-50/85"> /hour</span></p>
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-emerald-50/90"><ShieldCheck size={15} className="text-nest-200" /> Server-verified payment · no double booking</p>

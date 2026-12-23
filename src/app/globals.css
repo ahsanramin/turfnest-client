@@ -230,3 +230,56 @@ html { scrollbar-gutter: stable; }
 .home-section .faq-card:hover { transform:translateY(-4px) rotateX(2deg); }
 @media (hover:none) { .home-section .faq-card:hover { transform:none } }
 @media (prefers-reduced-motion:reduce) { .home-reveal { opacity:1; transform:none; transition:none } .home-marquee { transform:none } .marquee-track { animation:none } }
+
+/* ---------- all other pages ultra premium 3D interactive ---------- */
+main { perspective:1500px; }
+@keyframes pageIn3d { from { opacity:0; transform:translateY(26px) rotateX(2.5deg) } to { opacity:1; transform:none } }
+main > section, main > div { animation:pageIn3d .7s cubic-bezier(.2,.8,.2,1) backwards; }
+.page-hero-panel { transform-style:preserve-3d; }
+.page-hero-panel::before { content:""; position:absolute; left:-12%; right:-12%; bottom:-18%; height:54%; pointer-events:none; transform:rotateX(64deg); transform-origin:bottom; background:linear-gradient(rgba(183,243,74,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(183,243,74,.20) 1px,transparent 1px),radial-gradient(ellipse at 50% 0%,rgba(183,243,74,.26),transparent 62%); background-size:62px 62px,62px 62px,100% 100%; mask-image:linear-gradient(180deg,transparent,black 45%,transparent 96%); }
+.page-hero-title { text-shadow:0 26px 60px rgba(0,0,0,.5),0 2px 0 rgba(183,243,74,.16); transform:translateZ(46px); }
+.page-hero-logo { transform-style:preserve-3d; animation:floaty 6s ease-in-out infinite; filter:drop-shadow(0 34px 44px rgba(0,0,0,.45)); }
+.page-hero-logo img { transform:rotateY(-8deg) rotateX(3deg); }
+.prose-num { transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s; box-shadow:0 20px 38px -18px rgba(11,81,50,.8),0 4px 0 rgba(6,40,26,.45); }
+section:hover > .prose-num { transform:translateY(-4px) rotate(-5deg) scale(1.06); }
+.card:not(.dashboard-sidebar) { transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .45s; }
+.card:not(.dashboard-sidebar):hover { transform:translateY(-5px); }
+.tilt .card:hover { transform:none; }
+.chip,.badge { transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s; }
+.chip:hover,.badge:hover { transform:translateY(-2px) scale(1.04); }
+.input { transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .3s,background .25s; }
+.input:focus { transform:translateY(-2px); box-shadow:0 20px 38px -22px rgba(11,81,50,.65),0 0 0 4px rgba(183,243,74,.28); }
+.btn-ghost { box-shadow:0 16px 32px -18px rgba(6,40,26,.55),0 4px 0 rgba(6,40,26,.16),inset 0 1px 0 rgba(255,255,255,.9); }
+.btn-ghost:hover { transform:translateY(-3px) rotateX(6deg); }
+.btn-ghost:active { transform:translateY(1px); }
+.filter-bar-3d { transform-style:preserve-3d; box-shadow:0 38px 80px -36px rgba(6,40,26,.72),inset 0 1px 0 rgba(255,255,255,.95); }
+.pagination-3d { transform-style:preserve-3d; box-shadow:0 30px 64px -30px rgba(6,40,26,.68); }
+.turf-card-3d { box-shadow:0 40px 84px -38px rgba(6,40,26,.78),0 16px 32px -20px rgba(6,40,26,.42),inset 0 1px 0 rgba(255,255,255,.95); }
+.detail-gallery { transform-style:preserve-3d; }
+.detail-gallery img { transition:transform .8s cubic-bezier(.2,.8,.2,1); }
+.detail-gallery:hover img { transform:scale(1.045); }
+.thumb-3d { transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s,box-shadow .35s; }
+.thumb-3d:hover { transform:translateY(-5px) rotateX(8deg) rotateY(-5deg); box-shadow:0 24px 44px -22px rgba(6,40,26,.7); }
+.booking-panel { transform-style:preserve-3d; box-shadow:0 44px 92px -40px rgba(6,40,26,.82),inset 0 1px 0 rgba(255,255,255,.95); }
+[role="listbox"] button { transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .25s; }
+[role="listbox"] button:not(:disabled):hover { transform:translateY(-3px) rotateX(8deg); box-shadow:0 18px 32px -18px rgba(11,81,50,.7),0 3px 0 rgba(6,40,26,.35); }
+[role="listbox"] button:not(:disabled):active { transform:translateY(1px); }
+.review-card,.facility-chip { transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s; }
+.review-card:hover { transform:translateY(-4px) rotateX(2deg); box-shadow:0 30px 58px -34px rgba(6,40,26,.65); }
+.facility-chip:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 16px 30px -18px rgba(11,81,50,.6); }
+.auth-shell-3d { transform-style:preserve-3d; }
+.auth-visual::before { content:""; position:absolute; left:-14%; right:-14%; bottom:-16%; height:50%; pointer-events:none; transform:rotateX(64deg); transform-origin:bottom; background:linear-gradient(rgba(183,243,74,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(183,243,74,.20) 1px,transparent 1px); background-size:58px 58px; mask-image:linear-gradient(180deg,transparent,black 45%,transparent 96%); }
+.auth-perk { transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s; }
+.auth-perk:hover { transform:translateX(6px) translateZ(20px); background:rgba(255,255,255,.16); }
+.role-card-3d:hover { transform:translateY(-5px) rotateX(5deg) rotateY(-3deg); }
+.dashboard-main-3d { perspective:1400px; }
+.dashboard-main-3d .chart-card,.dashboard-main-3d .table-wrap { transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s; }
+.dashboard-main-3d .chart-card:hover { transform:translateY(-4px); }
+.dashboard-main-3d table.tbl tbody tr:hover td:first-child { box-shadow:inset 4px 0 0 #65d61e; }
+.payment-3d { perspective:1500px; }
+.payment-3d .card,.payment-3d .premium-panel { transform-style:preserve-3d; }
+.payment-3d .card:hover { transform:translateY(-3px); }
+.article-card,.faq-card { transform-style:preserve-3d; }
+.faq-card:hover { transform:translateY(-4px) rotateX(2deg); }
+@media (hover:none) { .card:not(.dashboard-sidebar):hover,.btn-ghost:hover,.thumb-3d:hover,.review-card:hover,.faq-card:hover { transform:none } }
+@media (prefers-reduced-motion:reduce) { main > section,main > div { animation:none } .page-hero-logo { animation:none } .card:hover,.chip:hover,.badge:hover,.input:focus { transform:none } }

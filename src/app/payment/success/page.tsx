@@ -31,7 +31,7 @@ function SuccessInner() {
     { icon: ReceiptText, label: "Payment marked Paid", done: state === "paid" },
     { icon: CalendarCheck2, label: "Owner approves your slot", done: false },
   ];
-  return <section className="premium-section relative overflow-hidden px-4 py-16 sm:py-24">
+  return <section className="payment-3d premium-section relative overflow-hidden px-4 py-16 sm:py-24">
     <div className="orb left-1/2 top-6 h-80 w-80 -translate-x-1/2 bg-nest-300/35" />
     <div className="orb bottom-0 right-[8%] h-64 w-64 bg-nest-400/25" />
     <div className="gradient-frame fade-up relative mx-auto max-w-2xl">

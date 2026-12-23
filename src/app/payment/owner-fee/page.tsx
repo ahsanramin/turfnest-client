@@ -35,7 +35,7 @@ function TurfFeePayment() {
 
   const amount = fee?.amount ?? 100000;
   return (
-    <section className="premium-section relative overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+    <section className="payment-3d premium-section relative overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
       <div className="orb -top-24 left-[4%] h-96 w-96 bg-nest-300/40" />
       <div className="orb right-[2%] top-64 h-80 w-80 bg-lime-300/30" />
       <div className="relative mx-auto max-w-5xl">

@@ -31,7 +31,7 @@ export function GoogleButton() {
 function Shell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return <section className="premium-section relative overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
     <div className="orb -left-20 top-10 h-72 w-72 bg-nest-300/35" /><div className="orb -right-16 bottom-0 h-80 w-80 bg-lime-300/25" />
-    <div className="gradient-frame fade-up relative mx-auto max-w-5xl">
+    <div className="auth-shell-3d gradient-frame fade-up relative mx-auto max-w-5xl">
       <div className="card grid overflow-hidden lg:grid-cols-[.92fr_1.08fr]">
         <aside className="auth-visual pitch-lines relative overflow-hidden p-8 text-white sm:p-11">
           <div className="relative flex h-full min-h-[320px] flex-col">
@@ -42,7 +42,7 @@ function Shell({ title, sub, children }: { title: string; sub: string; children:
             <ul className="mt-auto space-y-3 pt-10 text-sm font-bold">
               {[[CalendarCheck2, "Live slot availability"], [ShieldCheck, "No double bookings"], [BadgeCheck, "Admin-approved turfs"]].map(([Icon, label]) => {
                 const I = Icon as typeof CalendarCheck2;
-                return <li key={label as string} className="flex items-center gap-3 rounded-2xl border border-white/14 bg-white/10 px-4 py-3 backdrop-blur-xl"><I size={18} className="text-nest-200" />{label as string}</li>;
+                return <li key={label as string} className="auth-perk flex items-center gap-3 rounded-2xl border border-white/14 bg-white/10 px-4 py-3 backdrop-blur-xl"><I size={18} className="text-nest-200" />{label as string}</li>;
               })}
             </ul>
           </div>
@@ -105,7 +105,7 @@ export function RegisterForm() {
   };
   const roleCard = (value: "player" | "owner", title: string, desc: string) => (
     <button type="button" onClick={() => setRole(value)} aria-pressed={role === value}
-      className={`shine relative overflow-hidden rounded-[1.7rem] p-5 text-left ring-2 transition duration-300 hover:-translate-y-1 ${role === value ? "bg-gradient-to-br from-nest-50 to-lime-50 shadow-xl ring-nest-500 dark:from-nest-200/12 dark:to-lime-300/8" : "bg-white/55 ring-emerald-900/10 hover:ring-nest-300 dark:bg-white/4 dark:ring-white/10"}`}>
+      className={`role-card-3d shine relative overflow-hidden rounded-[1.7rem] p-5 text-left ring-2 transition duration-300 hover:-translate-y-1 ${role === value ? "bg-gradient-to-br from-nest-50 to-lime-50 shadow-xl ring-nest-500 dark:from-nest-200/12 dark:to-lime-300/8" : "bg-white/55 ring-emerald-900/10 hover:ring-nest-300 dark:bg-white/4 dark:ring-white/10"}`}>
       <UserRound size={20} className="text-nest-600 dark:text-nest-300" />
       <span className="mt-2 block font-black">{title}</span><span className="mt-0.5 block text-xs text-slate-600 dark:text-emerald-100/65">{desc}</span></button>);
   return <Shell title="Join the nest" sub="Create your account as a player or a turf owner. Admin accounts are seeded by the platform.">

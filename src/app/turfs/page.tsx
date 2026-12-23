@@ -47,7 +47,7 @@ function TurfsInner() {
   return <>
     <PageHero eyebrow="All turfs & courts" title={<>Find your <span className="grad-text">home ground</span></>} sub="Server-side search, filters, sorting and pagination — live availability on every listing." />
     <section className="mx-auto max-w-7xl px-4 sm:px-6">
-      <div className="glass gradient-frame sticky top-20 z-30 rounded-[2rem] p-4 sm:p-5">
+      <div className="filter-bar-3d glass gradient-frame sticky top-20 z-30 rounded-[2rem] p-4 sm:p-5">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_auto]">
           <label className="relative"><Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search name or keyword…" className="input !pl-11" aria-label="Search turfs" /></label>
@@ -69,7 +69,7 @@ function TurfsInner() {
           : turfs.length === 0 ? <EmptyState title="No turfs match those filters" sub="Try a different sport, area or a higher max price." action={<button onClick={reset} className="btn-primary">Clear filters</button>} />
           : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{turfs.map((t) => <TurfCard key={t.id || t._id} turf={t} onQuickView={setQuick} />)}</div>}
       </div>
-      {!loading && !error && totalPages > 1 && <nav className="glass mx-auto mt-12 flex w-fit items-center justify-center gap-2 rounded-full p-2" aria-label="Pagination">
+      {!loading && !error && totalPages > 1 && <nav className="pagination-3d glass mx-auto mt-12 flex w-fit items-center justify-center gap-2 rounded-full p-2" aria-label="Pagination">
         <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="btn-ghost !px-4 !py-2.5 disabled:opacity-40" aria-label="Previous page"><ChevronLeft size={16} /></button>
         {Array.from({ length: totalPages }).map((_, i) => (
           <button key={i} onClick={() => setPage(i + 1)} aria-current={page === i + 1 ? "page" : undefined}

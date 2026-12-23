@@ -43,7 +43,7 @@ export function DashboardShell({ role, title, sub, children }: { role: Role; tit
           <p className="mt-4 truncate px-4 text-xs text-slate-400">{pathname}</p>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">
+      <div className="dashboard-main-3d min-w-0 flex-1">
         <div className="grad-bg pitch-lines premium-panel relative overflow-hidden rounded-[2.2rem] p-7 text-white sm:p-9">
           <div className="relative flex items-start justify-between gap-4"><div><span className="rounded-full border border-white/18 bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-[.2em] text-nest-100 backdrop-blur">{titleCase(role)} workspace</span><h1 className="mt-4 text-4xl font-black tracking-[-.04em] sm:text-5xl">{title}</h1>
             <p className="mt-2 max-w-2xl text-emerald-50/86">{sub}</p></div>

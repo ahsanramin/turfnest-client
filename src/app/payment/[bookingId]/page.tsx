@@ -49,14 +49,14 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
 
 
   if (loading || authLoading) return (
-    <section className="premium-section mx-auto max-w-6xl px-4 py-14 sm:px-6" aria-busy="true">
+    <section className="payment-3d premium-section mx-auto max-w-6xl px-4 py-14 sm:px-6" aria-busy="true">
       <div className="skeleton h-56 rounded-[2.4rem]" />
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="skeleton h-96 rounded-[2.4rem]" /><div className="skeleton h-96 rounded-[2.4rem]" />
       </div>
     </section>);
   if (error || !booking) return (
-    <section className="premium-section mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <section className="payment-3d premium-section mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <ErrorState message={error || "Booking not found."} onRetry={load} />
     </section>);
 
@@ -79,7 +79,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
   ];
 
   return (
-    <section className="premium-section relative overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
+    <section className="payment-3d premium-section relative overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-14">
       {/* Floodlight glows */}
       <div className="orb -top-24 left-[4%] h-96 w-96 bg-nest-300/40" />
       <div className="orb right-[2%] top-64 h-80 w-80 bg-lime-300/30" />
