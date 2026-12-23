@@ -283,3 +283,36 @@ section:hover > .prose-num { transform:translateY(-4px) rotate(-5deg) scale(1.06
 .faq-card:hover { transform:translateY(-4px) rotateX(2deg); }
 @media (hover:none) { .card:not(.dashboard-sidebar):hover,.btn-ghost:hover,.thumb-3d:hover,.review-card:hover,.faq-card:hover { transform:none } }
 @media (prefers-reduced-motion:reduce) { main > section,main > div { animation:none } .page-hero-logo { animation:none } .card:hover,.chip:hover,.badge:hover,.input:focus { transform:none } }
+
+/* ---------- admin dashboard ultra premium 3D interactive ----------
+   Scoped to admin main content only. Sidebar stays fully static
+   (no transform/perspective/hover-translate) so it never shakes. */
+.admin-3d { perspective:1600px; }
+.admin-hero { transform-style:preserve-3d; box-shadow:0 48px 104px -44px rgba(6,40,26,.92),0 18px 36px -22px rgba(6,40,26,.55),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -26px 48px -34px rgba(183,243,74,.45); }
+.admin-hero::before { content:""; position:absolute; left:-12%; right:-12%; bottom:-20%; height:56%; pointer-events:none; transform:rotateX(64deg); transform-origin:bottom; background:linear-gradient(rgba(183,243,74,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(183,243,74,.22) 1px,transparent 1px),radial-gradient(ellipse at 50% 0%,rgba(183,243,74,.30),transparent 62%); background-size:62px 62px,62px 62px,100% 100%; mask-image:linear-gradient(180deg,transparent,black 45%,transparent 96%); }
+.admin-hero h1 { transform:translateZ(52px); text-shadow:0 28px 64px rgba(0,0,0,.52),0 2px 0 rgba(183,243,74,.18); }
+.admin-3d section { transform-style:preserve-3d; }
+.admin-3d section h2 { text-shadow:0 14px 34px rgba(6,40,26,.18); }
+.admin-3d .card { transform-style:preserve-3d; box-shadow:0 40px 86px -40px rgba(6,40,26,.80),0 16px 34px -22px rgba(6,40,26,.44),inset 0 1px 0 rgba(255,255,255,.96),inset 0 -22px 40px -32px rgba(11,81,50,.52); }
+.dark .admin-3d .card { box-shadow:0 44px 94px -42px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.11); }
+.admin-3d .card:hover { transform:translateY(-6px) rotateX(2.2deg); border-color:rgba(101,214,30,.46); }
+.admin-3d .tilt .card:hover { transform:none; }
+.admin-3d .chart-card { transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s,border-color .4s; }
+.admin-3d .chart-card:hover { transform:translateY(-6px) rotateX(2deg); box-shadow:0 52px 104px -44px rgba(6,40,26,.86),inset 0 1px 0 rgba(255,255,255,.96); }
+.admin-3d .table-wrap { transform-style:preserve-3d; border-color:rgba(101,214,30,.22); box-shadow:0 44px 94px -44px rgba(6,40,26,.82),inset 0 1px 0 rgba(255,255,255,.95); transition:box-shadow .45s,border-color .4s; }
+.admin-3d .table-wrap:hover { border-color:rgba(101,214,30,.42); box-shadow:0 54px 110px -46px rgba(6,40,26,.88),inset 0 1px 0 rgba(255,255,255,.95); }
+.admin-3d table.tbl thead th { background:linear-gradient(120deg,#03130c,#0b5132 52%,#2f8f10); text-shadow:0 8px 20px rgba(0,0,0,.4); }
+.admin-3d table.tbl tbody tr { transition:background .25s; }
+.admin-3d table.tbl tbody tr:hover td:first-child { box-shadow:inset 5px 0 0 #65d61e; }
+.admin-3d table.tbl select { transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .25s; box-shadow:0 12px 26px -18px rgba(6,40,26,.6),inset 0 1px 0 rgba(255,255,255,.9); }
+.admin-3d table.tbl select:hover,.admin-3d table.tbl select:focus { transform:translateY(-2px); border-color:rgba(101,214,30,.6); box-shadow:0 20px 36px -20px rgba(11,81,50,.7),0 0 0 4px rgba(183,243,74,.24); outline:none; }
+.admin-3d button { transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .25s,color .25s,filter .25s; }
+.admin-3d button:not(:disabled):hover { transform:translateY(-3px); filter:brightness(1.04); }
+.admin-3d button:not(:disabled):active { transform:translateY(1px) scale(.985); }
+.admin-3d article.card img { transition:transform .8s cubic-bezier(.2,.8,.2,1); }
+.admin-3d article.card:hover img { transform:scale(1.08); }
+.admin-3d .premium-panel { transform-style:preserve-3d; box-shadow:0 48px 104px -46px rgba(6,40,26,.9),inset 0 1px 0 rgba(255,255,255,.2); }
+.admin-3d form.card { transform-style:preserve-3d; }
+.admin-3d .skeleton { border-radius:1.9rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 28px 58px -36px rgba(6,40,26,.55); }
+@media (hover:none) { .admin-3d .card:hover,.admin-3d .chart-card:hover,.admin-3d button:not(:disabled):hover { transform:none } }
+@media (prefers-reduced-motion:reduce) { .admin-hero h1 { transform:none } .admin-3d .card:hover,.admin-3d .chart-card:hover,.admin-3d button:not(:disabled):hover { transform:none } }
