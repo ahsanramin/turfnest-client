@@ -38,7 +38,7 @@ listings, manages roles and watches every payment.
   `TRF-XXXXXX` reference in the dashboards. The homepage is server-rendered
   (ISR, 60s) so real turfs appear on first paint — skeletons, never an
   empty-state flash, while data loads.
-- **Stripe sandbox flow** — booking → hosted Checkout → `/payment/success`
+- **Stripe sandbox flow** — booking → TurfNest payment page with embedded Stripe Elements card form → server verifies the PaymentIntent (hosted Checkout only as fallback if the publishable key is missing)
   verifies the session **on the server** before anything is marked paid.
   Test card: `4242 4242 4242 4242`, any future date + CVC. No real money.
 - **Google sign-in** — OAuth code flow; the browser only holds the public
@@ -88,8 +88,9 @@ npm run build                # production build
 | --- | --- |
 | `NEXT_PUBLIC_API_URL` | TurfNest API base, e.g. `http://localhost:5000/api` (no trailing slash) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth **Web** client ID. Authorised redirect URI: `<origin>/auth/google/callback` |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe **publishable** key (`pk_test_…` sandbox). Enables the embedded Elements card form on `/payment/[bookingId]`; without it, payment falls back to hosted Checkout |
 
-Only public values belong here — Stripe/ImgBB/Google secrets live on the server.
+Only public values belong here — the Stripe publishable key is public by design; Stripe/ImgBB/Google **secrets** live on the server.
 
 ## 🧠 Design decisions
 
@@ -104,8 +105,10 @@ Only public values belong here — Stripe/ImgBB/Google secrets live on the serve
   server re-checks and a database unique constraint on (turf, date, slot)
   guarantees exactly one winner under concurrency.
 - **Payment trust:** amounts come from the booking on the server, never the
-  browser; the success page asks the server to verify the Stripe session
-  (status, amount, currency, booking metadata) before showing "paid".
+  browser. The card form is Stripe Elements (card data only inside Stripe's
+  iframe, never TurfNest); after confirmation the server re-retrieves the
+  PaymentIntent from Stripe and verifies status, amount, currency and
+  booking metadata before marking Paid (idempotent, no webhook).
 - **TypeScript/TSX only** — zero `.js`/`.jsx` app files (only
   `postcss.config.mjs`, as Tailwind v4 requires).
 - **Performance:** CSS-only 3D (no WebGL), lazy images, debounced search,
@@ -117,7 +120,8 @@ Only public values belong here — Stripe/ImgBB/Google secrets live on the serve
 · `GET /turfs?search&sport&area&minPrice&maxPrice&sort&page&limit`
 · `GET /turfs/:id` · `GET /turfs/:id/availability?date=` · `GET /reviews?turfId=`
 · `POST /reviews` · `POST /bookings {turfId, bookingDate, startTime, durationHours, phone}`
-· `POST /payments/checkout {bookingId}` · `POST /payments/verify {sessionId}`
+· `POST /payments/payment-intent {bookingId}` · `POST /payments/verify-intent {paymentIntentId}`
+· fallback: `POST /payments/checkout {bookingId}` · `POST /payments/verify {sessionId}`
 · `GET /bookings/mine|owner` · `PATCH /bookings/:id/status` · `DELETE /bookings/:id`
 · `GET /payments/mine|owner` · `GET /notifications` · `PATCH /notifications/:id/read`
 · owner: `GET /turfs/mine`, `POST|PATCH|DELETE /turfs[/:id]`, `POST /upload`
@@ -142,4 +146,4 @@ owner payout reports, and a React Native companion app.
 
 - Every turf owner owes the admin a **৳100,000 platform/onboarding fee** (status: pending until a real paid record exists — never faked).
 - On every **paid booking**, the admin takes **10% commission** and the owner nets **90%**, calculated only from real paid bookings.
-- Players first review the booking on TurfNest's own premium payment page (`/payment/[bookingId]`); only the final card step opens Stripe's secure sandbox checkout, and the server verifies payment afterwards (no webhook).
+- Players pay on TurfNest's own premium payment page (`/payment/[bookingId]`) with an embedded Stripe Elements card form; the server creates the PaymentIntent and verifies it afterwards (no webhook). Hosted Checkout is only a fallback when `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is missing.

@@ -9,11 +9,13 @@ import { bookingPlayerName, bookingTurfTitle, fmtDate, money, type Booking } fro
 import { useAuth } from "@/components/AuthProvider";
 import { Logo } from "@/components/Navbar";
 import { ErrorState, StatusBadge } from "@/components/ui";
+import StripeCardForm, { STRIPE_PUBLISHABLE_KEY } from "@/components/StripeCardForm";
 
-/** TurfNest's own premium payment page.
- *  The player reviews the booking here first; only the final card step
- *  opens Stripe's secure sandbox checkout (no card data touches TurfNest).
- *  After payment, our server verifies the Stripe session — no webhook. */
+/** TurfNest's own premium payment page with embedded Stripe Elements.
+ *  The card form renders here (inside Stripe's iframe — no card data
+ *  touches TurfNest); the server creates the PaymentIntent and verifies
+ *  it after confirmation — no webhook, no redirect. Hosted Checkout is
+ *  only a fallback when NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is missing. */
 export default function PaymentPage({ params }: { params: Promise<{ bookingId: string }> }) {
   const { bookingId } = use(params);
   const { user, loading: authLoading } = useAuth();
@@ -86,12 +88,12 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
                 <ShieldCheck size={14} /> TurfNest secure payment</span>
             </div>
             <h1 className="relative mt-7 text-4xl font-black tracking-[-.03em] sm:text-5xl">Complete your <span className="grad-text">payment</span></h1>
-            <p className="relative mt-2 max-w-xl text-emerald-50/88">Review your booking on TurfNest first. The final card step opens Stripe&apos;s secure sandbox checkout, and our server verifies the payment before marking it Paid.</p>
+            <p className="relative mt-2 max-w-xl text-emerald-50/88">Review your booking and pay by card right here on TurfNest. The card form is Stripe&apos;s secure element, and our server verifies the payment before marking it Paid.</p>
             {booking.reference && <p className="relative mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 font-mono text-sm font-bold tracking-wider text-nest-100 ring-1 ring-white/20">
               <ReceiptText size={15} /> {booking.reference}</p>}
           </div>
 
-          <div className="receipt-edge relative grid gap-8 px-7 py-9 sm:px-11 lg:grid-cols-[1.4fr_1fr]">
+          <div className="receipt-edge relative grid gap-8 px-7 py-9 sm:px-11 lg:grid-cols-[1fr_1.15fr]">
             <div>
               <h2 className="text-xl font-black tracking-tight">Booking summary</h2>
               <div className="mt-4 space-y-3">
@@ -108,7 +110,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
               </div>
               <p className="mt-5 flex items-start gap-2.5 rounded-2xl bg-nest-50 px-4 py-3 text-sm text-emerald-950/75 dark:bg-nest-200/10 dark:text-emerald-50/85">
                 <Lock size={16} className="mt-0.5 shrink-0 text-nest-600 dark:text-nest-300" />
-                Your slot is held for 15 minutes while you pay. Card numbers never touch TurfNest servers — Stripe handles the card step, then our server verifies amount and session directly with Stripe.</p>
+                Your slot is held for 15 minutes while you pay. Card numbers never touch TurfNest servers — they go straight to Stripe, then our server verifies amount and payment directly with Stripe.</p>
             </div>
 
             <aside className="h-fit rounded-[1.8rem] border border-emerald-900/10 bg-gradient-to-br from-nest-50 to-white p-7 shadow-xl dark:border-white/10 dark:from-white/6 dark:to-white/3">
@@ -123,13 +125,16 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
                 <p className="flex items-center gap-2 font-black text-nest-700 dark:text-nest-200"><BadgeCheck size={20} /> Already paid</p>
                 <p className="mt-2 text-sm text-slate-600 dark:text-emerald-100/75">This booking is verified Paid. The owner approves your slot next.</p>
                 <Link href="/dashboard/player/bookings" className="btn-primary mt-6 w-full">Go to my bookings</Link>
-              </> : <>
+              </> : STRIPE_PUBLISHABLE_KEY ? (
+                <StripeCardForm bookingId={bookingId} amount={Number(amount)} payerName={bookingPlayerName(booking)} payerEmail={booking.playerEmail || user?.email} />
+              ) : <>
                 <button onClick={pay} disabled={paying} className="btn-primary w-full !py-4 text-base">
                   {paying ? <Loader2 className="animate-spin" size={19} /> : <CreditCard size={19} />}
                   {paying ? "Opening secure checkout…" : `Pay ${money(amount)} with Stripe`}</button>
                 <p className="mt-4 text-center text-xs leading-relaxed text-slate-500 dark:text-emerald-100/60">
-                  Stripe sandbox · test card 4242 4242 4242 4242, any future date &amp; CVC.<br />
-                  You will return to TurfNest after payment for server verification.</p>
+                  Embedded card form is not configured yet (missing NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
+                  so this opens Stripe&apos;s hosted sandbox checkout as a fallback.<br />
+                  Test card 4242 4242 4242 4242, any future date &amp; CVC.</p>
               </>}
             </aside>
           </div>
