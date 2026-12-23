@@ -60,7 +60,7 @@ export function PlayerDashboard({ view = "overview" }: { view?: string }) {
     </Section>}
     {view === "payments" && <Section id="payments" title="Payments">
       <ListState loading={payments.loading} error={payments.error} empty="No payments yet" onRetry={payments.reload}>
-        {payments.items.length > 0 && <PaymentsTable payments={payments.items} />}</ListState>
+        {payments.items.length > 0 && <PaymentsTable payments={payments.items} role="player" />}</ListState>
     </Section>}
     {view === "notifications" && <Section id="notifications" title="Notifications">
       <ListState loading={notifications.loading} error={notifications.error} empty="No notifications" onRetry={notifications.reload}>

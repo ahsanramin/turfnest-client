@@ -99,7 +99,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
                   <div key={label} className="flex items-center gap-4 rounded-[1.4rem] border border-emerald-900/8 bg-gradient-to-br from-nest-50 to-white px-5 py-4 dark:border-white/8 dark:from-white/6 dark:to-white/3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-nest-300 to-nest-600 text-nest-950 shadow-md"><Icon size={19} /></span>
                     <span><span className="block text-[11px] font-black uppercase tracking-[.16em] text-slate-400">{label}</span>
-                      <span className="block font-bold">{value}</span></span>
+                      <span className="block break-words font-bold leading-snug">{value}</span></span>
                   </div>))}
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-3 text-sm font-semibold">
@@ -114,6 +114,10 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
             <aside className="h-fit rounded-[1.8rem] border border-emerald-900/10 bg-gradient-to-br from-nest-50 to-white p-7 shadow-xl dark:border-white/10 dark:from-white/6 dark:to-white/3">
               <p className="text-[11px] font-black uppercase tracking-[.2em] text-slate-400">Amount due</p>
               <p className="mt-2 text-5xl font-black tracking-tight">{money(amount)} <span className="text-base font-bold text-slate-400">BDT</span></p>
+              <div className="mt-5 space-y-2 rounded-2xl bg-white/70 p-4 text-sm dark:bg-white/5">
+                <p className="flex justify-between gap-3"><span className="text-slate-500 dark:text-emerald-100/65">Admin commission (10%)</span><b>{money(Math.round(Number(amount) * 0.10))}</b></p>
+                <p className="flex justify-between gap-3"><span className="text-slate-500 dark:text-emerald-100/65">Owner receives (90%)</span><b>{money(Number(amount) - Math.round(Number(amount) * 0.10))}</b></p>
+              </div>
               <div className="my-6 border-t border-dashed border-emerald-900/15 dark:border-white/15" />
               {paid ? <>
                 <p className="flex items-center gap-2 font-black text-nest-700 dark:text-nest-200"><BadgeCheck size={20} /> Already paid</p>

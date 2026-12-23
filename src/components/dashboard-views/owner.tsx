@@ -5,7 +5,7 @@ import { CalendarCheck2, ImagePlus, Loader2, Pencil, Plus, Trash2, Trophy, Walle
 import { apiDelete, apiPatch, apiPost, apiPut } from "@/lib/api";
 import { CATEGORIES } from "@/lib/data";
 import { money, turfBookings, turfId, turfImage, turfPrice, type Booking, type NotificationItem, type Payment, type Turf } from "@/lib/types";
-import { AreaPanel, BarPanel, BookingsTable, DashboardShell, ListState, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, uploadImage, useList } from "@/components/dashboard";
+import { AreaPanel, BarPanel, BookingsTable, DashboardShell, IncomeView, ListState, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, uploadImage, useList } from "@/components/dashboard";
 import { Modal, StatCard, StatusBadge } from "@/components/ui";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -63,6 +63,8 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
         <StatCard icon={<Trophy size={22} />} label="My turfs" value={turfs.items.length} />
         <StatCard icon={<CalendarCheck2 size={22} />} label="Booking requests" value={requests.items.length} hint={`${pending} pending`} />
         <StatCard icon={<Wallet size={22} />} label="Verified revenue" value={money(revenue)} />
+        <StatCard icon={<Wallet size={22} />} label="Net earnings (90%)" value={money(revenue - Math.round(revenue * 0.10))} hint={`Admin commission 10%: ${money(Math.round(revenue * 0.10))}`} />
+        <StatCard icon={<Wallet size={22} />} label="Platform fee due to admin" value={money(100000)} hint="Pending" />
         <StatCard icon={<CalendarCheck2 size={22} />} label="Total turf bookings" value={turfs.items.reduce((s, t) => s + turfBookings(t), 0).toLocaleString()} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
@@ -77,7 +79,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
             <div className="relative h-48 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={turfImage(t)} alt={t.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
               <span className="absolute left-3 top-3"><StatusBadge status={t.status || "pending"} /></span></div>
-            <div className="relative p-6"><h3 className="line-clamp-1 text-lg font-black tracking-tight">{t.title}</h3>
+            <div className="relative p-6"><h3 className="break-words text-lg font-black leading-snug tracking-tight">{t.title}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/70">{t.area || t.location} · {money(turfPrice(t))}/hour · {turfBookings(t)} bookings</p>
               <div className="mt-4 flex gap-2">
                 <button onClick={() => openForm(t)} className="btn-ghost flex-1 !py-2 text-sm"><Pencil size={14} /> Edit</button>
@@ -100,7 +102,11 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
     </Section>}
     {view === "payments" && <Section id="payments" title="Payments">
       <ListState loading={payments.loading} error={payments.error} empty="No payments yet" onRetry={payments.reload}>
-        {payments.items.length > 0 && <PaymentsTable payments={payments.items} />}</ListState>
+        {payments.items.length > 0 && <PaymentsTable payments={payments.items} role="owner" />}</ListState>
+    </Section>}
+    {view === "income" && <Section id="income" title="My income">
+      <ListState loading={payments.loading} error={payments.error} empty="No payments yet" onRetry={payments.reload}>
+        <IncomeView payments={payments.items} role="owner" /></ListState>
     </Section>}
     {view === "notifications" && <Section id="notifications" title="Notifications">
       <ListState loading={notifications.loading} error={notifications.error} empty="No notifications" onRetry={notifications.reload}>

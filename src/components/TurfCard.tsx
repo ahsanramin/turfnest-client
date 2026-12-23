@@ -28,7 +28,7 @@ export function TurfCard({ turf, onQuickView }: { turf: Turf; onQuickView?: (t: 
       </div>
     </div>
     <div className="relative p-6 pt-3">
-      <h3 className="line-clamp-1 text-xl font-black tracking-tight">{turf.title || turf.name}</h3>
+      <h3 className="break-words text-xl font-black leading-snug tracking-tight">{turf.title || turf.name}</h3>
       <p className="mt-1 line-clamp-2 min-h-10 text-sm text-slate-600 dark:text-emerald-100/70">{turf.description || "Playing surface with floodlights and player facilities."}</p>
       {facilities.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{facilities.map((f) => <span key={f} className="chip !px-2.5 !py-0.5 !text-[11px]">{f}</span>)}</div>}
       <p className="mt-3 text-xs font-semibold text-slate-500 dark:text-emerald-100/60">{turfBookings(turf).toLocaleString()} bookings · {titleCase(turf.surfaceType || turf.surface_type || "Artificial grass")}</p>

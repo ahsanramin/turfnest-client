@@ -2,7 +2,7 @@
 import { Ban, CalendarCheck2, CheckCircle2, Trophy, Users, Wallet } from "lucide-react";
 import { apiPatch } from "@/lib/api";
 import { fmtDate, money, titleCase, turfId, turfImage, turfPrice, type Booking, type NotificationItem, type Payment, type Role, type Turf, type User } from "@/lib/types";
-import { AreaPanel, BarPanel, BookingsTable, DashboardShell, ListState, NotificationsList, PaymentsTable, PiePanel, ProfileForm, Section, byMonth, countBy, mutate, useList } from "@/components/dashboard";
+import { AreaPanel, BarPanel, BookingsTable, DashboardShell, ListState, NotificationsList, IncomeView, PaymentsTable, PiePanel, ProfileForm, Section, byMonth, countBy, mutate, useList } from "@/components/dashboard";
 import { StatCard, StatusBadge } from "@/components/ui";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -38,6 +38,8 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
         <StatCard icon={<Trophy size={22} />} label="Turfs" value={turfs.items.length} hint={`${pendingTurfs.length} pending`} />
         <StatCard icon={<CalendarCheck2 size={22} />} label="All bookings" value={bookings.items.length} />
         <StatCard icon={<Wallet size={22} />} label="Verified revenue" value={money(revenue)} />
+        <StatCard icon={<Wallet size={22} />} label="Admin commission (10%)" value={money(Math.round(revenue * 0.10))} hint="From real paid bookings" />
+        <StatCard icon={<Wallet size={22} />} label="Owner fees due" value={money(users.items.filter((u) => u.role === "owner").length * 100000)} hint={`${users.items.filter((u) => u.role === "owner").length} owners × ৳100,000 · pending`} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <PiePanel title="Users by role" data={countBy(users.items, (u) => u.role)} />
@@ -74,7 +76,7 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
             <div className="relative h-48 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={turfImage(t)} alt={t.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
               <span className="absolute left-3 top-3"><StatusBadge status={t.status || "pending"} /></span></div>
-            <div className="relative p-6"><h3 className="line-clamp-1 text-lg font-black tracking-tight">{t.title}</h3>
+            <div className="relative p-6"><h3 className="break-words text-lg font-black leading-snug tracking-tight">{t.title}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/70">{titleCase(t.sport)} · {t.area || t.location} · {money(turfPrice(t))}/hour</p>
               <p className="text-xs text-slate-400">Owner: {typeof t.owner === "object" ? t.owner?.name || t.owner?.email : t.owner || "—"}</p>
               {(t.status || "pending").toLowerCase() === "pending" && <div className="mt-4 flex gap-2">
@@ -91,7 +93,11 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
     </Section>}
     {view === "payments" && <Section id="payments" title="All payments">
       <ListState loading={payments.loading} error={payments.error} empty="No payments yet" onRetry={payments.reload}>
-        {payments.items.length > 0 && <PaymentsTable payments={payments.items} />}</ListState>
+        {payments.items.length > 0 && <PaymentsTable payments={payments.items} role="admin" />}</ListState>
+    </Section>}
+    {view === "income" && <Section id="income" title="Admin income">
+      <ListState loading={payments.loading} error={payments.error} empty="No payments yet" onRetry={payments.reload}>
+        <IncomeView payments={payments.items} role="admin" ownerCount={users.items.filter((u) => u.role === "owner").length} /></ListState>
     </Section>}
     {view === "notifications" && <Section id="notifications" title="Notifications">
       <ListState loading={notifications.loading} error={notifications.error} empty="No notifications" onRetry={notifications.reload}>

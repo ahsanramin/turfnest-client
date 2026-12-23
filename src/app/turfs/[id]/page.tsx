@@ -129,9 +129,9 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={images[photo]} alt={turf.title} className="h-[500px] w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-nest-950/70 via-transparent to-transparent" />
-          <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between gap-3 text-white">
+          <div className="absolute inset-x-5 bottom-5 flex flex-col items-start gap-3 text-white">
             <div><span className="chip !bg-white/90">{titleCase(turf.sport || "Turf")}</span>
-              <h1 className="mt-3 text-4xl font-black tracking-[-.035em] sm:text-5xl">{turf.title || turf.name}</h1>
+              <h1 className="mt-3 max-w-full break-words text-3xl font-black leading-[1.08] tracking-[-.035em] sm:text-5xl">{turf.title || turf.name}</h1>
               <p className="mt-1 inline-flex items-center gap-1.5 text-emerald-50/90"><MapPin size={15} /> {turf.location || turf.area || "Dhaka"}</p></div>
             <span className="glass rounded-[1.4rem] px-5 py-3 font-black text-white"><Star size={15} className="mr-1 inline fill-amber-400 text-amber-400" />{turfRating(turf).toFixed(1)} · {turfBookings(turf).toLocaleString()} bookings</span>
           </div>

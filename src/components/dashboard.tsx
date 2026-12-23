@@ -13,8 +13,8 @@ import { EmptyState, ErrorState, StatusBadge } from "./ui";
 
 export const MENUS: Record<Role, [string, string][]> = {
   player: [["Overview", "/dashboard/player"], ["My bookings", "/dashboard/player/bookings"], ["Payments", "/dashboard/player/payments"], ["Notifications", "/dashboard/player/notifications"], ["Profile", "/dashboard/player/profile"]],
-  owner: [["Overview", "/dashboard/owner"], ["My turfs", "/dashboard/owner/turfs"], ["Booking requests", "/dashboard/owner/requests"], ["Payments", "/dashboard/owner/payments"], ["Notifications", "/dashboard/owner/notifications"], ["Profile", "/dashboard/owner/profile"]],
-  admin: [["Overview", "/dashboard/admin"], ["Users", "/dashboard/admin/users"], ["Turf approvals", "/dashboard/admin/approvals"], ["All bookings", "/dashboard/admin/bookings"], ["Payments", "/dashboard/admin/payments"], ["Notifications", "/dashboard/admin/notifications"], ["Profile", "/dashboard/admin/profile"]],
+  owner: [["Overview", "/dashboard/owner"], ["My turfs", "/dashboard/owner/turfs"], ["Booking requests", "/dashboard/owner/requests"], ["Payments", "/dashboard/owner/payments"], ["Income", "/dashboard/owner/income"], ["Notifications", "/dashboard/owner/notifications"], ["Profile", "/dashboard/owner/profile"]],
+  admin: [["Overview", "/dashboard/admin"], ["Users", "/dashboard/admin/users"], ["Turf approvals", "/dashboard/admin/approvals"], ["All bookings", "/dashboard/admin/bookings"], ["Payments", "/dashboard/admin/payments"], ["Income", "/dashboard/admin/income"], ["Notifications", "/dashboard/admin/notifications"], ["Profile", "/dashboard/admin/profile"]],
 };
 export function DashboardShell({ role, title, sub, children }: { role: Role; title: string; sub: string; children: ReactNode }) {
   const { user, logout } = useAuth(); const router = useRouter(); const pathname = usePathname();
@@ -123,7 +123,7 @@ export function BookingsTable({ bookings, actions }: { bookings: Booking[]; acti
   if (!bookings.length) return <EmptyState title="No bookings yet" sub="When bookings appear, they will show up here with live status." />;
   return <div className="table-wrap"><table className="tbl"><thead><tr><th>Turf</th><th>Player</th><th>Date & slot</th><th>Amount</th><th>Status</th><th>Payment</th>{actions && <th>Actions</th>}</tr></thead>
     <tbody>{bookings.map((b) => <tr key={b.id || b._id}>
-      <td className="font-bold">{bookingTurfTitle(b)}
+      <td className="min-w-44 font-bold"><span className="block break-words leading-snug">{bookingTurfTitle(b)}</span>
         {b.reference && <span className="mt-0.5 block font-mono text-xs font-bold tracking-wider text-nest-600 dark:text-nest-300">{b.reference}</span>}
         {b.turfArea && <span className="block text-xs font-medium text-slate-500">{b.turfArea}</span>}</td>
       <td>{bookingPlayerName(b)}{b.playerEmail && <span className="block text-xs text-slate-500">{b.playerEmail}</span>}</td>
@@ -134,23 +134,30 @@ export function BookingsTable({ bookings, actions }: { bookings: Booking[]; acti
       {actions && <td><div className="flex flex-wrap gap-2">{actions(b)}</div></td>}
     </tr>)}</tbody></table></div>;
 }
-export function PaymentsTable({ payments }: { payments: Payment[] }) {
+export function PaymentsTable({ payments, role }: { payments: Payment[]; role?: Role }) {
   if (!payments.length) return <EmptyState title="No payments yet" sub="Verified Stripe sandbox payments will appear here." />;
   const paid = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
   const total = paid.reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const average = paid.length ? Math.round(total / paid.length) : 0;
-  const stats: [string, string, typeof Wallet][] = [
+  const commission = Math.round(total * 0.10);
+  const ownerNet = total - commission;
+  const stats: [string, string, typeof Wallet][] = role === "player" ? [
     ["Total collected", money(total), CircleDollarSign],
     ["Transactions", String(payments.length), ReceiptText],
     ["Verified paid", `${paid.length} / ${payments.length}`, BadgeCheck],
     ["Average payment", money(average), Wallet],
+  ] : [
+    ["Total collected", money(total), CircleDollarSign],
+    ["Admin commission (10%)", money(commission), ReceiptText],
+    ["Owner net (90%)", money(ownerNet), BadgeCheck],
+    [role === "admin" ? "Owner fees due (৳1,00,000/owner)" : "Platform fee due to admin", role === "admin" ? "Pending" : money(100000), Wallet],
   ];
   return <div className="space-y-6">
     <div className="grad-bg pitch-lines premium-panel relative overflow-hidden p-7 text-white sm:p-9">
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-[.18em] text-nest-100 backdrop-blur"><ShieldCheck size={14} /> Stripe verified · server-side</span>
           <h3 className="mt-4 text-3xl font-black tracking-[-.03em] sm:text-4xl">Payment <span className="grad-text">ledger</span></h3>
-          <p className="mt-1.5 max-w-xl text-sm text-emerald-50/85">Every amount below was confirmed by our server directly with Stripe — never trusted from the browser redirect alone.</p></div>
+          <p className="mt-1.5 max-w-xl text-sm text-emerald-50/85">Every amount was confirmed by our server directly with Stripe. Admin commission is 10% of each paid booking; the owner nets 90%. Each owner also owes a ৳100,000 platform fee to the admin (pending until paid).</p></div>
         <div className="rounded-[1.6rem] border border-white/18 bg-white/10 px-6 py-4 text-right backdrop-blur-xl">
           <p className="text-[11px] font-black uppercase tracking-[.2em] text-nest-200">Collected</p>
           <p className="mt-1 text-3xl font-black tracking-tight">{money(total)}</p></div>
@@ -170,10 +177,61 @@ export function PaymentsTable({ payments }: { payments: Payment[] }) {
       <td><span className="flex items-center gap-3"><span className="grad-bg grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black text-nest-200 shadow-md">{name?.[0]?.toUpperCase() || "T"}</span>
         <span><span className="block font-bold">{name}</span>
         {(p.payerEmail || p.playerEmail) && <span className="block text-xs text-slate-500">{p.payerEmail || p.playerEmail}</span>}</span></span></td>
-      <td><span className="text-base font-black tracking-tight">{money(p.amount)}</span> <span className="text-xs font-bold text-slate-400">{(p.currency || "BDT").toUpperCase()}</span></td>
+      <td><span className="text-base font-black tracking-tight">{money(p.amount)}</span> <span className="text-xs font-bold text-slate-400">{(p.currency || "BDT").toUpperCase()}</span>
+        {(p.status || "").toLowerCase() === "paid" && <span className="block text-xs text-slate-500">Admin 10%: {money(p.commission ?? Math.round(Number(p.amount || 0) * 0.10))} · Owner 90%: {money(p.ownerNet ?? Number(p.amount || 0) - Math.round(Number(p.amount || 0) * 0.10))}</span>}</td>
       <td><StatusBadge status={p.status} /></td><td className="font-semibold">{fmtDate(p.createdAt)}</td></tr>; })}</tbody></table></div>
   </div>;
 }
+
+/** Admin/owner income: 10% commission per paid booking + owner platform fee. */
+export function IncomeView({ payments, role, ownerCount = 1 }: { payments: Payment[]; role: "admin" | "owner"; ownerCount?: number }) {
+  const paid = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
+  const total = paid.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const commission = Math.round(total * 0.10);
+  const net = total - commission;
+  const feesDue = ownerCount * 100000;
+  const cards: [string, string, string][] = role === "admin" ? [
+    ["Total admin income", money(commission), "10% commission from real paid bookings"],
+    ["Owner fees due", money(feesDue), `${ownerCount} owners × ৳100,000 · pending`],
+    ["Owner fees collected", money(0), "No fee payment recorded yet"],
+    ["Paid bookings", String(paid.length), `Gross collected ${money(total)}`],
+  ] : [
+    ["Net earnings (90%)", money(net), `Gross ${money(total)} from paid bookings`],
+    ["Admin commission deducted (10%)", money(commission), "Per paid booking"],
+    ["Platform fee due to admin", money(100000), "Pending"],
+    ["Paid bookings", String(paid.length), "Verified by server with Stripe"],
+  ];
+  return <div className="space-y-6">
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map(([label, value, hint]) => (
+        <div key={label} className="card shine overflow-hidden p-6">
+          <p className="relative text-xs font-black uppercase tracking-[.14em] text-slate-400">{label}</p>
+          <p className="relative mt-2 break-words text-3xl font-black tracking-tight">{value}</p>
+          <p className="relative mt-1 text-sm text-slate-500 dark:text-emerald-100/65">{hint}</p>
+        </div>))}
+    </div>
+    <div className="grid gap-6 xl:grid-cols-2">
+      <AreaPanel title={role === "admin" ? "Commission by month (৳)" : "Net earnings by month (৳)"}
+        data={byMonth(paid, (p) => role === "admin" ? Math.round(Number(p.amount || 0) * 0.10) : Number(p.amount || 0) - Math.round(Number(p.amount || 0) * 0.10))} />
+      <PiePanel title="Money split" data={[{ name: "Admin 10%", value: commission }, { name: "Owner 90%", value: net }]} />
+    </div>
+    <div className="table-wrap"><table className="tbl">
+      <thead><tr><th>Turf / reference</th><th>Payer</th><th>Owner</th><th>Booking amount</th><th>Admin 10%</th><th>Owner 90%</th><th>Date</th></tr></thead>
+      <tbody>{paid.map((p) => (
+        <tr key={p.id || p._id}>
+          <td className="min-w-44 font-bold"><span className="block break-words leading-snug">{p.turfName || "Turf"}</span>
+            {(p.bookingReference || p.reference) && <span className="font-mono text-xs font-bold tracking-wider text-nest-600 dark:text-nest-300">{p.bookingReference || p.reference}</span>}</td>
+          <td>{p.payerName || p.playerName || "—"}</td>
+          <td>{p.ownerName || "—"}</td>
+          <td className="font-bold">{money(p.amount)}</td>
+          <td className="font-bold text-nest-700 dark:text-nest-200">{money(p.commission ?? Math.round(Number(p.amount || 0) * 0.10))}</td>
+          <td className="font-bold">{money(p.ownerNet ?? Number(p.amount || 0) - Math.round(Number(p.amount || 0) * 0.10))}</td>
+          <td>{fmtDate(p.createdAt)}</td>
+        </tr>))}</tbody></table></div>
+    {paid.length === 0 && <EmptyState title="No paid bookings yet" sub="Commission and net earnings appear here from real paid bookings only." />}
+  </div>;
+}
+
 export function NotificationsList({ items, reload }: { items: NotificationItem[]; reload: () => void }) {
   if (!items.length) return <EmptyState title="All caught up" sub="Booking updates and platform notices will land here." />;
   const markRead = async (n: NotificationItem) => {
