@@ -61,10 +61,10 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => { if (!turf) return; let live = true;
-    apiTry([`/reviews?turfId=${turfId(t)}`]).then((d) => { if (live) setReviews(asList<Review>(d)); }).catch(() => {});
+    apiTry([`/reviews?turfId=${turfId(turf)}`]).then((d) => { if (live) setReviews(asList<Review>(d)); }).catch(() => {});
     const sport = turf.sport || turf.category || "";
     apiGet(`/turfs?sport=${encodeURIComponent(sport)}&limit=4`).then((r) => {
-      if (live) setSimilar(asList<Turf>(r.data).filter((t) => turfId(t) !== id).slice(0, 3));
+      if (live) setSimilar(asList<Turf>(r.data).filter((t) => turfId(t) !== turfId(turf)).slice(0, 3));
     }).catch(() => { if (live) setSimilar([]); });
     return () => { live = false; };
   }, [turf, id]);
@@ -115,7 +115,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
       try { await apiPost("/reviews", { turfId: turf ? turfId(turf) : id, rating, comment }); }
       catch { await apiPost(`/turfs/${id}/reviews`, { rating, comment }); }
       toast.success("Review published. Thank you!"); setComment("");
-      const d = await apiTry([`/reviews?turfId=${turfId(t)}`]).catch(() => []);
+      const d = await apiTry([`/reviews?turfId=${turf ? turfId(turf) : id}`]).catch(() => []);
       setReviews(asList<Review>(d));
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not publish review."); }
   };
