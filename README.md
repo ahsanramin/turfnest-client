@@ -38,7 +38,7 @@ listings, manages roles and watches every payment.
   `TRF-XXXXXX` reference in the dashboards. The homepage is server-rendered
   (ISR, 60s) so real turfs appear on first paint — skeletons, never an
   empty-state flash, while data loads.
-- **Stripe sandbox flow** — booking → TurfNest payment page with embedded Stripe Elements card form → server verifies the PaymentIntent (hosted Checkout only as fallback if the publishable key is missing)
+- **Stripe sandbox flow** — booking → TurfNest payment page with embedded Stripe Elements card form → server verifies the PaymentIntent — no hosted-checkout redirect; if the publishable key is missing the page shows a configuration error
   verifies the session **on the server** before anything is marked paid.
   Test card: `4242 4242 4242 4242`, any future date + CVC. No real money.
 - **Google sign-in** — OAuth code flow; the browser only holds the public
@@ -88,7 +88,7 @@ npm run build                # production build
 | --- | --- |
 | `NEXT_PUBLIC_API_URL` | TurfNest API base, e.g. `http://localhost:5000/api` (no trailing slash) |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth **Web** client ID. Authorised redirect URI: `<origin>/auth/google/callback` |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe **publishable** key (`pk_test_…` sandbox). Enables the embedded Elements card form on `/payment/[bookingId]`; without it, payment falls back to hosted Checkout |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe **publishable** key (`pk_test_…` sandbox). Enables the embedded Elements card form on `/payment/[bookingId]`; without it, the payment page shows a configuration error (never a hosted-checkout redirect) |
 
 Only public values belong here — the Stripe publishable key is public by design; Stripe/ImgBB/Google **secrets** live on the server.
 
@@ -121,7 +121,7 @@ Only public values belong here — the Stripe publishable key is public by desig
 · `GET /turfs/:id` · `GET /turfs/:id/availability?date=` · `GET /reviews?turfId=`
 · `POST /reviews` · `POST /bookings {turfId, bookingDate, startTime, durationHours, phone}`
 · `POST /payments/payment-intent {bookingId}` · `POST /payments/verify-intent {paymentIntentId}`
-· fallback: `POST /payments/checkout {bookingId}` · `POST /payments/verify {sessionId}`
+· hosted checkout is disabled (`POST /payments/checkout` returns 410)
 · `GET /bookings/mine|owner` · `PATCH /bookings/:id/status` · `DELETE /bookings/:id`
 · `GET /payments/mine|owner` · `GET /notifications` · `PATCH /notifications/:id/read`
 · owner: `GET /turfs/mine`, `POST|PATCH|DELETE /turfs[/:id]`, `POST /upload`

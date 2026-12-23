@@ -15,7 +15,7 @@ export const CATEGORIES = [
   { name: "Tennis", sport: "tennis", desc: "Hard courts for singles and doubles", src: img("photo-1554068865-24cecd4e34b8") },
 ];
 export const FAQS = [
-  { q: "How do I book a turf?", a: "Pick a turf, choose a date and an available slot, then confirm. You'll be redirected to secure Stripe sandbox checkout; once the server verifies payment, your booking is confirmed." },
+  { q: "How do I book a turf?", a: "Pick a turf, choose a date and an available slot, then confirm. You'll pay by card on TurfNest's own payment page (Stripe sandbox); once the server verifies payment, your booking is confirmed." },
   { q: "Can the same slot be booked twice?", a: "No. Availability is checked on the server and protected by a database constraint, so one slot can only ever have one active booking." },
   { q: "What if payment fails or I cancel?", a: "Unpaid or cancelled bookings release the slot immediately. Paid cancellations follow the turf's cancellation policy shown on its details page." },
   { q: "I'm a turf owner. How do I list my ground?", a: "Register as an Owner, add your turf with photos and facilities from your dashboard, and an admin will approve it before it goes live." },

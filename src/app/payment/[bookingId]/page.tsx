@@ -2,13 +2,12 @@
 import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import {
   ArrowLeft, BadgeCheck, CalendarDays, Check, Clock3, CreditCard, Landmark,
   Loader2, Lock, MapPin, ReceiptText, ShieldCheck, Sparkles, Timer,
   Trophy, UserRound, Wallet,
 } from "lucide-react";
-import { apiGet, apiPost } from "@/lib/api";
+import { apiGet } from "@/lib/api";
 import { bookingPlayerName, bookingTurfTitle, fmtDate, money, turfImage, type Booking } from "@/lib/types";
 import { useAuth } from "@/components/AuthProvider";
 import { Logo } from "@/components/Navbar";
@@ -20,8 +19,9 @@ import StripeCardForm, { STRIPE_PUBLISHABLE_KEY } from "@/components/StripeCardF
  *  payment panel. The card form is Stripe Elements (card data lives in
  *  Stripe's iframe, never on TurfNest); the server creates the
  *  PaymentIntent from the stored booking amount and re-verifies it with
- *  Stripe before marking Paid — no webhook, no redirect. Hosted
- *  Checkout remains only as a fallback if the publishable key is unset. */
+ *  Stripe before marking Paid — no webhook, no redirect. There is no
+ *  hosted-checkout fallback: if the publishable key is unset the page
+ *  shows a configuration error instead of sending the player away. */
 export default function PaymentPage({ params }: { params: Promise<{ bookingId: string }> }) {
   const { bookingId } = use(params);
   const { user, loading: authLoading } = useAuth();
@@ -29,7 +29,6 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [paying, setPaying] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -47,22 +46,6 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
     load();
   }, [authLoading, user, bookingId, router, load]);
 
-  const pay = async () => {
-    setPaying(true);
-    try {
-      let url = "";
-      for (const path of ["/payments/checkout", "/payments/create-checkout-session", "/payments/stripe/checkout"]) {
-        try {
-          const r = await apiPost<Record<string, unknown>>(path, { bookingId });
-          const d = (r.data.session || r.data) as Record<string, unknown>;
-          url = String(d.url || d.checkoutUrl || d.sessionUrl || "");
-          if (url) break;
-        } catch { /* try next */ }
-      }
-      if (url) { window.location.href = url; return; }
-      toast.error("Could not start Stripe checkout. Please try again.");
-    } finally { setPaying(false); }
-  };
 
   if (loading || authLoading) return (
     <section className="premium-section mx-auto max-w-6xl px-4 py-14 sm:px-6" aria-busy="true">
@@ -296,17 +279,18 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
                 <StripeCardForm bookingId={bookingId} amount={amount}
                   payerName={bookingPlayerName(booking)} payerEmail={booking.playerEmail || user?.email} />
               ) : (
-                <>
-                  <button onClick={pay} disabled={paying} className="btn-primary mt-7 w-full !py-4 text-base">
-                    {paying ? <Loader2 className="animate-spin" size={19} /> : <CreditCard size={19} />}
-                    {paying ? "Opening secure checkout…" : `Pay ${money(amount)} with Stripe`}
-                  </button>
-                  <p className="mt-4 text-center text-xs leading-relaxed text-slate-500 dark:text-emerald-100/60">
-                    Embedded card form is not configured yet (missing NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY),
-                    so this opens Stripe&apos;s hosted sandbox checkout as a fallback.<br />
-                    Test card 4242 4242 4242 4242, any future date &amp; CVC.
+                <div role="alert" className="mt-7 rounded-[1.6rem] border border-red-300/70 bg-red-50 p-6 text-center dark:border-red-400/30 dark:bg-red-500/10">
+                  <CreditCard size={30} className="mx-auto text-red-500" />
+                  <p className="mt-3 text-lg font-black text-red-700 dark:text-red-200">Card payment is not configured</p>
+                  <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-red-600/90 dark:text-red-100/80">
+                    The embedded card form needs NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.
+                    Your booking is saved — please contact the admin, then pay from
+                    My bookings. You will not be redirected anywhere else.
                   </p>
-                </>
+                  <Link href="/dashboard/player/bookings" className="btn-primary mt-6 w-full !py-4 text-base">
+                    Back to my bookings
+                  </Link>
+                </div>
               )}
 
               {/* Trust strip */}
