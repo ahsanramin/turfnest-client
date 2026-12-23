@@ -138,8 +138,11 @@ export function PaymentsTable({ payments }: { payments: Payment[] }) {
   if (!payments.length) return <EmptyState title="No payments yet" sub="Verified Stripe sandbox payments will appear here." />;
   return <div className="table-wrap"><table className="tbl"><thead><tr><th>Transaction</th><th>Payer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
     <tbody>{payments.map((p) => <tr key={p.id || p._id}>
-      <td className="max-w-44 truncate font-mono text-xs">{p.transactionId || p.stripeSessionId || p.id || p._id}</td>
-      <td>{personName(p.user)}</td><td className="font-bold">{money(p.amount)} <span className="text-xs text-slate-400">{(p.currency || "BDT").toUpperCase()}</span></td>
+      <td><span className="block max-w-44 truncate font-mono text-xs">{p.transactionId || p.stripeSessionId || p.id || p._id}</span>
+        {(p.turfName || p.bookingReference || p.reference) && <span className="mt-0.5 block text-xs text-slate-500">{[p.turfName, p.bookingReference || p.reference].filter(Boolean).join(" · ")}</span>}</td>
+      <td><span className="font-bold">{p.payerName || p.playerName || personName(p.user)}</span>
+        {(p.payerEmail || p.playerEmail) && <span className="block text-xs text-slate-500">{p.payerEmail || p.playerEmail}</span>}</td>
+      <td className="font-bold">{money(p.amount)} <span className="text-xs text-slate-400">{(p.currency || "BDT").toUpperCase()}</span></td>
       <td><StatusBadge status={p.status} /></td><td>{fmtDate(p.createdAt)}</td></tr>)}</tbody></table></div>;
 }
 export function NotificationsList({ items, reload }: { items: NotificationItem[]; reload: () => void }) {
