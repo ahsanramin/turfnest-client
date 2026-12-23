@@ -2,18 +2,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CreditCard, Loader2, Lock } from "lucide-react";
+import { CreditCard, Globe2, Loader2, Lock, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
 import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import { apiPost } from "@/lib/api";
 import { money } from "@/lib/types";
 
-/** Embedded Stripe Elements card form, following the same pattern as
- *  Ahsan's LegalEase payment page: contact email, CardElement,
- *  cardholder name and country on our own page; the server creates the
- *  PaymentIntent (amount from the booking, never the browser) and
- *  re-verifies it after confirmation. Card data only ever lives inside
- *  Stripe's iframe — TurfNest never sees or stores card numbers. */
+/** TurfNest Matchday Checkout card form — Stripe Elements embedded in
+ *  our own premium payment page. The server creates the PaymentIntent
+ *  (amount from the booking, never the browser) and re-verifies it
+ *  after confirmation. Card data only ever lives inside Stripe's
+ *  iframe — TurfNest never sees or stores card numbers. */
 
 export const STRIPE_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "";
 
@@ -25,8 +24,9 @@ function getStripe() {
 }
 
 const inputCls =
-  "w-full rounded-xl border border-emerald-900/12 bg-white px-4 py-3 font-semibold text-slate-900 shadow-sm outline-none transition focus:border-nest-500 focus:ring-2 focus:ring-nest-300/50 dark:border-white/12 dark:bg-white/95";
-const labelCls = "mb-2 block text-[11px] font-black uppercase tracking-[.16em] text-slate-400";
+  "w-full rounded-2xl border border-emerald-900/12 bg-white py-3.5 pl-11 pr-4 font-semibold text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,.9),0_12px_28px_-22px_rgba(6,40,26,.7)] outline-none transition duration-300 placeholder:font-medium placeholder:text-slate-400 hover:border-nest-400 focus:-translate-y-px focus:border-nest-500 focus:ring-4 focus:ring-nest-300/35 dark:border-white/12 dark:bg-white/95";
+const labelCls = "mb-2 block text-[11px] font-black uppercase tracking-[.18em] text-slate-400 dark:text-emerald-100/50";
+const fieldIconCls = "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-nest-600";
 
 function CardForm({ bookingId, amount, payerName, payerEmail }: {
   bookingId: string; amount: number; payerName?: string; payerEmail?: string;
@@ -80,61 +80,84 @@ function CardForm({ bookingId, amount, payerName, payerEmail }: {
   };
 
   return (
-    <form onSubmit={submit} className="mt-6 space-y-5 text-left">
+    <form onSubmit={submit} className="mt-7 space-y-5 text-left">
       <div>
-        <label className={labelCls} htmlFor="pay-email">Contact information</label>
-        <input id="pay-email" type="email" required placeholder="email@example.com" value={email}
-          onChange={(e) => setEmail(e.target.value)} className={inputCls} />
-      </div>
-
-      <div>
-        <span className={labelCls}>Payment method</span>
-        <div className="rounded-2xl border border-emerald-900/10 bg-white p-4 shadow-sm dark:border-white/10">
-          <div className="mb-3 flex items-center gap-2.5 border-b border-slate-100 pb-3 font-bold text-slate-800">
-            <CreditCard size={18} className="text-nest-600" /> Card
-            <span className="ml-auto text-[11px] font-black uppercase tracking-wider text-slate-400">Visa · Mastercard · Amex</span>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3.5 transition hover:border-nest-400">
-            <CardElement options={{
-              style: {
-                base: { fontSize: "16px", color: "#0f172a", "::placeholder": { color: "#94a3b8" }, iconColor: "#16a34a" },
-                invalid: { color: "#dc2626", iconColor: "#dc2626" },
-              },
-            }} />
-          </div>
+        <label className={labelCls} htmlFor="pay-email">Contact email</label>
+        <div className="relative">
+          <Mail size={18} className={fieldIconCls} />
+          <input id="pay-email" type="email" required placeholder="email@example.com" value={email}
+            onChange={(e) => setEmail(e.target.value)} className={inputCls} />
         </div>
       </div>
 
       <div>
-        <label className={labelCls} htmlFor="pay-name">Cardholder name</label>
-        <input id="pay-name" type="text" required placeholder="Full name on card" value={name}
-          onChange={(e) => setName(e.target.value)} className={inputCls} />
+        <span className={labelCls}>Card details</span>
+        <div className="gradient-frame !rounded-[1.6rem]">
+          <div className="relative overflow-hidden !rounded-[calc(1.6rem-1px)] bg-gradient-to-br from-nest-950 via-nest-900 to-nest-800 p-5 text-white">
+            <div aria-hidden className="pointer-events-none absolute -right-14 -top-16 h-40 w-40 rounded-full bg-nest-300/25 blur-3xl" />
+            <div className="relative mb-4 flex items-center gap-2.5">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-nest-300 to-nest-500 text-nest-950 shadow-lg">
+                <CreditCard size={19} />
+              </span>
+              <span className="font-black tracking-tight">Card</span>
+              <span className="ml-auto flex gap-1.5">
+                {["VISA", "MC", "AMEX"].map((b) => (
+                  <span key={b} className="rounded-md bg-white/12 px-2 py-1 text-[10px] font-black tracking-wider text-nest-100 ring-1 ring-white/20">{b}</span>
+                ))}
+              </span>
+            </div>
+            <div className="relative rounded-2xl bg-white px-4 py-4 shadow-[inset_0_2px_10px_rgba(6,40,26,.12)] ring-1 ring-white/40 transition focus-within:ring-4 focus-within:ring-nest-300/60">
+              <CardElement options={{
+                style: {
+                  base: { fontSize: "16px", color: "#0f172a", fontWeight: "600", "::placeholder": { color: "#94a3b8" }, iconColor: "#2f8f10" },
+                  invalid: { color: "#dc2626", iconColor: "#dc2626" },
+                },
+              }} />
+            </div>
+            <p className="relative mt-3.5 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-50/70">
+              <ShieldCheck size={13} className="text-nest-300" />
+              Encrypted by Stripe — TurfNest never sees your card number.
+            </p>
+          </div>
+        </div>
       </div>
 
-      <div>
-        <label className={labelCls} htmlFor="pay-country">Country or region</label>
-        <select id="pay-country" value={country} onChange={(e) => setCountry(e.target.value)} className={inputCls}>
-          <option value="BD">Bangladesh</option>
-          <option value="US">United States</option>
-          <option value="IN">India</option>
-          <option value="GB">United Kingdom</option>
-        </select>
+      <div className="grid gap-5 sm:grid-cols-[1.4fr_1fr]">
+        <div>
+          <label className={labelCls} htmlFor="pay-name">Cardholder name</label>
+          <div className="relative">
+            <UserRound size={18} className={fieldIconCls} />
+            <input id="pay-name" type="text" required placeholder="Full name on card" value={name}
+              onChange={(e) => setName(e.target.value)} className={inputCls} />
+          </div>
+        </div>
+        <div>
+          <label className={labelCls} htmlFor="pay-country">Country</label>
+          <div className="relative">
+            <Globe2 size={18} className={fieldIconCls} />
+            <select id="pay-country" value={country} onChange={(e) => setCountry(e.target.value)} className={`${inputCls} appearance-none`}>
+              <option value="BD">Bangladesh</option>
+              <option value="US">United States</option>
+              <option value="IN">India</option>
+              <option value="GB">United Kingdom</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-500 dark:text-emerald-100/70">
         <input type="checkbox" checked={saveInfo} onChange={(e) => setSaveInfo(e.target.checked)}
-          className="h-4 w-4 accent-emerald-600" />
+          className="h-4 w-4 rounded accent-emerald-600" />
         Save my information for faster checkout
       </label>
 
-      <button type="submit" disabled={!stripe || paying} className="btn-primary w-full !py-4 text-base disabled:opacity-60">
-        {paying ? <Loader2 className="animate-spin" size={19} /> : <CreditCard size={19} />}
-        {paying ? "Processing payment…" : `Pay ${money(amount)}`}
+      <button type="submit" disabled={!stripe || paying}
+        className="btn-primary group w-full !py-4.5 text-base disabled:opacity-60">
+        {paying ? <Loader2 className="animate-spin" size={20} /> : <Lock size={18} className="transition group-hover:scale-110" />}
+        {paying ? "Processing payment…" : `Pay ${money(amount)} securely`}
       </button>
-      <p className="flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-slate-500 dark:text-emerald-100/60">
-        <Lock size={13} className="mt-0.5 shrink-0" />
-        Pay securely on this site. Card details go directly to Stripe — TurfNest never sees or stores your card number.
-        Stripe sandbox · test card 4242 4242 4242 4242, any future date &amp; CVC.
+      <p className="text-center text-xs leading-relaxed text-slate-500 dark:text-emerald-100/60">
+        Stripe sandbox · test card <b className="font-mono">4242 4242 4242 4242</b>, any future date &amp; CVC.
       </p>
     </form>
   );
