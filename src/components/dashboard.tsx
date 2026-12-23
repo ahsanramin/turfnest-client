@@ -20,8 +20,8 @@ export function DashboardShell({ role, title, sub, children }: { role: Role; tit
   const [open, setOpen] = useState(false);
   return <PrivateRoute roles={[role]}>
     <div className="dashboard-shell mx-auto flex max-w-[92rem] gap-6 px-4 py-8 sm:px-6 lg:py-10">
-      <aside className={`${open ? "fixed inset-y-0 left-0 z-[70] w-72 p-4" : "hidden"} lg:sticky lg:top-24 lg:block lg:h-fit lg:w-64 lg:shrink-0`}>
-        <div className="card dashboard-sidebar shine h-full overflow-hidden p-5 lg:h-auto">
+      <aside className={`${open ? "fixed inset-y-0 left-0 z-[70] w-72 p-4" : "hidden"} lg:sticky lg:top-24 lg:block lg:h-fit lg:w-72 lg:shrink-0`}>
+        <div className="card dashboard-sidebar h-full overflow-hidden p-5 lg:h-auto">
           <div className="relative mb-6 flex justify-center rounded-[1.7rem] bg-white p-2 shadow-lg ring-1 ring-emerald-900/8"><Logo /></div>
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
@@ -33,7 +33,7 @@ export function DashboardShell({ role, title, sub, children }: { role: Role; tit
           </div>
           <nav className="mt-6 space-y-1" aria-label="Dashboard">
             {MENUS[role].map(([label, href]) => { const active = pathname === href; return (
-              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`dashboard-nav-link flex items-center gap-3 rounded-[1.15rem] px-4 py-3 text-sm font-black transition duration-300 hover:translate-x-1 ${active ? "grad-bg text-white shadow-[0_18px_36px_-20px_rgba(11,81,50,.9)]" : "hover:bg-nest-50 hover:text-nest-800 dark:hover:bg-white/5 dark:hover:text-nest-200"}`}>
+              <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`dashboard-nav-link flex items-center gap-3 rounded-[1.15rem] px-4 py-3 text-sm font-black ${active ? "grad-bg text-white shadow-[0_18px_36px_-20px_rgba(11,81,50,.9)]" : "hover:bg-nest-50 hover:text-nest-800 dark:hover:bg-white/5 dark:hover:text-nest-200"}`}>
                 <LayoutDashboard size={15} className={active ? "text-white" : "text-nest-500"} />{label}</Link>); })}
           </nav>
           <div className="mt-6 border-t border-emerald-900/10 pt-4 dark:border-white/10">
@@ -79,7 +79,19 @@ export function useList<T>(paths: string[], enabled = true) {
     try {
       let fresh: T[] = []; let freshTotal = 0; let lastError: unknown;
       for (const path of key.split("|")) {
-        try { const r = await apiGet(path); fresh = asList<T>(r.data); freshTotal = Number(r.raw.total ?? fresh.length); lastError = undefined; break; }
+        try {
+          const r = await apiGet(path); fresh = asList<T>(r.data); freshTotal = Number(r.raw.total ?? fresh.length);
+          // Server caps limit at 100 — fetch remaining pages so lists over
+          // 100 (bookings, notifications) are not silently truncated.
+          const pages = Math.min(10, Math.ceil(freshTotal / Math.max(1, fresh.length)));
+          if (pages > 1) {
+            const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) =>
+              apiGet(`${path}${path.includes("?") ? "&" : "?"}page=${i + 2}`)
+                .then((x) => asList<T>(x.data)).catch(() => [] as T[])));
+            fresh = [...fresh, ...rest.flat()];
+          }
+          lastError = undefined; break;
+        }
         catch (e) { lastError = e; }
       }
       if (lastError) throw lastError;

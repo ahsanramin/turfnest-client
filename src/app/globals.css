@@ -197,3 +197,16 @@ table.tbl tbody tr:hover { background: linear-gradient(90deg, rgba(183,243,74,.1
 .social-3d:active { transform:translateY(1px); }
 @media (hover:none) { .nav-link-3d:hover,.logo-3d:hover,.footer-card:hover,.social-3d:hover { transform:none } }
 @media (prefers-reduced-motion:reduce) { .mobile-menu-3d { animation:none } .nav-link-3d:hover,.logo-3d:hover,.footer-card:hover,.social-3d:hover { transform:none } }
+
+/* ---------- dashboard sidebar stability (no jitter) ---------- */
+/* Hover-translate on nav links moved them out from under the cursor,
+   causing a hover on/off loop = visible shaking. Sidebar is now static:
+   no 3D/perspective/shine sweep, colour-only hover, stable scrollbar. */
+html { scrollbar-gutter: stable; }
+.dashboard-shell { perspective: none; }
+.dashboard-sidebar { transform: none; transform-style: flat; transition: none; backface-visibility: hidden; }
+.dashboard-sidebar::after { display: none; }
+.dashboard-sidebar .logo-3d, .dashboard-sidebar .logo-3d:hover { transform: none; transition: none; }
+.dashboard-nav-link { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.dashboard-nav-link:hover { transform: none; }
+.dashboard-nav-link::after { display: none; }

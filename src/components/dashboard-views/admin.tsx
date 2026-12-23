@@ -16,7 +16,7 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
   const turfs = useList<Turf>(["/admin/turfs?limit=100"], need("overview", "approvals", "income"));
   const bookings = useList<Booking>(["/bookings?limit=100"], need("overview", "bookings"));
   const payments = useList<Payment>(["/payments?limit=100"], need("overview", "payments", "income"));
-  const notifications = useList<NotificationItem>(["/notifications?limit=50"], need("notifications"));
+  const notifications = useList<NotificationItem>(["/notifications?limit=100"], need("notifications"));
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [deleting, setDeleting] = useState(false);
   const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && !isFeePayment(p)).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -52,7 +52,7 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
       async () => { await apiPatch(`/admin/turfs/${turfId(t)}/publish`, { published }); }, turfs.reload);
   };
   const turfCard = (t: Turf) => { const s = (t.status || "pending").toLowerCase(); return (
-    <article key={turfId(t)} className="card shine group overflow-hidden">
+    <article key={turfId(t)} className="card group overflow-hidden">
       <div className="relative h-48 overflow-hidden">{/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={turfImage(t)} alt={t.title} className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
         <span className="absolute left-3 top-3"><StatusBadge status={s === "approved" ? "published" : s} /></span></div>
