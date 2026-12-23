@@ -3,9 +3,8 @@ import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BadgeCheck, Bell, CalendarCheck2, CircleDollarSign, CreditCard, LayoutDashboard, LogOut, Menu, ReceiptText, ShieldCheck, Trophy, UserRound, Users, Wallet, X } from "lucide-react";
-import { apiGet, apiPatch, apiPost, apiPut, apiTry, asList } from "@/lib/api";
+import { apiPatch, apiPost, apiPut, apiTry, asList } from "@/lib/api";
 import { bookingPlayerName, bookingTurfTitle, fmtDate, money, personName, titleCase, type Booking, type NotificationItem, type Payment, type Role } from "@/lib/types";
 import { PrivateRoute, useAuth } from "./AuthProvider";
 import { Logo } from "./Navbar";
@@ -82,31 +81,8 @@ export function ListState({ loading, error, empty, onRetry, children }: { loadin
   return <>{children}</>;
 }
 export const ICONS = { Bell, CalendarCheck2, CreditCard, Trophy, UserRound, Users, Wallet };
-export const CHART_COLORS = ["#2f8f10", "#b7f34a", "#0b5132", "#65d61e", "#f59e0b", "#0ea5e9"];
-export function BarPanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
-  return <div className="card chart-card shine overflow-hidden p-6"><div className="relative flex items-center justify-between gap-3"><h3 className="text-lg font-black tracking-tight">{title}</h3><span className="chip">Live data</span></div>
-    <div className="relative mt-5 h-72"><ResponsiveContainer width="100%" height="100%">
-      <BarChart data={data}><CartesianGrid strokeDasharray="3 3" opacity={0.25} /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} allowDecimals={false} />
-        <Tooltip /><Bar dataKey="value" radius={[8, 8, 0, 0]}>{data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}</Bar></BarChart>
-    </ResponsiveContainer></div></div>;
-}
-export function AreaPanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
-  return <div className="card chart-card shine overflow-hidden p-6"><div className="relative flex items-center justify-between gap-3"><h3 className="text-lg font-black tracking-tight">{title}</h3><span className="chip">Live data</span></div>
-    <div className="relative mt-5 h-72"><ResponsiveContainer width="100%" height="100%">
-      <AreaChart data={data}><defs><linearGradient id="nestFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#65d61e" stopOpacity={0.55} /><stop offset="100%" stopColor="#65d61e" stopOpacity={0.05} /></linearGradient></defs>
-        <CartesianGrid strokeDasharray="3 3" opacity={0.25} /><XAxis dataKey="name" fontSize={12} /><YAxis fontSize={12} />
-        <Tooltip /><Area type="monotone" dataKey="value" stroke="#2f8f10" strokeWidth={3} fill="url(#nestFill)" /></AreaChart>
-    </ResponsiveContainer></div></div>;
-}
-export function PiePanel({ title, data }: { title: string; data: { name: string; value: number }[] }) {
-  return <div className="card chart-card shine overflow-hidden p-6"><div className="relative flex items-center justify-between gap-3"><h3 className="text-lg font-black tracking-tight">{title}</h3><span className="chip">Live data</span></div>
-    <div className="relative mt-5 h-72"><ResponsiveContainer width="100%" height="100%">
-      <PieChart><Pie data={data} dataKey="value" nameKey="name" innerRadius={55} outerRadius={92} paddingAngle={3}>
-        {data.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}</Pie><Tooltip /></PieChart>
-    </ResponsiveContainer></div>
-    <div className="flex flex-wrap justify-center gap-3 text-xs font-semibold">{data.map((d, i) => (
-      <span key={d.name} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />{d.name}: {d.value}</span>))}</div></div>;
-}
+import { AreaPanel, PiePanel } from "./charts";
+export { AreaPanel, BarPanel, CHART_COLORS, PiePanel } from "./charts";
 /** Count items by a key extractor, for charts. */
 export function countBy<T>(items: T[], key: (item: T) => string) {
   const map = new Map<string, number>();
@@ -134,49 +110,9 @@ export function BookingsTable({ bookings, actions }: { bookings: Booking[]; acti
       {actions && <td><div className="flex flex-wrap gap-2">{actions(b)}</div></td>}
     </tr>)}</tbody></table></div>;
 }
-/** Owner platform-fee status from the server (real verified payment only). */
-export function useOwnerFee(enabled = true) {
-  const [fee, setFee] = useState<{ amount: number; paid: boolean; status: string } | null>(null);
-  useEffect(() => {
-    if (!enabled) return;
-    apiGet<{ amount: number; paid: boolean; status: string }>("/payments/owner-fee")
-      .then((r) => setFee(r.data)).catch(() => setFee({ amount: 100000, paid: false, status: "pending" }));
-  }, [enabled]);
-  return fee;
-}
-export function OwnerFeeBanner() {
-  const fee = useOwnerFee();
-  if (!fee) return null;
-  if (fee.paid) return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[1.8rem] border border-nest-300/60 bg-nest-50 p-6 dark:border-nest-200/20 dark:bg-nest-200/10">
-      <p className="flex items-center gap-3 font-bold"><BadgeCheck className="text-nest-600 dark:text-nest-300" />
-        Platform fee paid — your turfs can be published after admin approval.</p>
-      <span className="chip">Paid · {money(fee.amount)}</span>
-    </div>);
-  return (
-    <div className="grad-bg pitch-lines relative overflow-hidden rounded-[1.8rem] p-6 text-white sm:p-7">
-      <div className="relative flex flex-wrap items-center justify-between gap-5">
-        <div className="max-w-2xl">
-          <p className="text-xs font-black uppercase tracking-[.2em] text-nest-200">Platform fee due</p>
-          <h3 className="mt-1.5 text-2xl font-black tracking-tight">Pay {money(fee.amount)} to publish your turfs</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-emerald-50/85">
-            No turf is published until this one-time fee is paid — new turfs stay pending
-            and existing turfs stay hidden from players. Pay by card on TurfNest; our
-            server verifies it with Stripe.
-          </p>
-        </div>
-        <Link href="/payment/owner-fee" className="btn-primary shrink-0 !bg-white !py-4 text-base !text-nest-900">
-          <Wallet size={18} /> Pay fee {money(fee.amount)}
-        </Link>
-      </div>
-    </div>);
-}
-
 export function PaymentsTable({ payments, role }: { payments: Payment[]; role?: Role }) {
   if (!payments.length) return <EmptyState title="No payments yet" sub="Verified Stripe sandbox payments will appear here." />;
-  const paidAll = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
-  const paid = paidAll.filter((p) => p.purpose !== "owner_fee");
-  const feePaid = paidAll.filter((p) => p.purpose === "owner_fee");
+  const paid = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
   const total = paid.reduce((sum, p) => sum + Number(p.amount || 0), 0);
   const average = paid.length ? Math.round(total / paid.length) : 0;
   const commission = Math.round(total * 0.10);
@@ -190,16 +126,14 @@ export function PaymentsTable({ payments, role }: { payments: Payment[]; role?: 
     ["Total collected", money(total), CircleDollarSign],
     ["Admin commission (10%)", money(commission), ReceiptText],
     ["Owner net (90%)", money(ownerNet), BadgeCheck],
-    [role === "admin" ? "Owner fees collected" : "Platform fee to admin",
-     role === "admin" ? money(feePaid.reduce((s, p) => s + Number(p.amount || 0), 0))
-       : feePaid.length ? `Paid · ${money(100000)}` : money(100000), Wallet],
+    [role === "admin" ? "Owner fees due (৳1,00,000/owner)" : "Platform fee due to admin", role === "admin" ? "Pending" : money(100000), Wallet],
   ];
   return <div className="space-y-6">
     <div className="grad-bg pitch-lines premium-panel relative overflow-hidden p-7 text-white sm:p-9">
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-[.18em] text-nest-100 backdrop-blur"><ShieldCheck size={14} /> Stripe verified · server-side</span>
           <h3 className="mt-4 text-3xl font-black tracking-[-.03em] sm:text-4xl">Payment <span className="grad-text">ledger</span></h3>
-          <p className="mt-1.5 max-w-xl text-sm text-emerald-50/85">Every amount was confirmed by our server directly with Stripe. Admin commission is 10% of each paid booking; the owner nets 90%. Each owner pays a one-time ৳100,000 platform fee to the admin — no turf is published until it is paid.</p></div>
+          <p className="mt-1.5 max-w-xl text-sm text-emerald-50/85">Every amount was confirmed by our server directly with Stripe. Admin commission is 10% of each paid booking; the owner nets 90%. Each owner also owes a ৳100,000 platform fee to the admin (pending until paid).</p></div>
         <div className="rounded-[1.6rem] border border-white/18 bg-white/10 px-6 py-4 text-right backdrop-blur-xl">
           <p className="text-[11px] font-black uppercase tracking-[.2em] text-nest-200">Collected</p>
           <p className="mt-1 text-3xl font-black tracking-tight">{money(total)}</p></div>
@@ -220,41 +154,30 @@ export function PaymentsTable({ payments, role }: { payments: Payment[]; role?: 
         <span><span className="block font-bold">{name}</span>
         {(p.payerEmail || p.playerEmail) && <span className="block text-xs text-slate-500">{p.payerEmail || p.playerEmail}</span>}</span></span></td>
       <td><span className="text-base font-black tracking-tight">{money(p.amount)}</span> <span className="text-xs font-bold text-slate-400">{(p.currency || "BDT").toUpperCase()}</span>
-        {(p.status || "").toLowerCase() === "paid" && (p.purpose === "owner_fee"
-          ? <span className="block text-xs text-slate-500">Owner platform fee · 100% to admin</span>
-          : <span className="block text-xs text-slate-500">Admin 10%: {money(p.commission ?? Math.round(Number(p.amount || 0) * 0.10))} · Owner 90%: {money(p.ownerNet ?? Number(p.amount || 0) - Math.round(Number(p.amount || 0) * 0.10))}</span>)}</td>
+        {(p.status || "").toLowerCase() === "paid" && <span className="block text-xs text-slate-500">Admin 10%: {money(p.commission ?? Math.round(Number(p.amount || 0) * 0.10))} · Owner 90%: {money(p.ownerNet ?? Number(p.amount || 0) - Math.round(Number(p.amount || 0) * 0.10))}</span>}</td>
       <td><StatusBadge status={p.status} /></td><td className="font-semibold">{fmtDate(p.createdAt)}</td></tr>; })}</tbody></table></div>
   </div>;
 }
 
 /** Admin/owner income: 10% commission per paid booking + owner platform fee. */
 export function IncomeView({ payments, role, ownerCount = 1 }: { payments: Payment[]; role: "admin" | "owner"; ownerCount?: number }) {
-  const paidAll = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
-  const paid = paidAll.filter((p) => p.purpose !== "owner_fee");
-  const feePayments = paidAll.filter((p) => p.purpose === "owner_fee");
-  const feesCollected = feePayments.reduce((s, p) => s + Number(p.amount || 0), 0);
-  const paidOwners = new Set(feePayments.map((p) => p.ownerName || p.payerEmail || p.id)).size;
+  const paid = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
   const total = paid.reduce((s, p) => s + Number(p.amount || 0), 0);
   const commission = Math.round(total * 0.10);
   const net = total - commission;
-  const feesDue = Math.max(0, ownerCount - paidOwners) * 100000;
+  const feesDue = ownerCount * 100000;
   const cards: [string, string, string][] = role === "admin" ? [
-    ["Total admin income", money(commission + feesCollected), "10% booking commission + owner platform fees"],
-    ["Owner fees due", money(feesDue), `${Math.max(0, ownerCount - paidOwners)} of ${ownerCount} owners still to pay ৳100,000`],
-    ["Owner fees collected", money(feesCollected), `${paidOwners} owner(s) paid · real verified payments`],
+    ["Total admin income", money(commission), "10% commission from real paid bookings"],
+    ["Owner fees due", money(feesDue), `${ownerCount} owners × ৳100,000 · pending`],
+    ["Owner fees collected", money(0), "No fee payment recorded yet"],
     ["Paid bookings", String(paid.length), `Gross collected ${money(total)}`],
   ] : [
     ["Net earnings (90%)", money(net), `Gross ${money(total)} from paid bookings`],
     ["Admin commission deducted (10%)", money(commission), "Per paid booking"],
-    [feePayments.length ? "Platform fee paid to admin" : "Platform fee due to admin",
-     money(100000), feePayments.length ? "Paid · turfs can be published" : "Pending · no turf published until paid"],
+    ["Platform fee due to admin", money(100000), "Pending"],
     ["Paid bookings", String(paid.length), "Verified by server with Stripe"],
   ];
   return <div className="space-y-6">
-    {role === "owner" && <OwnerFeeBanner />}
-    {role === "admin" && <p className="rounded-[1.4rem] border border-nest-300/50 bg-nest-50 p-5 text-sm font-semibold dark:border-nest-200/20 dark:bg-nest-200/10">
-      Publish gate: an owner&apos;s turfs stay hidden/pending until their ৳100,000 platform fee is paid
-      (no grandfathering). Fees collected and due above come from real verified payments.</p>}
     <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map(([label, value, hint]) => (
         <div key={label} className="card shine overflow-hidden p-6">
