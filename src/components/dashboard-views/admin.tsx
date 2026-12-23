@@ -92,9 +92,9 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
           </div>
         : <>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={<Users size={22} />} label="Total users" value={users.items.length} />
-        <StatCard icon={<Trophy size={22} />} label="Turfs" value={turfs.items.length} hint={`${pendingTurfs.length} pending`} />
-        <StatCard icon={<CalendarCheck2 size={22} />} label="All bookings" value={bookings.items.length} />
+        <StatCard icon={<Users size={22} />} label="Total users" value={users.total || users.items.length} />
+        <StatCard icon={<Trophy size={22} />} label="Turfs" value={turfs.total || turfs.items.length} hint={`${pendingTurfs.length} pending`} />
+        <StatCard icon={<CalendarCheck2 size={22} />} label="All bookings" value={bookings.total || bookings.items.length} />
         <StatCard icon={<Wallet size={22} />} label="Verified revenue" value={money(revenue)} />
         <StatCard icon={<Wallet size={22} />} label="Admin commission (10%)" value={money(Math.round(revenue * 0.10))} hint="From real paid bookings" />
         <StatCard icon={<Wallet size={22} />} label="Turf fees due" value={money(feesDue)} hint={`${Math.max(0, turfs.items.length - feePayments.length)} of ${turfs.items.length} turfs still to pay ৳100,000 each`} />
@@ -103,7 +103,7 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <PiePanel title="Users by role" data={countBy(users.items, (u) => u.role)} />
         <BarPanel title="Bookings by status" data={countBy(bookings.items, (b) => b.status || "pending")} />
-        <AreaPanel title="Revenue by month (৳)" data={byMonth(payments.items, (p) => Number(p.amount || 0))} />
+        <AreaPanel title="Booking revenue by month (৳)" data={byMonth(payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && !isFeePayment(p)), (p) => Number(p.amount || 0))} />
       </div>
       </>}
     </Section>}

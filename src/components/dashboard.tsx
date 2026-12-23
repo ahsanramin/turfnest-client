@@ -65,24 +65,31 @@ export function Section({ id, title, children, action }: { id: string; title: st
  *  instantly and refreshes in the background, instead of a skeleton + full
  *  API wait on every sidebar click. reload() always refetches fresh. */
 const listCache = new Map<string, unknown[]>();
+const listTotalCache = new Map<string, number>();
 export function useList<T>(paths: string[], enabled = true) {
   const key = paths.join("|");
   const cached = enabled ? (listCache.get(key) as T[] | undefined) : undefined;
   const [items, setItems] = useState<T[]>(cached ?? []);
+  const [total, setTotal] = useState<number>(listTotalCache.get(key) ?? cached?.length ?? 0);
   const [loading, setLoading] = useState(!cached); const [error, setError] = useState("");
   const reload = useCallback(async () => {
     if (!enabled) { setItems([]); setError(""); setLoading(false); return; }
     setError("");
     if (!listCache.has(key)) setLoading(true);
     try {
-      const fresh = asList<T>(await apiTry(key.split("|")));
-      listCache.set(key, fresh); setItems(fresh);
+      let fresh: T[] = []; let freshTotal = 0; let lastError: unknown;
+      for (const path of key.split("|")) {
+        try { const r = await apiGet(path); fresh = asList<T>(r.data); freshTotal = Number(r.raw.total ?? fresh.length); lastError = undefined; break; }
+        catch (e) { lastError = e; }
+      }
+      if (lastError) throw lastError;
+      listCache.set(key, fresh); listTotalCache.set(key, freshTotal); setItems(fresh); setTotal(freshTotal);
     } catch (e) {
       if (!listCache.has(key)) setError(e instanceof Error ? e.message : "Could not load data.");
     } finally { setLoading(false); }
   }, [key, enabled]);
   useEffect(() => { reload(); }, [reload]);
-  return { items, loading, error, reload, setItems };
+  return { items, total, loading, error, reload, setItems };
 }
 export function ListState({ loading, error, empty, onRetry, children }: { loading: boolean; error: string; empty: string; onRetry: () => void; children: ReactNode }) {
   if (loading) return <div className="space-y-3" aria-busy="true">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-16 rounded-3xl" />)}</div>;
