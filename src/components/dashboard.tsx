@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Bell, CalendarCheck2, CreditCard, LayoutDashboard, LogOut, Menu, Trophy, UserRound, Users, Wallet, X } from "lucide-react";
+import { BadgeCheck, Bell, CalendarCheck2, CircleDollarSign, CreditCard, LayoutDashboard, LogOut, Menu, ReceiptText, ShieldCheck, Trophy, UserRound, Users, Wallet, X } from "lucide-react";
 import { apiPatch, apiPost, apiPut, apiTry, asList } from "@/lib/api";
 import { bookingPlayerName, bookingTurfTitle, fmtDate, money, personName, titleCase, type Booking, type NotificationItem, type Payment, type Role } from "@/lib/types";
 import { PrivateRoute, useAuth } from "./AuthProvider";
@@ -136,14 +136,43 @@ export function BookingsTable({ bookings, actions }: { bookings: Booking[]; acti
 }
 export function PaymentsTable({ payments }: { payments: Payment[] }) {
   if (!payments.length) return <EmptyState title="No payments yet" sub="Verified Stripe sandbox payments will appear here." />;
-  return <div className="table-wrap"><table className="tbl"><thead><tr><th>Transaction</th><th>Payer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
-    <tbody>{payments.map((p) => <tr key={p.id || p._id}>
-      <td><span className="block max-w-44 truncate font-mono text-xs">{p.transactionId || p.stripeSessionId || p.id || p._id}</span>
-        {(p.turfName || p.bookingReference || p.reference) && <span className="mt-0.5 block text-xs text-slate-500">{[p.turfName, p.bookingReference || p.reference].filter(Boolean).join(" · ")}</span>}</td>
-      <td><span className="font-bold">{p.payerName || p.playerName || personName(p.user)}</span>
-        {(p.payerEmail || p.playerEmail) && <span className="block text-xs text-slate-500">{p.payerEmail || p.playerEmail}</span>}</td>
-      <td className="font-bold">{money(p.amount)} <span className="text-xs text-slate-400">{(p.currency || "BDT").toUpperCase()}</span></td>
-      <td><StatusBadge status={p.status} /></td><td>{fmtDate(p.createdAt)}</td></tr>)}</tbody></table></div>;
+  const paid = payments.filter((p) => (p.status || "").toLowerCase() === "paid");
+  const total = paid.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const average = paid.length ? Math.round(total / paid.length) : 0;
+  const stats: [string, string, typeof Wallet][] = [
+    ["Total collected", money(total), CircleDollarSign],
+    ["Transactions", String(payments.length), ReceiptText],
+    ["Verified paid", `${paid.length} / ${payments.length}`, BadgeCheck],
+    ["Average payment", money(average), Wallet],
+  ];
+  return <div className="space-y-6">
+    <div className="grad-bg pitch-lines premium-panel relative overflow-hidden p-7 text-white sm:p-9">
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-black uppercase tracking-[.18em] text-nest-100 backdrop-blur"><ShieldCheck size={14} /> Stripe verified · server-side</span>
+          <h3 className="mt-4 text-3xl font-black tracking-[-.03em] sm:text-4xl">Payment <span className="grad-text">ledger</span></h3>
+          <p className="mt-1.5 max-w-xl text-sm text-emerald-50/85">Every amount below was confirmed by our server directly with Stripe — never trusted from the browser redirect alone.</p></div>
+        <div className="rounded-[1.6rem] border border-white/18 bg-white/10 px-6 py-4 text-right backdrop-blur-xl">
+          <p className="text-[11px] font-black uppercase tracking-[.2em] text-nest-200">Collected</p>
+          <p className="mt-1 text-3xl font-black tracking-tight">{money(total)}</p></div>
+      </div>
+      <div className="relative mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map(([label, value, Icon]) => <div key={label} className="rounded-[1.4rem] border border-white/14 bg-white/[.08] p-5 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:bg-white/[.13]">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-nest-300 to-nest-600 text-nest-950 shadow-lg"><Icon size={19} /></span>
+          <p className="mt-3.5 text-2xl font-black tracking-tight">{value}</p>
+          <p className="text-xs font-bold uppercase tracking-[.14em] text-emerald-50/70">{label}</p></div>)}
+      </div>
+    </div>
+    <div className="table-wrap"><table className="tbl"><thead><tr><th>Transaction</th><th>Payer</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>{payments.map((p) => { const name = p.payerName || p.playerName || personName(p.user); return <tr key={p.id || p._id}>
+      <td><span className="flex items-center gap-2.5"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-nest-100 text-nest-700 dark:bg-nest-200/12 dark:text-nest-300"><CreditCard size={16} /></span>
+        <span className="block max-w-44 truncate font-mono text-xs">{p.transactionId || p.stripeSessionId || p.id || p._id}</span></span>
+        {(p.turfName || p.bookingReference || p.reference) && <span className="mt-1 block pl-[2.9rem] text-xs text-slate-500">{p.turfName}{p.turfName && (p.bookingReference || p.reference) ? " · " : ""}{(p.bookingReference || p.reference) && <span className="font-mono font-bold tracking-wider text-nest-600 dark:text-nest-300">{p.bookingReference || p.reference}</span>}</span>}</td>
+      <td><span className="flex items-center gap-3"><span className="grad-bg grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-black text-nest-200 shadow-md">{name?.[0]?.toUpperCase() || "T"}</span>
+        <span><span className="block font-bold">{name}</span>
+        {(p.payerEmail || p.playerEmail) && <span className="block text-xs text-slate-500">{p.payerEmail || p.playerEmail}</span>}</span></span></td>
+      <td><span className="text-base font-black tracking-tight">{money(p.amount)}</span> <span className="text-xs font-bold text-slate-400">{(p.currency || "BDT").toUpperCase()}</span></td>
+      <td><StatusBadge status={p.status} /></td><td className="font-semibold">{fmtDate(p.createdAt)}</td></tr>; })}</tbody></table></div>
+  </div>;
 }
 export function NotificationsList({ items, reload }: { items: NotificationItem[]; reload: () => void }) {
   if (!items.length) return <EmptyState title="All caught up" sub="Booking updates and platform notices will land here." />;

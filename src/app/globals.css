@@ -107,3 +107,7 @@ table.tbl tbody tr:hover { background: linear-gradient(90deg, rgba(183,243,74,.1
   .pitch-lines::after { inset:.75rem; border-radius:1.5rem; }
   .ghost-number { font-size:4.5rem; }
 }
+
+/* Payment receipt perforation */
+.receipt-edge { border-top: 2px dashed rgb(6 40 26 / .18); }
+.dark .receipt-edge { border-top-color: rgb(255 255 255 / .18); }
