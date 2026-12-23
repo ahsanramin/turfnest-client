@@ -138,8 +138,9 @@ Test card: `4242 4242 4242 4242` · any future expiry · any CVC. No real money 
 | --- | --- | --- |
 | Player | `player01@turfnest.demo` | `Player@123` |
 | Owner | `owner01@turfnest.demo` | `Owner@123` |
+| Admin | `admin@turfnest.demo` | `Admin@123` |
 
-> There is **no demo admin** — admin access belongs to the real admin only. Demo credentials live in this README only, never on the website.
+> Demo admin is available for dashboard checking. Demo credentials live in this README only, never on the website.
 
 ## 🧰 Tech stack
 
