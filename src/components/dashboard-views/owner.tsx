@@ -5,7 +5,7 @@ import { CalendarCheck2, ImagePlus, Loader2, MapPinned, Pencil, Plus, Sparkles, 
 import { apiDelete, apiPatch, apiPost, apiPut } from "@/lib/api";
 import { CATEGORIES } from "@/lib/data";
 import { money, turfBookings, turfId, turfImage, turfPrice, type Booking, type NotificationItem, type Payment, type Turf } from "@/lib/types";
-import { AreaPanel, BarPanel, BookingsTable, DashboardShell, IncomeView, ListState, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, uploadImage, useList } from "@/components/dashboard";
+import { AreaPanel, BarPanel, BookingsTable, DashboardShell, IncomeView, ListState, OwnerFeeBanner, useOwnerFee, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, uploadImage, useList } from "@/components/dashboard";
 import { Modal, StatCard, StatusBadge } from "@/components/ui";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -22,7 +22,8 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
   const [uploading, setUploading] = useState(false); const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid").reduce((s, p) => s + Number(p.amount || 0), 0);
+  const fee = useOwnerFee(isOwner);
+  const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && p.purpose !== "owner_fee").reduce((s, p) => s + Number(p.amount || 0), 0);
   const pending = requests.items.filter((b) => (b.status || "").toLowerCase() === "pending").length;
   const openForm = (t?: Turf) => { setEditing(t || null); setImages(t?.images?.length ? t.images : t?.image ? [t.image] : []); setFormOpen(true); };
   const onFile = async (file?: File) => {
@@ -45,7 +46,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
     if (!payload.images.length) { toast.error("Add at least one image — upload or paste a URL."); setSaving(false); return; }
     try {
       if (editing) { try { await apiPatch(`/turfs/${turfId(editing)}`, payload); } catch { await apiPut(`/turfs/${turfId(editing)}`, payload); } toast.success("Turf updated."); }
-      else { await apiPost("/turfs", payload); toast.success("Turf submitted — an admin will approve it before it goes live."); }
+      else { await apiPost("/turfs", payload); toast.success(fee?.paid ? "Turf submitted — an admin will approve it before it goes live." : "Turf saved as pending. Pay the ৳100,000 platform fee (Income page) — it cannot be published until then."); }
       setFormOpen(false); turfs.reload();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save turf."); }
     finally { setSaving(false); }
@@ -59,12 +60,13 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
 
   return <DashboardShell role="owner" title={view === "overview" ? "Owner dashboard" : view.charAt(0).toUpperCase() + view.slice(1)} sub="Open each task from the sidebar — every page has one job.">
     {view === "overview" && <Section id="overview" title="Overview" action={<button onClick={() => openForm()} className="btn-primary !py-2.5 text-sm"><Plus size={15} /> Add turf</button>}>
+      <div className="mb-6"><OwnerFeeBanner /></div>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={<Trophy size={22} />} label="My turfs" value={turfs.items.length} />
         <StatCard icon={<CalendarCheck2 size={22} />} label="Booking requests" value={requests.items.length} hint={`${pending} pending`} />
         <StatCard icon={<Wallet size={22} />} label="Verified revenue" value={money(revenue)} />
         <StatCard icon={<Wallet size={22} />} label="Net earnings (90%)" value={money(revenue - Math.round(revenue * 0.10))} hint={`Admin commission 10%: ${money(Math.round(revenue * 0.10))}`} />
-        <StatCard icon={<Wallet size={22} />} label="Platform fee due to admin" value={money(100000)} hint="Pending" />
+        <StatCard icon={<Wallet size={22} />} label={fee?.paid ? "Platform fee paid" : "Platform fee due to admin"} value={money(100000)} hint={fee?.paid ? "Paid · turfs can be published" : "Pending · no turf published until paid"} />
         <StatCard icon={<CalendarCheck2 size={22} />} label="Total turf bookings" value={turfs.items.reduce((s, t) => s + turfBookings(t), 0).toLocaleString()} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
@@ -73,6 +75,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
       </div>
     </Section>}
     {view === "turfs" && <Section id="turfs" title="My turfs" action={<button onClick={() => openForm()} className="btn-ghost !py-2.5 text-sm"><Plus size={15} /> New turf</button>}>
+      <div className="mb-6"><OwnerFeeBanner /></div>
       <ListState loading={turfs.loading} error={turfs.error} empty="No turfs yet — add your first ground" onRetry={turfs.reload}>
         {turfs.items.length > 0 && <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{turfs.items.map((t) => (
           <article key={turfId(t)} className="card shine group overflow-hidden">
@@ -116,7 +119,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
 
     <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editing ? "Edit turf" : "Add a new turf"} size="xl"
       eyebrow="Owner studio" icon={<Sparkles size={22} />}
-      subtitle={editing ? "Update your ground — changes go live for players right away." : "List your ground on TurfNest. The admin approves it, then players can book every slot."}>
+      subtitle={editing ? "Update your ground — changes go live for players right away." : "List your ground on TurfNest. It stays pending until your ৳100,000 platform fee is paid and the admin approves it."}>
       <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
         <p className="flex items-center gap-2.5 sm:col-span-2"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-nest-100 text-nest-700 ring-1 ring-nest-300/50 dark:bg-white/8 dark:text-nest-200"><Trophy size={15} /></span>
           <span className="text-sm font-black uppercase tracking-[.16em]">Ground basics</span><span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-nest-400/60 to-transparent" /></p>

@@ -1,5 +1,5 @@
 export type Role = "player" | "owner" | "admin";
-export interface User { id: string; _id?: string; name: string; email: string; role: Role; image?: string; phone?: string; isBlocked?: boolean; is_blocked?: boolean; createdAt?: string; }
+export interface User { id: string; _id?: string; name: string; email: string; role: Role; image?: string; phone?: string; isBlocked?: boolean; is_blocked?: boolean; createdAt?: string; platformFeePaidAt?: string; }
 export interface Turf {
   id: string; _id?: string; title: string; name?: string; slug?: string; description?: string;
   images?: string[]; image?: string; sport?: string; category?: string; location?: string; area?: string; address?: string;
@@ -7,7 +7,7 @@ export interface Turf {
   indoorOutdoor?: string; indoor_outdoor?: string; facilities?: string[]; rules?: string[] | string;
   openingTime?: string; closingTime?: string; status?: string; isActive?: boolean; isFeatured?: boolean; is_featured?: boolean;
   ratingAvg?: number; rating_avg?: number; rating?: number; bookingCount?: number; booking_count?: number;
-  owner?: { name?: string; email?: string } | string; ownerId?: string; createdAt?: string;
+  owner?: { name?: string; email?: string } | string; ownerId?: string; ownerName?: string; ownerEmail?: string; createdAt?: string; ownerFee?: { amount: number; paid: boolean; status: string };
 }
 export interface Booking {
   id: string; _id?: string; turf?: Turf | string; turfId?: string; player?: User | string; user?: User | string;
@@ -16,7 +16,7 @@ export interface Booking {
   status?: string; paymentStatus?: string; payment_status?: string; teamSize?: number; phone?: string; note?: string; createdAt?: string;
   reference?: string; turfName?: string; turfArea?: string; sport?: string; playerName?: string; playerEmail?: string; durationHours?: number;
 }
-export interface Payment { id: string; _id?: string; booking?: Booking | string; bookingId?: string; user?: User | string; amount?: number; currency?: string; status?: string; transactionId?: string; stripeSessionId?: string; createdAt?: string; payerName?: string; playerName?: string; payerEmail?: string; playerEmail?: string; ownerName?: string; turfName?: string; bookingReference?: string; reference?: string; bookingDate?: string; startTime?: string; commission?: number; ownerNet?: number; }
+export interface Payment { id: string; _id?: string; booking?: Booking | string; bookingId?: string; user?: User | string; amount?: number; currency?: string; status?: string; transactionId?: string; stripeSessionId?: string; createdAt?: string; payerName?: string; playerName?: string; payerEmail?: string; playerEmail?: string; ownerName?: string; turfName?: string; bookingReference?: string; reference?: string; bookingDate?: string; startTime?: string; commission?: number; ownerNet?: number; purpose?: string; }
 export interface Review { id: string; _id?: string; user?: User | string; player?: User | string; name?: string; rating?: number; comment?: string; text?: string; createdAt?: string; turf?: Turf | string; }
 export interface NotificationItem { id: string; _id?: string; title?: string; message?: string; type?: string; isRead?: boolean; is_read?: boolean; createdAt?: string; }
 export const turfId = (t: Turf) => String(t.id || t._id || "");

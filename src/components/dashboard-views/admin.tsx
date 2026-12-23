@@ -13,7 +13,11 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
   const bookings = useList<Booking>(["/bookings?limit=100"], isAdmin);
   const payments = useList<Payment>(["/payments?limit=100"], isAdmin);
   const notifications = useList<NotificationItem>(["/notifications"], isAdmin);
-  const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid").reduce((s, p) => s + Number(p.amount || 0), 0);
+  const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && p.purpose !== "owner_fee").reduce((s, p) => s + Number(p.amount || 0), 0);
+  const feePayments = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && p.purpose === "owner_fee");
+  const feesCollected = feePayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const ownerTotal = users.items.filter((u) => u.role === "owner").length;
+  const feesDue = Math.max(0, ownerTotal - feePayments.length) * 100000;
   const pendingTurfs = turfs.items.filter((t) => (t.status || "pending").toLowerCase() === "pending");
 
   const setRole = (u: User, role: Role) => mutate(`${u.name} is now ${role}.`, async () => {
@@ -26,10 +30,8 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
       catch { await apiPatch(`/admin/users/${u.id || u._id}`, { isBlocked: blocked, is_blocked: blocked }); }
     }, users.reload); };
   const decideTurf = (t: Turf, status: "approved" | "rejected") => mutate(
-    status === "approved" ? `"${t.title}" is live.` : `"${t.title}" rejected.`, async () => {
-      try { await apiPatch(`/turfs/${turfId(t)}/approve`, { status }); }
-      catch { await apiPatch(`/turfs/${turfId(t)}/status`, { status }); }
-    }, turfs.reload);
+    status === "approved" ? `"${t.title}" is live.` : `"${t.title}" rejected.`,
+    async () => { await apiPatch(`/turfs/${turfId(t)}`, { status }); }, turfs.reload);
 
   return <DashboardShell role="admin" title={view === "overview" ? "Admin dashboard" : view.charAt(0).toUpperCase() + view.slice(1)} sub="Open each task from the sidebar — every page has one job.">
     {view === "overview" && <Section id="overview" title="Overview">
@@ -39,7 +41,8 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
         <StatCard icon={<CalendarCheck2 size={22} />} label="All bookings" value={bookings.items.length} />
         <StatCard icon={<Wallet size={22} />} label="Verified revenue" value={money(revenue)} />
         <StatCard icon={<Wallet size={22} />} label="Admin commission (10%)" value={money(Math.round(revenue * 0.10))} hint="From real paid bookings" />
-        <StatCard icon={<Wallet size={22} />} label="Owner fees due" value={money(users.items.filter((u) => u.role === "owner").length * 100000)} hint={`${users.items.filter((u) => u.role === "owner").length} owners × ৳100,000 · pending`} />
+        <StatCard icon={<Wallet size={22} />} label="Owner fees due" value={money(feesDue)} hint={`${Math.max(0, ownerTotal - feePayments.length)} of ${ownerTotal} owners still to pay`} />
+        <StatCard icon={<Wallet size={22} />} label="Owner fees collected" value={money(feesCollected)} hint={`${feePayments.length} owner(s) paid ৳100,000`} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <PiePanel title="Users by role" data={countBy(users.items, (u) => u.role)} />
@@ -78,9 +81,13 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
               <span className="absolute left-3 top-3"><StatusBadge status={t.status || "pending"} /></span></div>
             <div className="relative p-6"><h3 className="break-words text-lg font-black leading-snug tracking-tight">{t.title}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/70">{titleCase(t.sport)} · {t.area || t.location} · {money(turfPrice(t))}/hour</p>
-              <p className="text-xs text-slate-400">Owner: {typeof t.owner === "object" ? t.owner?.name || t.owner?.email : t.owner || "—"}</p>
+              <p className="text-xs text-slate-400">Owner: {t.ownerName || (typeof t.owner === "object" ? t.owner?.name || t.owner?.email : t.owner) || "—"}</p>
+              <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-black ${t.ownerFee?.paid ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300" : "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"}`}>
+                {t.ownerFee?.paid ? "Platform fee paid · can publish" : "Platform fee unpaid · cannot publish"}</p>
               {(t.status || "pending").toLowerCase() === "pending" && <div className="mt-4 flex gap-2">
-                <button onClick={() => decideTurf(t, "approved")} className="flex-1 rounded-full bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-800 transition hover:bg-emerald-200 dark:bg-emerald-400/15 dark:text-emerald-300"><CheckCircle2 size={14} className="mr-1 inline" />Approve</button>
+                <button disabled={!t.ownerFee?.paid} title={t.ownerFee?.paid ? "Approve and publish" : "Owner must pay the ৳100,000 platform fee first"}
+                  onClick={() => decideTurf(t, "approved")}
+                  className="flex-1 rounded-full bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-800 transition hover:bg-emerald-200 disabled:cursor-not-allowed disabled:opacity-45 dark:bg-emerald-400/15 dark:text-emerald-300"><CheckCircle2 size={14} className="mr-1 inline" />{t.ownerFee?.paid ? "Approve" : "Fee unpaid"}</button>
                 <button onClick={() => decideTurf(t, "rejected")} className="flex-1 rounded-full bg-rose-100 px-4 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-200 dark:bg-rose-400/15 dark:text-rose-300">Reject</button>
               </div>}
             </div>

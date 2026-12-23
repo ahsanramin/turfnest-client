@@ -28,8 +28,9 @@ const inputCls =
 const labelCls = "mb-2 block text-[11px] font-black uppercase tracking-[.18em] text-slate-400 dark:text-emerald-100/50";
 const fieldIconCls = "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-nest-600";
 
-function CardForm({ bookingId, amount, payerName, payerEmail }: {
-  bookingId: string; amount: number; payerName?: string; payerEmail?: string;
+function CardForm({ bookingId, purpose = "booking", amount, payerName, payerEmail }: {
+  bookingId?: string; purpose?: "booking" | "owner_fee";
+  amount: number; payerName?: string; payerEmail?: string;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -38,7 +39,6 @@ function CardForm({ bookingId, amount, payerName, payerEmail }: {
   const [email, setEmail] = useState(payerEmail || "");
   const [name, setName] = useState(payerName || "");
   const [country, setCountry] = useState("BD");
-  const [saveInfo, setSaveInfo] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +46,9 @@ function CardForm({ bookingId, amount, payerName, payerEmail }: {
     setPaying(true);
     try {
       // Server creates the PaymentIntent from the stored booking amount.
-      const r = await apiPost<Record<string, unknown>>("/payments/payment-intent", { bookingId });
+      const r = purpose === "owner_fee"
+        ? await apiPost<Record<string, unknown>>("/payments/owner-fee/payment-intent", { purpose })
+        : await apiPost<Record<string, unknown>>("/payments/payment-intent", { bookingId });
       const d = (r.data as Record<string, unknown>) || {};
       const clientSecret = String(d.clientSecret || (r.raw as Record<string, unknown>)?.clientSecret || "");
       if (!clientSecret) throw new Error("Could not start payment. Please try again.");
@@ -66,9 +68,12 @@ function CardForm({ bookingId, amount, payerName, payerEmail }: {
       if (paymentIntent?.status === "succeeded") {
         // Server re-retrieves the intent from Stripe and checks
         // status + amount + booking metadata before marking Paid.
-        await apiPost("/payments/verify-intent", { paymentIntentId: paymentIntent.id });
-        toast.success("Payment verified. Your booking is paid!");
-        router.push("/dashboard/player/bookings");
+        await apiPost(purpose === "owner_fee" ? "/payments/owner-fee/verify-intent" : "/payments/verify-intent",
+          { paymentIntentId: paymentIntent.id });
+        toast.success(purpose === "owner_fee"
+          ? "Platform fee paid. Your turfs can now be published after admin approval."
+          : "Payment verified. Your booking is paid!");
+        router.push(purpose === "owner_fee" ? "/dashboard/owner/income" : "/dashboard/player/bookings");
         return;
       }
       toast.error("Payment is still processing. Check My bookings in a moment.");
@@ -108,6 +113,9 @@ function CardForm({ bookingId, amount, payerName, payerEmail }: {
             </div>
             <div className="relative rounded-2xl bg-white px-4 py-4 shadow-[inset_0_2px_10px_rgba(6,40,26,.12)] ring-1 ring-white/40 transition focus-within:ring-4 focus-within:ring-nest-300/60">
               <CardElement options={{
+                // No Stripe Link/autofill — card only, no "Add a card" modal.
+                disableLink: true,
+                hidePostalCode: true,
                 style: {
                   base: { fontSize: "16px", color: "#0f172a", fontWeight: "600", "::placeholder": { color: "#94a3b8" }, iconColor: "#2f8f10" },
                   invalid: { color: "#dc2626", iconColor: "#dc2626" },
@@ -145,12 +153,6 @@ function CardForm({ bookingId, amount, payerName, payerEmail }: {
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-slate-500 dark:text-emerald-100/70">
-        <input type="checkbox" checked={saveInfo} onChange={(e) => setSaveInfo(e.target.checked)}
-          className="h-4 w-4 rounded accent-emerald-600" />
-        Save my information for faster checkout
-      </label>
-
       <button type="submit" disabled={!stripe || paying}
         className="btn-primary group w-full !py-4.5 text-base disabled:opacity-60">
         {paying ? <Loader2 className="animate-spin" size={20} /> : <Lock size={18} className="transition group-hover:scale-110" />}
@@ -164,7 +166,8 @@ function CardForm({ bookingId, amount, payerName, payerEmail }: {
 }
 
 export default function StripeCardForm(props: {
-  bookingId: string; amount: number; payerName?: string; payerEmail?: string;
+  bookingId?: string; purpose?: "booking" | "owner_fee";
+  amount: number; payerName?: string; payerEmail?: string;
 }) {
   const stripe = useMemo(getStripe, []);
   const [mounted, setMounted] = useState(false);
