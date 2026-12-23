@@ -28,8 +28,8 @@ const inputCls =
 const labelCls = "mb-2 block text-[11px] font-black uppercase tracking-[.18em] text-slate-400 dark:text-emerald-100/50";
 const fieldIconCls = "pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-nest-600";
 
-function CardForm({ bookingId, purpose = "booking", amount, payerName, payerEmail }: {
-  bookingId?: string; purpose?: "booking" | "owner_fee";
+function CardForm({ bookingId, turfId, purpose = "booking", amount, payerName, payerEmail }: {
+  bookingId?: string; turfId?: string; purpose?: "booking" | "turf_fee";
   amount: number; payerName?: string; payerEmail?: string;
 }) {
   const stripe = useStripe();
@@ -46,8 +46,8 @@ function CardForm({ bookingId, purpose = "booking", amount, payerName, payerEmai
     setPaying(true);
     try {
       // Server creates the PaymentIntent from the stored booking amount.
-      const r = purpose === "owner_fee"
-        ? await apiPost<Record<string, unknown>>("/payments/owner-fee/payment-intent", { purpose })
+      const r = purpose === "turf_fee"
+        ? await apiPost<Record<string, unknown>>("/payments/turf-fee/payment-intent", { turfId })
         : await apiPost<Record<string, unknown>>("/payments/payment-intent", { bookingId });
       const d = (r.data as Record<string, unknown>) || {};
       const clientSecret = String(d.clientSecret || (r.raw as Record<string, unknown>)?.clientSecret || "");
@@ -68,12 +68,12 @@ function CardForm({ bookingId, purpose = "booking", amount, payerName, payerEmai
       if (paymentIntent?.status === "succeeded") {
         // Server re-retrieves the intent from Stripe and checks
         // status + amount + booking metadata before marking Paid.
-        await apiPost(purpose === "owner_fee" ? "/payments/owner-fee/verify-intent" : "/payments/verify-intent",
+        await apiPost(purpose === "turf_fee" ? "/payments/turf-fee/verify-intent" : "/payments/verify-intent",
           { paymentIntentId: paymentIntent.id });
-        toast.success(purpose === "owner_fee"
-          ? "Platform fee paid. Your turfs can now be published after admin approval."
+        toast.success(purpose === "turf_fee"
+          ? "Turf publish fee paid. Admin can now approve and publish this turf."
           : "Payment verified. Your booking is paid!");
-        router.push(purpose === "owner_fee" ? "/dashboard/owner/income" : "/dashboard/player/bookings");
+        router.push(purpose === "turf_fee" ? "/dashboard/owner/turfs" : "/dashboard/player/bookings");
         return;
       }
       toast.error("Payment is still processing. Check My bookings in a moment.");
@@ -166,7 +166,7 @@ function CardForm({ bookingId, purpose = "booking", amount, payerName, payerEmai
 }
 
 export default function StripeCardForm(props: {
-  bookingId?: string; purpose?: "booking" | "owner_fee";
+  bookingId?: string; turfId?: string; purpose?: "booking" | "turf_fee";
   amount: number; payerName?: string; payerEmail?: string;
 }) {
   const stripe = useMemo(getStripe, []);

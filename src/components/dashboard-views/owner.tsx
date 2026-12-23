@@ -1,11 +1,12 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { CalendarCheck2, ImagePlus, Loader2, MapPinned, Pencil, Plus, Sparkles, Trash2, Trophy, Wallet } from "lucide-react";
 import { apiDelete, apiPatch, apiPost, apiPut } from "@/lib/api";
 import { CATEGORIES } from "@/lib/data";
 import { money, turfBookings, turfId, turfImage, turfPrice, type Booking, type NotificationItem, type Payment, type Turf } from "@/lib/types";
-import { AreaPanel, BarPanel, BookingsTable, DashboardShell, IncomeView, ListState, OwnerFeeBanner, useOwnerFee, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, uploadImage, useList } from "@/components/dashboard";
+import { AreaPanel, BarPanel, BookingsTable, DashboardShell, IncomeView, ListState, OwnerFeeBanner, isFeePayment, useOwnerFee, NotificationsList, PaymentsTable, ProfileForm, Section, byMonth, countBy, mutate, uploadImage, useList } from "@/components/dashboard";
 import { Modal, StatCard, StatusBadge } from "@/components/ui";
 import { useAuth } from "@/components/AuthProvider";
 
@@ -23,7 +24,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const fee = useOwnerFee(isOwner);
-  const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && p.purpose !== "owner_fee").reduce((s, p) => s + Number(p.amount || 0), 0);
+  const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && !isFeePayment(p)).reduce((s, p) => s + Number(p.amount || 0), 0);
   const pending = requests.items.filter((b) => (b.status || "").toLowerCase() === "pending").length;
   const openForm = (t?: Turf) => { setEditing(t || null); setImages(t?.images?.length ? t.images : t?.image ? [t.image] : []); setFormOpen(true); };
   const onFile = async (file?: File) => {
@@ -46,7 +47,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
     if (!payload.images.length) { toast.error("Add at least one image — upload or paste a URL."); setSaving(false); return; }
     try {
       if (editing) { try { await apiPatch(`/turfs/${turfId(editing)}`, payload); } catch { await apiPut(`/turfs/${turfId(editing)}`, payload); } toast.success("Turf updated."); }
-      else { await apiPost("/turfs", payload); toast.success(fee?.paid ? "Turf submitted — an admin will approve it before it goes live." : "Turf saved as pending. Pay the ৳100,000 platform fee (Income page) — it cannot be published until then."); }
+      else { await apiPost("/turfs", payload); toast.success("Turf saved as pending. Pay this turf's ৳100,000 publish fee from My turfs — then an admin approves it to publish."); }
       setFormOpen(false); turfs.reload();
     } catch (err) { toast.error(err instanceof Error ? err.message : "Could not save turf."); }
     finally { setSaving(false); }
@@ -66,7 +67,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
         <StatCard icon={<CalendarCheck2 size={22} />} label="Booking requests" value={requests.items.length} hint={`${pending} pending`} />
         <StatCard icon={<Wallet size={22} />} label="Verified revenue" value={money(revenue)} />
         <StatCard icon={<Wallet size={22} />} label="Net earnings (90%)" value={money(revenue - Math.round(revenue * 0.10))} hint={`Admin commission 10%: ${money(Math.round(revenue * 0.10))}`} />
-        <StatCard icon={<Wallet size={22} />} label={fee?.paid ? "Platform fee paid" : "Platform fee due to admin"} value={money(100000)} hint={fee?.paid ? "Paid · turfs can be published" : "Pending · no turf published until paid"} />
+        <StatCard icon={<Wallet size={22} />} label="Turf publish fees due" value={money(fee?.dueAmount ?? 0)} hint={`${fee?.paidTurfCount ?? 0}/${fee?.turfCount ?? turfs.items.length} turfs paid · ৳100,000 per turf`} />
         <StatCard icon={<CalendarCheck2 size={22} />} label="Total turf bookings" value={turfs.items.reduce((s, t) => s + turfBookings(t), 0).toLocaleString()} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
@@ -84,6 +85,10 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
               <span className="absolute left-3 top-3"><StatusBadge status={t.status || "pending"} /></span></div>
             <div className="relative p-6"><h3 className="break-words text-lg font-black leading-snug tracking-tight">{t.title}</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-emerald-100/70">{t.area || t.location} · {money(turfPrice(t))}/hour · {turfBookings(t)} bookings</p>
+              <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-black ${t.turfFee?.paid ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300" : "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300"}`}>
+                {t.turfFee?.paid ? "Publish fee paid ৳100,000" : "Publish fee due ৳100,000"}</p>
+              {!t.turfFee?.paid && <Link href={`/payment/owner-fee?turfId=${turfId(t)}`}
+                className="btn-primary mt-3 w-full !py-2.5 text-sm"><Wallet size={15} /> Pay fee {money(100000)}</Link>}
               <div className="mt-4 flex gap-2">
                 <button onClick={() => openForm(t)} className="btn-ghost flex-1 !py-2 text-sm"><Pencil size={14} /> Edit</button>
                 <button onClick={() => remove(t)} className="rounded-full bg-rose-100 px-4 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-200 dark:bg-rose-400/15 dark:text-rose-300"><Trash2 size={14} className="inline" /> Delete</button>
@@ -109,7 +114,7 @@ export function OwnerDashboard({ view = "overview" }: { view?: string }) {
     </Section>}
     {view === "income" && <Section id="income" title="My income">
       <ListState loading={payments.loading} error={payments.error} empty="No payments yet" onRetry={payments.reload}>
-        <IncomeView payments={payments.items} role="owner" /></ListState>
+        <IncomeView payments={payments.items} role="owner" turfCount={turfs.items.length} /></ListState>
     </Section>}
     {view === "notifications" && <Section id="notifications" title="Notifications">
       <ListState loading={notifications.loading} error={notifications.error} empty="No notifications" onRetry={notifications.reload}>

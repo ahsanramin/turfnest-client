@@ -7,7 +7,7 @@ export interface Turf {
   indoorOutdoor?: string; indoor_outdoor?: string; facilities?: string[]; rules?: string[] | string;
   openingTime?: string; closingTime?: string; status?: string; isActive?: boolean; isFeatured?: boolean; is_featured?: boolean;
   ratingAvg?: number; rating_avg?: number; rating?: number; bookingCount?: number; booking_count?: number;
-  owner?: { name?: string; email?: string } | string; ownerId?: string; ownerName?: string; ownerEmail?: string; createdAt?: string; ownerFee?: { amount: number; paid: boolean; status: string };
+  owner?: { name?: string; email?: string } | string; ownerId?: string; ownerName?: string; ownerEmail?: string; createdAt?: string; ownerFee?: { amount: number; paid: boolean; status: string }; turfFee?: { amount: number; paid: boolean; status: string };
 }
 export interface Booking {
   id: string; _id?: string; turf?: Turf | string; turfId?: string; player?: User | string; user?: User | string;

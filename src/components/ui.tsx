@@ -39,6 +39,8 @@ const STATUS_COLORS: Record<string, string> = {
   paid: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300",
   completed: "bg-teal-100 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300",
   pending: "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300",
+  unpublished: "bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300",
+  published: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300",
   rejected: "bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-300",
   cancelled: "bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-300",
   failed: "bg-rose-100 text-rose-800 dark:bg-rose-400/15 dark:text-rose-300",
