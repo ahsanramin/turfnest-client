@@ -16,7 +16,8 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
   const turfs = useList<Turf>(["/admin/turfs?limit=100"], need("overview", "approvals", "income"));
   const bookings = useList<Booking>(["/bookings?limit=100"], need("overview", "bookings"));
   const payments = useList<Payment>(["/payments?limit=100"], need("overview", "payments", "income"));
-  const notifications = useList<NotificationItem>(["/notifications?limit=100"], need("notifications"));
+  // Admin notifications: only the latest 10 (server returns newest first).
+  const notifications = useList<NotificationItem>(["/notifications?limit=10"], need("notifications"), { maxItems: 10 });
   const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
   const [deleting, setDeleting] = useState(false);
   const revenue = payments.items.filter((p) => (p.status || "").toLowerCase() === "paid" && !isFeePayment(p)).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -157,8 +158,9 @@ export function AdminDashboard({ view = "overview" }: { view?: string }) {
         <IncomeView payments={payments.items} role="admin" turfCount={turfs.items.length} /></ListState>
     </Section>}
     {view === "notifications" && <Section id="notifications" title="Notifications">
+      <p className="mb-6 text-sm text-slate-600 dark:text-emerald-100/70">Showing the latest 10 notifications.</p>
       <ListState loading={notifications.loading} error={notifications.error} empty="No notifications" onRetry={notifications.reload}>
-        {notifications.items.length > 0 && <NotificationsList items={notifications.items} reload={notifications.reload} />}</ListState>
+        {notifications.items.length > 0 && <NotificationsList items={notifications.items.slice(0, 10)} reload={notifications.reload} />}</ListState>
     </Section>}
     {view === "profile" && <Section id="profile" title="Profile"><ProfileForm /></Section>}
     <Modal open={!!deleteTarget} onClose={() => !deleting && setDeleteTarget(null)} size="md"

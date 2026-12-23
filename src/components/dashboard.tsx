@@ -66,9 +66,10 @@ export function Section({ id, title, children, action }: { id: string; title: st
  *  API wait on every sidebar click. reload() always refetches fresh. */
 const listCache = new Map<string, unknown[]>();
 const listTotalCache = new Map<string, number>();
-export function useList<T>(paths: string[], enabled = true) {
+export function useList<T>(paths: string[], enabled = true, options?: { maxItems?: number }) {
   const key = paths.join("|");
-  const cached = enabled ? (listCache.get(key) as T[] | undefined) : undefined;
+  const cachedRaw = enabled ? (listCache.get(key) as T[] | undefined) : undefined;
+  const cached = cachedRaw && options?.maxItems ? cachedRaw.slice(0, options.maxItems) : cachedRaw;
   const [items, setItems] = useState<T[]>(cached ?? []);
   const [total, setTotal] = useState<number>(listTotalCache.get(key) ?? cached?.length ?? 0);
   const [loading, setLoading] = useState(!cached); const [error, setError] = useState("");
@@ -83,7 +84,7 @@ export function useList<T>(paths: string[], enabled = true) {
           const r = await apiGet(path); fresh = asList<T>(r.data); freshTotal = Number(r.raw.total ?? fresh.length);
           // Server caps limit at 100 — fetch remaining pages so lists over
           // 100 (bookings, notifications) are not silently truncated.
-          const pages = Math.min(10, Math.ceil(freshTotal / Math.max(1, fresh.length)));
+          const pages = options?.maxItems ? 1 : Math.min(10, Math.ceil(freshTotal / Math.max(1, fresh.length)));
           if (pages > 1) {
             const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) =>
               apiGet(`${path}${path.includes("?") ? "&" : "?"}page=${i + 2}`)
@@ -95,11 +96,12 @@ export function useList<T>(paths: string[], enabled = true) {
         catch (e) { lastError = e; }
       }
       if (lastError) throw lastError;
+      if (options?.maxItems) fresh = fresh.slice(0, options.maxItems);
       listCache.set(key, fresh); listTotalCache.set(key, freshTotal); setItems(fresh); setTotal(freshTotal);
     } catch (e) {
       if (!listCache.has(key)) setError(e instanceof Error ? e.message : "Could not load data.");
     } finally { setLoading(false); }
-  }, [key, enabled]);
+  }, [key, enabled, options?.maxItems]);
   useEffect(() => { reload(); }, [reload]);
   return { items, total, loading, error, reload, setItems };
 }
