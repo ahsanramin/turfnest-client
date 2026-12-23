@@ -29,6 +29,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [currency, setCurrency] = useState<"BDT" | "USD">("BDT");
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -124,8 +125,8 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
                 <Wallet size={13} /> {paid ? "Amount paid" : "Amount due"}
               </p>
               <p className="mt-1 font-mono text-5xl font-black tabular-nums tracking-tight text-white sm:text-6xl">
-                {money(amount)}
-                <span className="ml-2 align-middle text-sm font-bold tracking-[.2em] text-nest-200">BDT</span>
+                {currency === "BDT" ? money(amount) : `$${(amount / 100).toFixed(2)}`}
+                <span className="ml-2 align-middle text-sm font-bold tracking-[.2em] text-nest-200">{currency}</span>
               </p>
               {booking.reference && (
                 <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-bold tracking-[.18em] text-nest-100 ring-1 ring-white/20">
@@ -197,6 +198,45 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
               ))}
             </dl>
 
+            {/* Currency choice + summary (left column) */}
+            <div className="px-6 pb-6 sm:px-8">
+              <p className="text-[10px] font-black uppercase tracking-[.22em] text-slate-400 dark:text-emerald-100/50">Choose currency</p>
+              <div className="mt-3 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Choose currency">
+                {([["BDT", money(amount), "Bangladeshi Taka"], ["USD", `$${(amount / 100).toFixed(2)}`, "US Dollar · sandbox"]] as const).map(([code, label, sub]) => (
+                  <button key={code} type="button" role="radio" aria-checked={currency === code}
+                    onClick={() => setCurrency(code)}
+                    className={`rounded-2xl border-2 px-4 py-3.5 text-left transition hover:-translate-y-0.5 ${currency === code
+                      ? "border-nest-500 bg-nest-50 shadow-[0_16px_32px_-20px_rgba(47,143,16,.8)] dark:bg-nest-200/12"
+                      : "border-emerald-900/10 bg-white dark:border-white/12 dark:bg-white/5"}`}>
+                    <span className="flex items-center justify-between gap-2">
+                      <b className="font-mono text-lg font-black tabular-nums">{label}</b>
+                      <span className={`grid h-5 w-5 place-items-center rounded-full ring-2 ${currency === code ? "bg-nest-500 text-white ring-nest-300" : "bg-transparent text-transparent ring-slate-300 dark:ring-white/25"}`}>
+                        <Check size={12} strokeWidth={3.5} />
+                      </span>
+                    </span>
+                    <span className="mt-0.5 block text-xs font-semibold text-slate-500 dark:text-emerald-100/60">{code} · {sub}</span>
+                  </button>
+                ))}
+              </div>
+              <dl className="mt-5 space-y-2.5 rounded-[1.6rem] bg-nest-50 p-5 text-sm dark:bg-white/5">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="font-semibold text-slate-500 dark:text-emerald-100/65">{bookingTurfTitle(booking)} — {fmtDate(booking.date || booking.bookingDate || booking.booking_date)} {booking.startTime || booking.start_time || ""}</dt>
+                  <dd className="shrink-0 font-mono font-black tabular-nums">{currency === "BDT" ? money(amount) : `$${(amount / 100).toFixed(2)}`}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="font-semibold text-slate-500 dark:text-emerald-100/65">{booking.durationHours || 1} hour(s) turf booking</dt>
+                  <dd className="shrink-0 font-semibold text-nest-700 dark:text-nest-300">Slot held 15 min</dd>
+                </div>
+                <div className="flex items-center justify-between gap-4 border-t border-dashed border-emerald-900/15 pt-3 dark:border-white/15">
+                  <dt className="font-black">Total due</dt>
+                  <dd className="shrink-0 font-mono text-lg font-black tabular-nums">{currency === "BDT" ? `${money(amount)} BDT` : `$${(amount / 100).toFixed(2)} USD`}</dd>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-400 dark:text-emerald-100/50">
+                  Sandbox charge is {`$${(amount / 100).toFixed(2)}`} USD for this {money(amount)} BDT booking; the BDT amount is verified on our server.
+                </p>
+              </dl>
+            </div>
+
             {/* Perforation */}
             <div aria-hidden className="relative mx-6 sm:mx-8">
               <span className="absolute -left-9 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[#eef7e9] ring-1 ring-emerald-900/10 dark:bg-nest-950 dark:ring-white/10 sm:-left-11" />
@@ -229,7 +269,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
                   <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-nest-800 to-nest-500 text-white shadow-lg">
                     <CreditCard size={20} />
                   </span>
-                  {paid ? "Payment receipt" : "Pay by card"}
+                  {paid ? "Payment receipt" : "Payment Details"}
                 </h2>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-nest-100 px-3 py-1.5 text-[11px] font-black uppercase tracking-[.14em] text-nest-800 dark:bg-nest-200/15 dark:text-nest-200">
                   <Lock size={12} /> Stripe secure
