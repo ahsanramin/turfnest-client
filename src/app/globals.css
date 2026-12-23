@@ -210,3 +210,23 @@ html { scrollbar-gutter: stable; }
 .dashboard-nav-link { transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
 .dashboard-nav-link:hover { transform: none; }
 .dashboard-nav-link::after { display: none; }
+
+/* ---------- home all-sections ultra premium 3D ---------- */
+.home-section { perspective:1400px; }
+.home-reveal { opacity:0; transform:translateY(42px) rotateX(3.5deg); transform-origin:50% 0; transition:opacity .85s cubic-bezier(.2,.8,.2,1),transform .85s cubic-bezier(.2,.8,.2,1); }
+.home-reveal.in { opacity:1; transform:none; }
+.home-marquee { position:relative; overflow:hidden; padding:1.1rem 0; background:linear-gradient(90deg,#03130c,#0b5132 45%,#1d7a3a 72%,#03130c); border-block:1px solid rgba(183,243,74,.35); box-shadow:0 28px 60px -34px rgba(6,40,26,.85),inset 0 1px 0 rgba(183,243,74,.35); transform:perspective(900px) rotateX(2deg); }
+.home-marquee::before,.home-marquee::after { content:""; position:absolute; top:0; bottom:0; width:9rem; z-index:2; pointer-events:none; }
+.home-marquee::before { left:0; background:linear-gradient(90deg,#03130c,transparent); }
+.home-marquee::after { right:0; background:linear-gradient(-90deg,#03130c,transparent); }
+.home-marquee-item { display:inline-flex; align-items:center; gap:1.6rem; padding-right:1.6rem; font-size:.95rem; font-weight:900; letter-spacing:.16em; text-transform:uppercase; color:#ecfccb; white-space:nowrap; text-shadow:0 8px 22px rgba(0,0,0,.45); }
+.home-marquee-dot { width:.55rem; height:.55rem; border-radius:999px; background:#b7f34a; box-shadow:0 0 16px rgba(183,243,74,.95); }
+.home-section .card,.home-section .category-card,.home-section .gradient-frame { transform-style:preserve-3d; }
+.home-section .card { box-shadow:0 36px 78px -38px rgba(6,40,26,.74),0 14px 30px -20px rgba(6,40,26,.42),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -20px 36px -30px rgba(11,81,50,.5); }
+.dark .home-section .card { box-shadow:0 40px 88px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.10); }
+.home-section img { backface-visibility:hidden; }
+.home-dark { box-shadow:inset 0 30px 60px -40px rgba(183,243,74,.35),inset 0 -30px 60px -40px rgba(0,0,0,.8); }
+.home-section .faq-card { transform-style:preserve-3d; }
+.home-section .faq-card:hover { transform:translateY(-4px) rotateX(2deg); }
+@media (hover:none) { .home-section .faq-card:hover { transform:none } }
+@media (prefers-reduced-motion:reduce) { .home-reveal { opacity:1; transform:none; transition:none } .home-marquee { transform:none } .marquee-track { animation:none } }

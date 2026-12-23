@@ -24,7 +24,7 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
 function PanelShell({ title, data, icon, children, footer }: { title: string; data: Datum[]; icon: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode }) {
   const total = data.reduce((s, d) => s + d.value, 0);
   return (
-    <div className="card chart-card shine group overflow-hidden p-6">
+    <div className="card depth-card chart-card shine group overflow-hidden p-6">
       <div className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-nest-400/15 blur-3xl transition duration-700 group-hover:bg-nest-400/25" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">

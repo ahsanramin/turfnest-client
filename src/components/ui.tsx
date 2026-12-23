@@ -11,7 +11,7 @@ export function Tilt({ children, className = "" }: { children: ReactNode; classN
     const el = ref.current; if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-    el.style.transform = `rotateY(${x * 9}deg) rotateX(${-y * 9}deg) translateY(-4px)`;
+    el.style.transform = `rotateY(${x * 13}deg) rotateX(${-y * 13}deg) translateY(-7px) scale(1.015)`; el.style.setProperty("--gx", `${(x + .5) * 100}%`); el.style.setProperty("--gy", `${(y + .5) * 100}%`);
   };
   const reset = () => { if (ref.current) ref.current.style.transform = ""; };
   return <div className="tilt-wrap"><div ref={ref} onMouseMove={onMove} onMouseLeave={reset} className={`tilt ${className}`}>{children}</div></div>;
@@ -166,7 +166,7 @@ export function Modal({ open, onClose, title, subtitle, eyebrow = "TurfNest", ic
     </div></div>;
 }
 export function StatCard({ icon, label, value, hint }: { icon: ReactNode; label: string; value: ReactNode; hint?: string }) {
-  return <Tilt className="h-full"><div className="card shine h-full overflow-hidden p-6"><div className="lift relative">
+  return <Tilt className="h-full"><div className="card depth-card shine h-full overflow-hidden p-6"><div className="lift relative">
     <span className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-nest-300/25 blur-2xl" />
     <div className="relative flex items-center justify-between"><span className="grad-bg rounded-[1.25rem] p-3 text-nest-200 shadow-[0_18px_34px_-18px_rgba(11,81,50,.85)]">{icon}</span>{hint && <span className="chip">{hint}</span>}</div>
     <p className="relative mt-6 text-4xl font-black tracking-[-.04em]">{value}</p><p className="relative mt-1.5 text-sm font-bold text-slate-600 dark:text-emerald-100/70">{label}</p>

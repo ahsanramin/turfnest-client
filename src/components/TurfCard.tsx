@@ -9,7 +9,7 @@ import { Tilt } from "./ui";
 export function TurfCard({ turf, onQuickView }: { turf: Turf; onQuickView?: (t: Turf) => void }) {
   const id = turfId(turf);
   const facilities = (turf.facilities || []).slice(0, 3);
-  return <Tilt className="h-full"><article className="card shine group relative h-full overflow-hidden">
+  return <Tilt className="h-full"><article className="card depth-card shine group relative h-full overflow-hidden">
     <div className="turf-photo relative h-56 overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={turfImage(turf)} alt={turf.title} loading="lazy" className="h-full w-full object-cover transition duration-[900ms] ease-out group-hover:scale-110 group-hover:rotate-[.4deg]" />

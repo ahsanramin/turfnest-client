@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent as ReactMouseEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -51,6 +51,8 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
   const [slide, setSlide] = useState(0); const [paused, setPaused] = useState(false);
   const [search, setSearch] = useState(""); const [sport, setSport] = useState("");
   const [openFaq, setOpenFaq] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroParallax = (e: ReactMouseEvent) => { const el = heroRef.current; if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; const r = el.getBoundingClientRect(); el.style.setProperty("--mx", String((e.clientX - r.left) / r.width - .5)); el.style.setProperty("--my", String((e.clientY - r.top) / r.height - .5)); };
   const featuredState = useTurfs("featured=true&limit=6", initial.featured);
   const featured = featuredState.turfs;
   const [stats, setStats] = useState<PublicStats | null>(initial.stats);
@@ -64,25 +66,29 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
   const topBooked = popular.filter((t) => !featuredIds.has(t.id || t._id));
   useEffect(() => { if (paused) return; const id = setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 5000); return () => clearInterval(id); }, [paused]);
   const goSearch = (e: FormEvent) => { e.preventDefault(); const q = new URLSearchParams(); if (search) q.set("search", search); if (sport) q.set("sport", sport); router.push(`/turfs${q.toString() ? `?${q}` : ""}`); };
+  useEffect(() => { const els = document.querySelectorAll(".home-reveal"); if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; } const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 }); els.forEach((e) => io.observe(e)); return () => io.disconnect(); }, []);
   const contact = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const fd = new FormData(e.currentTarget); const subject = encodeURIComponent(`TurfNest message from ${String(fd.get("name") || "")}`); const body = encodeURIComponent(`${String(fd.get("message") || "")}\n\nFrom: ${String(fd.get("email") || "")}`); window.location.href = `mailto:${ADMIN_INFO.email}?subject=${subject}&body=${body}`; };
 
   return <>
     {/* ---------- HERO SLIDER ---------- */}
-    <section className="relative overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-label="Featured turf showcase">
+    <section ref={heroRef} onMouseMove={heroParallax} className="hero-3d relative overflow-hidden" onMouseEnter={() => setPaused(true)} onMouseLeave={() => { setPaused(false); heroRef.current?.style.setProperty("--mx","0"); heroRef.current?.style.setProperty("--my","0"); }} aria-label="Featured turf showcase">
       <div className="relative h-[86vh] min-h-[560px]">
         {HERO_SLIDES.map((s, i) => <div key={s.src} className={`absolute inset-0 transition-opacity duration-1000 ${i === slide ? "opacity-100" : "pointer-events-none opacity-0"}`} aria-hidden={i !== slide}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={s.src} alt="" className={`h-full w-full object-cover ${i === slide ? "kenburns" : ""}`} />
+          <img src={s.src} alt="" className={`hero-bg-3d h-full w-full object-cover ${i === slide ? "kenburns" : ""}`} />
           <div className="absolute inset-0 bg-gradient-to-t from-nest-950 via-nest-950/45 to-nest-950/10" />
         </div>)}
         <div className="orb -left-24 top-24 h-72 w-72 bg-nest-300/40" /><div className="orb -right-16 bottom-24 h-80 w-80 bg-lime-300/30" />
-        <div className={`${wrap} relative z-10 flex h-full flex-col items-center justify-center text-center text-white`}>
+        <div aria-hidden className="hero-pitch-floor" /><div aria-hidden className="hero-ring left-[6%] top-[16%] hidden h-56 w-56 lg:block" /><div aria-hidden className="hero-ring right-[5%] top-[10%] hidden h-72 w-72 lg:block" />
+        <div aria-hidden className="hero-float-card glass floaty absolute left-[5%] top-[30%] z-10 hidden rounded-3xl px-5 py-4 text-white xl:block"><p className="flex items-center gap-2 text-sm font-black"><ShieldCheck size={17} className="text-nest-200" /> Server-verified</p><p className="mt-1 text-xs text-emerald-50/85">Payment checked before confirm</p></div>
+        <div aria-hidden className="hero-float-card-r glass floaty absolute right-[5%] top-[38%] z-10 hidden rounded-3xl px-5 py-4 text-white xl:block" style={{animationDelay:"1.4s"}}><p className="flex items-center gap-2 text-sm font-black"><Clock3 size={17} className="text-nest-200" /> 15-min slot hold</p><p className="mt-1 text-xs text-emerald-50/85">Your hour stays yours</p></div>
+        <div className={`${wrap} hero-content-3d relative z-10 flex h-full flex-col items-center justify-center text-center text-white`}>
           <span className="glass fade-up inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold text-nest-100"><Sparkles size={15} className="text-nest-200" /> Turf booking across Bangladesh</span>
-          <h1 className="fade-up mt-6 max-w-4xl text-5xl font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl" style={{ animationDelay: ".08s" }}>
+          <h1 className="hero-title-3d fade-up mt-6 max-w-4xl text-5xl font-black leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl" style={{ animationDelay: ".08s" }}>
             {HERO_SLIDES[slide].title.split(" ").slice(0, -1).join(" ")} <span className="grad-text">{HERO_SLIDES[slide].title.split(" ").slice(-1)}</span>
           </h1>
           <p className="fade-up mt-5 max-w-2xl text-lg text-emerald-50/90" style={{ animationDelay: ".16s" }}>{HERO_SLIDES[slide].sub}</p>
-          <form onSubmit={goSearch} className="glass fade-up mt-9 flex w-full max-w-2xl flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:rounded-full" style={{ animationDelay: ".24s" }}>
+          <form onSubmit={goSearch} className="glass hero-search-3d fade-up mt-9 flex w-full max-w-2xl flex-col gap-2 rounded-3xl p-2 sm:flex-row sm:rounded-full" style={{ animationDelay: ".24s" }}>
             <label className="flex flex-1 items-center gap-2 px-4"><Search size={18} className="shrink-0 text-nest-700 dark:text-nest-200" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search turf, area or sport…" className="w-full bg-transparent py-2.5 text-slate-900 outline-none placeholder:text-slate-500 dark:text-white dark:placeholder:text-emerald-100/60" aria-label="Search turfs" /></label>
             <select value={sport} onChange={(e) => setSport(e.target.value)} aria-label="Sport" className="rounded-full bg-white/80 px-4 py-2.5 font-semibold text-slate-800 outline-none dark:bg-white/10 dark:text-white">
@@ -103,15 +109,17 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
       </div>
     </section>
 
+    <div aria-hidden className="home-marquee"><div className="marquee-track">{[0,1].map((k) => <div key={k} className="flex shrink-0 items-center">{CATEGORIES.map((c) => <span key={c.sport} className="home-marquee-item">{c.name}<span className="home-marquee-dot" /></span>)}<span className="home-marquee-item">Server-verified payment<span className="home-marquee-dot" /></span><span className="home-marquee-item">15-min slot hold<span className="home-marquee-dot" /></span></div>)}</div></div>
+
     {/* ---------- FEATURED ---------- */}
-    <section className="premium-section relative overflow-hidden py-24 sm:py-28"><div className={wrap}>
+    <section className="premium-section home-section home-reveal relative overflow-hidden py-24 sm:py-28"><div className={wrap}>
       <SectionHead eyebrow="Featured turfs" title={<>Grounds you can <span className="grad-text">book today</span></>} sub="Every listing is checked by an admin before it appears here. Prices and free slots are shown up front." />
       {featuredState.loading ? <TurfSkeletons /> : featured.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.slice(0, 6).map((t) => <TurfCard key={t.id || t._id} turf={t} />)}</div> : featuredState.failed ? <EmptyState title="Could not load turfs" sub="The listings service did not answer. Please refresh in a moment." /> : <EmptyState title="No turfs listed yet" sub="No approved grounds are available right now. Turf owners can register and add the first real listing." action={<Link href="/register" className="btn-primary">List your turf</Link>} />}
-      <div className="mt-12 text-center"><Link href="/turfs" className="btn-primary">View all 30 turfs <ArrowRight size={16} /></Link></div>
+      <div className="mt-12 text-center"><Link href="/turfs" className="btn-primary">View all turfs <ArrowRight size={16} /></Link></div>
     </div></section>
 
     {/* ---------- CATEGORIES ---------- */}
-    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative`}>
+    <section className="premium-band home-section home-reveal py-24 sm:py-28"><div className={`${wrap} relative`}>
       <SectionHead eyebrow="Sports" title={<>Pick your <span className="grad-text">sport</span></>} sub="Football under floodlights, rooftop box cricket, indoor futsal — choose a sport to see grounds near you." />
       <div className="grid auto-rows-[13.5rem] gap-5 sm:grid-cols-2 lg:grid-cols-4">{CATEGORIES.map((c, i) => (
         <Tilt key={c.sport} className={i === 0 || i === 5 ? "sm:col-span-2" : ""}><Link href={`/turfs?sport=${c.sport}`} className="category-card shine group relative block h-full min-h-[13.5rem] overflow-hidden rounded-[2rem] shadow-[0_30px_70px_-38px_rgba(6,40,26,.8)] ring-1 ring-white/25">
@@ -127,7 +135,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
 
 
     {/* ---------- HOW IT WORKS + TRUST ---------- */}
-    <section className="grad-bg pitch-lines relative overflow-hidden py-24 text-white sm:py-28">
+    <section className="grad-bg pitch-lines home-section home-dark home-reveal relative overflow-hidden py-24 text-white sm:py-28">
       <div className="orb -top-20 right-0 h-80 w-80 bg-nest-200/25" />
       <div className={`${wrap} relative`}>
         <SectionHead eyebrow="How it works" title="Booking in three steps" sub="No phone calls and no notebook. You see the free slots, pay, and the slot is yours." />
@@ -153,7 +161,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </section>
 
     {/* ---------- TOP BOOKED ---------- */}
-    <section className="premium-section overflow-hidden py-24 sm:py-28"><div className={wrap}>
+    <section className="premium-section home-section home-reveal overflow-hidden py-24 sm:py-28"><div className={wrap}>
       <SectionHead eyebrow="Top experts" title={<>Grounds our experts <span className="grad-text">rate highest</span></>} sub="Approved grounds ranked by real bookings and player ratings." />
       {popularState.loading ? <TurfSkeletons /> : topBooked.length ? <div className="grid items-start gap-7 pt-4 md:grid-cols-3">{[...topBooked].sort((a, b) => turfBookings(b) - turfBookings(a)).slice(0, 3).map((t, i) => (
         <div key={t.id || t._id} className={`relative ${i === 0 ? "md:-mt-4 md:scale-[1.025]" : ""}`}>
@@ -166,7 +174,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
 
 
     {/* ---------- WHY CLIENTS TRUST US ---------- */}
-    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative grid items-center gap-12 lg:grid-cols-2`}>
+    <section className="premium-band home-section home-reveal py-24 sm:py-28"><div className={`${wrap} relative grid items-center gap-12 lg:grid-cols-2`}>
       <Tilt><div className="gradient-frame"><div className="shine relative overflow-hidden rounded-[2.4rem] shadow-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={TRUST_IMAGE} alt="Young players training on a turf" loading="lazy" className="h-[420px] w-full object-cover" />
@@ -191,7 +199,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </div></section>
 
     {/* ---------- IMPACT IN NUMBERS (real data) ---------- */}
-    <section className="grad-bg pitch-lines relative overflow-hidden py-24 text-white sm:py-28">
+    <section className="grad-bg pitch-lines home-section home-dark home-reveal relative overflow-hidden py-24 text-white sm:py-28">
       <div className="orb -left-16 top-0 h-72 w-72 bg-nest-200/25" /><div className="orb -right-10 bottom-0 h-72 w-72 bg-lime-300/20" />
       <div className={`${wrap} relative`}>
         <SectionHead eyebrow="Our impact in numbers" title="TurfNest, by the real numbers" sub="Live counts from the platform database — updated as players and owners join." />
@@ -208,7 +216,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </section>
 
     {/* ---------- TESTIMONIALS (real reviews only) ---------- */}
-    <section className="premium-section overflow-hidden py-24 sm:py-28"><div className={wrap}>
+    <section className="premium-section home-section home-reveal overflow-hidden py-24 sm:py-28"><div className={wrap}>
       <SectionHead eyebrow="Client testimonials" title={<>What players <span className="grad-text">actually say</span></>} sub="Reviews can only be written after a completed booking — nothing here is made up." />
       {reviewsLoading ? <div className="grid gap-6 md:grid-cols-3" aria-busy="true">{[1, 2, 3].map((i) => <div key={i} className="skeleton h-44 rounded-[2rem]" />)}</div> : reviews.length ? <div className="columns-1 gap-6 md:columns-2 lg:columns-3">{reviews.map((r, i) => (
         <div key={r.id || r._id} className="mb-6 break-inside-avoid"><Tilt><figure className={`card shine relative overflow-hidden p-8 ${i % 3 === 1 ? "bg-gradient-to-br from-nest-900 to-nest-700 text-white" : ""}`}><div className="lift relative">
@@ -222,7 +230,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </div></section>
 
     {/* ---------- LATEST TIPS & ARTICLES ---------- */}
-    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative`}>
+    <section className="premium-band home-section home-reveal py-24 sm:py-28"><div className={`${wrap} relative`}>
       <SectionHead eyebrow="Latest tips & articles" title={<>Play smarter, <span className="grad-text">book smarter</span></>} sub="Short, practical guides for players and turf owners." />
       <div className="grid gap-6 md:grid-cols-3">{ARTICLES.map((a) => (
         <Tilt key={a.slug} className="h-full"><Link href={`/blog/${a.slug}`} className="card article-card shine group block h-full overflow-hidden">
@@ -239,11 +247,11 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </div></section>
 
     {/* ---------- CHOOSE YOUR PLAN ---------- */}
-    <section className="premium-section overflow-hidden py-24 sm:py-28"><div className={wrap}>
-      <SectionHead eyebrow="Choose your plan" title={<>Free for players, <span className="grad-text">free for owners</span></>} sub="No subscription and no hidden fee. You only pay the turf's hourly price when you book." />
+    <section className="premium-section home-section home-reveal overflow-hidden py-24 sm:py-28"><div className={wrap}>
+      <SectionHead eyebrow="Choose your plan" title={<>Free for players, <span className="grad-text">clear for owners</span></>} sub="Players pay only the hourly price. Owners pay a one-time ৳100,000 publish fee per turf — after admin approval, the turf goes live." />
       <div className="grid items-stretch gap-6 lg:grid-cols-3">
         {[[UserRound, "Player", "Free", "For teams and friends booking a ground.", ["Browse every approved turf", "Live slot grid & 15-min hold", "Stripe sandbox checkout", "Booking history & reviews"], "Create player account", false],
-          [Trophy, "Turf Owner", "Free", "For grounds that want real online bookings.", ["List unlimited turfs", "Booking requests dashboard", "Payments overview", "Admin approval & support"], "List your turf", true],
+          [Trophy, "Turf Owner", "৳100,000", "One-time publish fee per turf, then admin approval.", ["Pay fee, then admin publishes", "Booking requests dashboard", "90% of every paid booking", "Admin approval & support"], "List your turf", true],
           [Crown, "Club / Admin", "Talk to us", "For clubs managing many teams or grounds.", ["Everything in Owner", "Priority listing review", "Direct admin support", "Custom arrangements"], "Contact the admin", false]].map(([Icon, name, price, desc, feats, cta, hot]) => {
           const I = Icon as typeof Search;
           return <Tilt key={name as string} className="h-full"><div className={`shine relative h-full overflow-hidden rounded-[2.4rem] p-8 sm:p-9 ${hot ? "grad-bg plan-popular text-white shadow-[0_42px_90px_-42px_rgba(6,40,26,.9)] ring-1 ring-nest-200/40" : "card"}`}>
@@ -251,7 +259,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
             <div className="lift"><span className={`grid h-14 w-14 place-items-center rounded-2xl shadow-lg ${hot ? "bg-nest-200 text-nest-900" : "grad-bg text-nest-200"}`}><I size={26} /></span>
             <h3 className="mt-5 text-2xl font-black">{name as string}</h3>
             <p className={`mt-1 text-sm ${hot ? "text-emerald-50/85" : "text-slate-600 dark:text-emerald-100/70"}`}>{desc as string}</p>
-            <p className="mt-5 text-4xl font-black">{price as string}{price === "Free" && <span className={`text-base font-semibold ${hot ? "text-emerald-50/80" : "text-slate-500"}`}> forever</span>}</p>
+            <p className="mt-5 text-4xl font-black">{price as string}{price === "Free" ? <span className={`text-base font-semibold ${hot ? "text-emerald-50/80" : "text-slate-500"}`}> forever</span> : price === "৳100,000" ? <span className="text-base font-semibold text-emerald-50/80"> / turf</span> : null}</p>
             <ul className="mt-7 space-y-3.5 text-sm font-semibold">{(feats as string[]).map((f) => <li key={f} className="flex items-center gap-3"><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${hot ? "bg-nest-200 text-nest-900" : "bg-nest-100 text-nest-700 dark:bg-nest-200/15 dark:text-nest-200"}`}><Check size={14} /></span>{f}</li>)}</ul>
             <Link href={name === "Club / Admin" ? "/contact" : "/register"} className={`${hot ? "btn-primary !bg-none !bg-nest-200 !text-nest-900" : "btn-ghost"} mt-8 w-full`}>{cta as string} <ArrowRight size={16} /></Link></div>
           </div></Tilt>;
@@ -260,7 +268,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </div></section>
 
     {/* ---------- FAQ ---------- */}
-    <section className="premium-band py-24 sm:py-28"><div className={`${wrap} relative grid gap-12 lg:grid-cols-[.82fr_1.18fr]`}>
+    <section className="premium-band home-section home-reveal py-24 sm:py-28"><div className={`${wrap} relative grid gap-12 lg:grid-cols-[.82fr_1.18fr]`}>
       <div className="lg:sticky lg:top-32 lg:self-start">
         <span className="chip !px-4 !py-1.5 uppercase tracking-[.18em]">FAQ</span>
         <h2 className="mt-5 text-4xl font-black leading-[1.04] tracking-[-.035em] sm:text-5xl">Common <span className="grad-text">questions</span></h2>
@@ -280,7 +288,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </div></section>
 
     {/* ---------- MEET ADMIN ---------- */}
-    <section className={`${wrap} premium-section py-24 sm:py-28`}>
+    <section className={`${wrap} premium-section home-section home-reveal py-24 sm:py-28`}>
       <div className="grad-bg pitch-lines premium-panel relative overflow-hidden rounded-[2.8rem] p-8 text-white sm:p-12 lg:p-14">
         <div className="orb -right-10 -top-16 h-64 w-64 bg-nest-200/30" />
         <div className="relative grid items-center gap-8 md:grid-cols-[auto_1fr_auto]">
@@ -298,7 +306,7 @@ export default function HomeClient({ initial }: { initial: HomeInitialData }) {
     </section>
 
     {/* ---------- CTA + CONTACT ---------- */}
-    <section className={`${wrap} premium-section pb-8 pt-4`}>
+    <section className={`${wrap} premium-section home-section home-reveal pb-8 pt-4`}>
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="gradient-frame"><div className="shine relative h-full overflow-hidden rounded-[2.4rem]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
