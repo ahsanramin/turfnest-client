@@ -1,148 +1,210 @@
-<h1 align="center">
-  <img src="https://turfnest-client.vercel.app/turfnest-logo.webp" alt="TurfNest — Book. Play. Repeat." width="280" align="middle" />
-  TurfNest
-</h1>
+<div align="center">
 
-## TurfNest — Client 🏟️
+<img src="https://turfnest-client.vercel.app/turfnest-logo.webp" alt="TurfNest logo" width="220" />
 
-**Book. Play. Repeat.** — a premium turf & court booking platform for Bangladesh,
-built for the Programming Hero Web Instructor Trainee (Mentor Track) Task Assessment.
+# TurfNest
 
-🌐 **Live client:** https://turfnest-client.vercel.app ·
-**Live server:** https://turfnest-server.vercel.app ·
-**Server repo:** https://github.com/ahsanramin/turfnest-server
+### 🏟️ Book. Play. Repeat.
 
-Players find floodlit turfs, see **real slot availability**, pay through **Stripe
-sandbox checkout verified on the server**, and manage everything from a personal
-dashboard. Turf owners list grounds and approve requests; the admin approves
-listings, manages roles and watches every payment.
+**A premium turf & court booking platform for Bangladesh** — real slot availability, in-site Stripe card payments, and three role dashboards (Player · Owner · Admin).
 
-![Stack](https://img.shields.io/badge/Next.js-15-black) ![TypeScript](https://img.shields.io/badge/TypeScript-TSX%20only-blue) ![Tailwind](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8)
+<br />
 
-## ✨ Highlights
+[![Live Client](https://img.shields.io/badge/🌐_Live_Client-turfnest--client.vercel.app-16a34a?style=for-the-badge)](https://turfnest-client.vercel.app)
+[![Live Server](https://img.shields.io/badge/🖥️_Live_Server-turfnest--server.vercel.app-0f766e?style=for-the-badge)](https://turfnest-server.vercel.app)
+[![Server Repo](https://img.shields.io/badge/📦_Server_Repo-turfnest--server-111827?style=for-the-badge&logo=github)](https://github.com/ahsanramin/turfnest-server)
 
-- **Premium 3D/interactive design** — pointer-tracked CSS 3D tilt cards, glass
-  surfaces, gradient orbs, Ken Burns hero slider (5 slides), animated counters;
-  transform/opacity only, `prefers-reduced-motion` respected.
-- **Persistent theme toggle** — dark (default) / light, restored before paint
-  from `localStorage` (`turfnest-theme`), no flash.
-- **Three role dashboards** — Player, Owner and Admin with sidebar menus,
-  Recharts analytics (area/bar/pie), tables, notifications and profile editing.
-- **Server-driven discovery** — search, sport/area/price filters, sorting and
-  pagination all happen on the API; skeleton, empty and error states included,
-  plus a quick-view modal.
-- **Honest slot grid** — booked/past hours are struck through; booking requires
-  login and returns you to the turf afterwards (`?next=`). Duration is
-  **1–3 hours**, dates open **30 days** ahead, cancellation is free until
-  **24 hours** before the slot, and paid/approved bookings show a
-  `TRF-XXXXXX` reference in the dashboards. The homepage is server-rendered
-  (ISR, 60s) so real turfs appear on first paint — skeletons, never an
-  empty-state flash, while data loads.
-- **Stripe sandbox flow** — booking → TurfNest payment page with embedded Stripe Elements card form → server verifies the PaymentIntent — no hosted-checkout redirect; if the publishable key is missing the page shows a configuration error
-  verifies the session **on the server** before anything is marked paid.
-  Test card: `4242 4242 4242 4242`, any future date + CVC. No real money.
-- **Google sign-in** — OAuth code flow; the browser only holds the public
-  client ID, the code is exchanged by the server.
-- **ImgBB uploads via the API** — owners upload turf images (JPG/PNG/WebP,
-  ≤5 MB, preview + remove) or paste image URLs as a fallback. The ImgBB key
-  never reaches the browser.
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-TSX_only-3178c6?style=flat-square&logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38bdf8?style=flat-square&logo=tailwindcss)
+![Stripe](https://img.shields.io/badge/Stripe-Elements_Sandbox-635bff?style=flat-square&logo=stripe)
+![Recharts](https://img.shields.io/badge/Recharts-Premium_Charts-22c55e?style=flat-square)
+![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=flat-square&logo=vercel)
+
+</div>
+
+---
+
+> Built by **Ahsan Labib Ramin** for the Programming Hero **Web Instructor Trainee (Mentor Track) Task Assessment**.
+
+## ✨ What is TurfNest?
+
+Players discover floodlit turfs and courts, see **real booked/past slots struck through**, book 1–3 hour slots up to 30 days ahead, and pay **inside TurfNest** with an embedded Stripe card form. Owners list grounds, pay a per-turf publish fee, and manage booking requests. The admin manually approves every turf, can unpublish any turf at any moment, and watches every payment in a live ledger.
+
+## 🚀 Live links
+
+| Surface | Link |
+| --- | --- |
+| 🌐 Client (this repo) | https://turfnest-client.vercel.app |
+| 🖥️ Server API | https://turfnest-server.vercel.app |
+| 📚 API docs | https://turfnest-server.vercel.app/docs |
+| ❤️ Health check | https://turfnest-server.vercel.app/health |
+| 📦 Server repository | https://github.com/ahsanramin/turfnest-server |
+
+## 🖼️ Screenshots
+
+> Real screens live on the deployed site — open them directly:
+
+| Screen | Live link |
+| --- | --- |
+| Homepage | https://turfnest-client.vercel.app |
+| Browse turfs | https://turfnest-client.vercel.app/turfs |
+| Turf details (slug URL) | https://turfnest-client.vercel.app/turfs/bashundhara-basketball-court |
+| Login / Register | https://turfnest-client.vercel.app/login |
+| Blog | https://turfnest-client.vercel.app/blog |
+
+<div align="center">
+<img src="https://turfnest-client.vercel.app/turfnest-og.jpg" alt="TurfNest — Book. Play. Repeat." width="720" />
+</div>
+
+## 🎯 Features
+
+### 🏃 Player
+- Server-driven discovery — search, sport / area / price filters, sorting, pagination
+- Honest slot grid — booked & past hours struck through, double-booking blocked server-side
+- Booking rules — **1–3 hours**, **30-day** advance window, free cancel until **24h** before
+- **Matchday Checkout** — TurfNest's own premium payment page (currency choice BDT/USD, booking summary, embedded Stripe Elements card form — *never* a hosted-checkout redirect)
+- `TRF-XXXXXX` booking reference, payment receipts, reviews after completed bookings
+- Dashboard: stats + premium charts, bookings, payments, notifications, profile
+
+### 🏟️ Owner
+- Add / edit turfs with ImgBB image upload (via API) or image URLs
+- **Per-turf publish fee** — see the money rules below
+- Booking requests: approve / reject / complete
+- Income page: 90% net earnings, per-turf fee status, premium charts
+- Dashboard split into separate pages per job — never everything on one page
+
+### 🛡️ Admin
+- **Manual turf approval** — nothing publishes without admin approval
+- **Unpublish / republish any turf at any moment** from Turf approvals
+- Users & roles: change role, block/unblock, **delete any user** (premium confirm modal)
+- All bookings, payments ledger with payer names, income (fees + 10% commission)
+- Notifications for bookings, payments, turf submissions, fee payments and reviews
+
+### 🎨 Design system
+- AI-premium stadium design — gradients, glass, glow, pitch-line patterns
+- Logo **always with the TurfNest name beside it**, everywhere it appears
+- 4 premium modals: turf quick-view, booking confirm (match ticket), add/edit turf, review
+- Premium Recharts in every dashboard — gradient bars/areas, donut with totals, glass tooltips
+- Persistent dark/light theme, responsive, `prefers-reduced-motion` respected
+- Server-rendered homepage (ISR) — real turfs on first paint, no empty-state flash
+- Slug URLs by turf name (`/turfs/bashundhara-basketball-court`), old ID links redirect
+
+## 💰 Money rules
+
+| Rule | Detail |
+| --- | --- |
+| **Publish fee** | **৳100,000 per turf** — every turf has its own fee. **Age taka, pore publish:** no turf is published until *that turf's* fee is paid |
+| **Approval** | After the fee is paid, the admin **manually approves** from Turf approvals |
+| **Unpublish** | Admin can unpublish any turf at any moment; republishing still requires the fee paid |
+| **Booking commission** | Admin **10%**, owner keeps **90%** net on every paid booking |
+| **Payments** | Stripe sandbox, embedded Elements card form, server-verified PaymentIntent, **no webhook**, no hosted checkout (server returns `410` for it) |
+
+Test card: `4242 4242 4242 4242` · any future expiry · any CVC. No real money moves.
+
+## 👥 Roles
+
+| Capability | Player | Owner | Admin |
+| --- | :---: | :---: | :---: |
+| Browse / search turfs, view availability | ✅ | ✅ | ✅ |
+| Book, pay, cancel, review | ✅ | — | — |
+| Create / edit own turfs | — | ✅ | ✅ |
+| Pay per-turf publish fee | — | ✅ | — |
+| Approve booking requests on own turf | — | ✅ | ✅ |
+| Approve / unpublish turfs | — | — | ✅ |
+| Manage / delete users | — | — | ✅ |
+| Payments ledger & platform income | — | own | ✅ all |
 
 ## 🗺️ Routes
 
-| Route | What it does |
+| Route | Purpose |
 | --- | --- |
-| `/` | Hero slider, real approved turfs or empty state, categories, how-it-works, trust strip, FAQ, meet-the-admin, CTA + contact |
-| `/turfs` | Server search/filter/sort/pagination, quick-view modal |
-| `/turfs/[id]` | Gallery, facilities, rules, date + slot availability, booking modal → Stripe, reviews, similar turfs |
-| `/about` · `/contact` · `/help` · `/privacy` · `/terms` | Company & legal pages |
-| `/login` · `/register` | Email/password, player/owner choice, Google button |
-| `/auth/google/callback` | Exchanges the Google code via the API |
-| `/payment/success?session_id=…` | Server-side Stripe verification result |
-| `/dashboard` | Redirects to the signed-in role's dashboard |
-| `/dashboard/player` | Stats + charts, bookings (cancel/review), payments, notifications, profile |
-| `/dashboard/owner` | Stats + chart, turf CRUD (ImgBB upload + URL), booking requests (approve/reject/complete), payments, notifications, profile |
-| `/dashboard/admin` | Stats + charts, users (role/block), turf approvals, all bookings, payments, notifications |
+| `/` | Hero, real approved turfs, categories, how-it-works, FAQ, CTA |
+| `/turfs` | Search / filter / sort / pagination + quick-view modal |
+| `/turfs/[slug]` | Gallery, facilities, slot grid, booking modal, reviews |
+| `/payment/[bookingId]` | Matchday Checkout — embedded Stripe card form |
+| `/payment/owner-fee` | Per-turf publish-fee payment |
+| `/payment/success` | Server-verified payment receipt |
+| `/login` · `/register` | Email/password + Google sign-in |
+| `/dashboard/player/*` | Overview, bookings, payments, notifications, profile |
+| `/dashboard/owner/*` | Overview, my turfs, requests, payments, income, notifications, profile |
+| `/dashboard/admin/*` | Overview, users, turf approvals, bookings, payments, income, notifications, profile |
+| `/about` · `/blog` · `/contact` · `/help` · `/privacy` · `/terms` | Content & legal pages |
 
-## 🔐 Demo accounts (seeded on the server)
+## 🔐 Demo accounts
 
 | Role | Email | Password |
 | --- | --- | --- |
-| Player | `player@turfnest.demo` | `Player@123` |
-| Owner | `owner@turfnest.demo` | `Owner@123` |
+| Player | `player01@turfnest.demo` | `Player@123` |
+| Owner | `owner01@turfnest.demo` | `Owner@123` |
 
-There is no demo admin account — admin access belongs to the real admin only. These test accounts are documented here only and are not shown on the website. No fake turfs are seeded; listings appear only after a real owner adds one and an admin approves it.
+> There is **no demo admin** — admin access belongs to the real admin only. Demo credentials live in this README only, never on the website.
 
-## 🚀 Local setup
+## 🧰 Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Framework | Next.js 15 (App Router) · React 19 |
+| Language | TypeScript — **TSX only**, zero JSX/JS app files |
+| Styling | Tailwind CSS v4 · Lucide icons · Sonner toasts |
+| Charts | Recharts (premium custom design) |
+| Payments | Stripe Elements (`@stripe/react-stripe-js`) |
+| Auth | JWT from API + Google OAuth code flow |
+| Hosting | Vercel |
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    P[🏃 Player] --> C[Next.js Client<br/>turfnest-client]
+    O[🏟️ Owner] --> C
+    A[🛡️ Admin] --> C
+    C -->|REST + JWT| S[Express API<br/>turfnest-server]
+    C -->|Embedded card form| ST[Stripe Elements]
+    S -->|Verify PaymentIntent| ST
+    S --> DB[(MongoDB)]
+    S --> IMG[ImgBB]
+    S --> G[Google OAuth]
+```
+
+## ⚙️ Local setup
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in the two values below
+cp .env.example .env.local   # fill in the names below
 npm run dev                  # http://localhost:3000
 npm run build                # production build
 ```
 
-### Environment variables
+### Environment variables (names only)
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | TurfNest API base, e.g. `http://localhost:5000/api` (no trailing slash) |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth **Web** client ID. Authorised redirect URI: `<origin>/auth/google/callback` |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe **publishable** key (`pk_test_…` sandbox). Enables the embedded Elements card form on `/payment/[bookingId]`; without it, the payment page shows a configuration error (never a hosted-checkout redirect) |
+| `NEXT_PUBLIC_API_URL` | TurfNest API base, e.g. `http://localhost:5000/api` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth Web client ID (redirect: `<origin>/auth/google/callback`) |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (`pk_test_…`) for the embedded card form |
 
-Only public values belong here — the Stripe publishable key is public by design; Stripe/ImgBB/Google **secrets** live on the server.
+> Only public values belong in the client. Stripe / ImgBB / Google **secrets** live on the server — never commit real values anywhere.
 
-## 🧠 Design decisions
+## 📁 Project structure
 
-- **Token storage:** the JWT and basic profile are kept in `localStorage`
-  (`turfnest-token`, `turfnest-user`) so the SPA can attach
-  `Authorization: Bearer …` to every API call and private dashboards survive
-  reloads. Trade-off: localStorage is readable by any script on the origin, so
-  we keep the token short-lived on the server, never render unsanitised HTML,
-  and clear both keys on logout. An httpOnly-cookie variant is the documented
-  hardening path if the API and client share a parent domain.
-- **One slot, one booking:** the client only *displays* availability — the
-  server re-checks and a database unique constraint on (turf, date, slot)
-  guarantees exactly one winner under concurrency.
-- **Payment trust:** amounts come from the booking on the server, never the
-  browser. The card form is Stripe Elements (card data only inside Stripe's
-  iframe, never TurfNest); after confirmation the server re-retrieves the
-  PaymentIntent from Stripe and verifies status, amount, currency and
-  booking metadata before marking Paid (idempotent, no webhook).
-- **TypeScript/TSX only** — zero `.js`/`.jsx` app files (only
-  `postcss.config.mjs`, as Tailwind v4 requires).
-- **Performance:** CSS-only 3D (no WebGL), lazy images, debounced search,
-  transform/opacity animations, reduced-motion support.
+```text
+src/
+├── app/            # App Router pages (home, turfs, payment, dashboards…)
+├── components/     # UI, modals, charts, dashboard views, Stripe form
+└── lib/            # API client, types, helpers
+```
 
-## 🔌 API contract used by this client
+## 👨‍💻 Author
 
-`POST /auth/register|login|google` · `GET|PATCH /auth/me`
-· `GET /turfs?search&sport&area&minPrice&maxPrice&sort&page&limit`
-· `GET /turfs/:id` · `GET /turfs/:id/availability?date=` · `GET /reviews?turfId=`
-· `POST /reviews` · `POST /bookings {turfId, bookingDate, startTime, durationHours, phone}`
-· `POST /payments/payment-intent {bookingId}` · `POST /payments/verify-intent {paymentIntentId}`
-· hosted checkout is disabled (`POST /payments/checkout` returns 410)
-· `GET /bookings/mine|owner` · `PATCH /bookings/:id/status` · `DELETE /bookings/:id`
-· `GET /payments/mine|owner` · `GET /notifications` · `PATCH /notifications/:id/read`
-· owner: `GET /turfs/mine`, `POST|PATCH|DELETE /turfs[/:id]`, `POST /upload`
-· admin: `GET /admin/users`, `PATCH /admin/users/:id`, `GET /admin/turfs?status=`,
-`GET /admin/stats`, `PATCH /turfs/:id/approve`, `GET /bookings`, `GET /payments`.
+**Ahsan Labib Ramin** — Full-stack web developer
+[GitHub](https://github.com/ahsanramin) · [LinkedIn](https://linkedin.com/in/ahsan-labib-ramin) · [Portfolio](https://ahsans-labib-ramin-portfolio.vercel.app)
 
-Responses use the `{ success, message, data }` envelope; list payloads may be a
-bare array or wrapped (`items`/`turfs`/`bookings`/…), which `src/lib/api.ts`
-normalises.
+<div align="center">
 
-## 👤 Admin
+<img src="https://turfnest-client.vercel.app/turfnest-logo.webp" alt="TurfNest logo" width="120" />
 
-**Ahsan Labib Ramin** — Founder & Platform Admin · ahsanramin25@gmail.com · 01791709212
+**TurfNest — Book. Play. Repeat.** 🏟️
 
-## 🔮 Future scope
-
-Team rosters with split payments, recurring league bookings, push notifications,
-owner payout reports, and a React Native companion app.
-
-
-## Money rules
-
-- **Each turf has its own ৳100,000 publish fee** (`purpose=turf_fee`, embedded Stripe Elements on `/payment/owner-fee?turfId=…`, server-verified, no webhook). **No turf is published until that turf's fee is paid** — it stays pending/hidden, admin approval is blocked (403). Legacy per-owner `owner_fee` payments were credited to one turf of that owner; every other turf paid its own fee (30 turfs = ৳3,000,000). After the fee is paid, the admin manually approves the turf from **Dashboard → Turf approvals** to publish it, and can **unpublish any published turf at any moment** from the same page (`PATCH /api/admin/turfs/:id/publish`); unpublished turfs are hidden from public listing, detail and booking, the owner is notified, and the admin can publish them again later. Admin income = 10% booking commission + per-turf fees collected/due.
-- On every **paid booking**, the admin takes **10% commission** and the owner nets **90%**, calculated only from real paid bookings.
-- Players pay on TurfNest's own premium payment page (`/payment/[bookingId]`) with an embedded Stripe Elements card form; the server creates the PaymentIntent and verifies it afterwards (no webhook). Hosted Checkout is only a fallback when `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is missing.
+</div>
