@@ -69,9 +69,8 @@ listings, manages roles and watches every payment.
 | --- | --- | --- |
 | Player | `player@turfnest.demo` | `Player@123` |
 | Owner | `owner@turfnest.demo` | `Owner@123` |
-| Admin | `admin@turfnest.demo` | `Admin@123` |
 
-These test accounts are documented here only and are not shown on the website. No fake turfs are seeded; listings appear only after a real owner adds one and an admin approves it.
+There is no demo admin account — admin access belongs to the real admin only. These test accounts are documented here only and are not shown on the website. No fake turfs are seeded; listings appear only after a real owner adds one and an admin approves it.
 
 ## 🚀 Local setup
 
