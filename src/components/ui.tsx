@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useId, useRef, type ReactNode, type MouseEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type MouseEvent, type KeyboardEvent } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { AlertTriangle, Inbox, Star, X } from "lucide-react";
 import { titleCase } from "@/lib/types";
@@ -71,9 +72,14 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 const MODAL_SIZES = { md: "max-w-xl", lg: "max-w-2xl", xl: "max-w-3xl" } as const;
 
 /**
- * TurfNest premium modal — stadium header with logo + name, glass body,
- * bottom-sheet on phones. Accessible: Escape/backdrop close, focus trap,
- * focus returns to the opener, body scroll locked while open.
+ * TurfNest premium modal — stadium header with logo + name, glass body.
+ * Rendered through a portal into <body> so no transformed/filtered ancestor
+ * (sticky booking panel, 3D cards, reveal animations) can become the
+ * containing block for the fixed backdrop and push the panel off-centre
+ * or above the viewport. Always centred in the viewport, capped to the
+ * viewport height, with the body scrolling internally.
+ * Accessible: Escape/backdrop close, focus trap, focus returns to the
+ * opener, page scroll locked while open.
  */
 export function Modal({ open, onClose, title, subtitle, eyebrow = "TurfNest", icon, size = "lg", children }: {
   open: boolean; onClose: () => void; title: string; subtitle?: string; eyebrow?: string;
@@ -82,28 +88,32 @@ export function Modal({ open, onClose, title, subtitle, eyebrow = "TurfNest", ic
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId(); const subId = useId();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     if (!open) return;
     const opener = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
-    // Focus the first field if there is one, otherwise the close button.
-    const t = window.setTimeout(() => {
-      const first = panelRef.current?.querySelector<HTMLElement>("input, select, textarea");
-      (first || closeRef.current)?.focus({ preventScroll: true });
-    }, 60);
+    // Focus the close button only. Auto-focusing a field lower in a tall
+    // panel makes the browser scroll the panel/page to reveal it, which
+    // is what pushed the booking modal up under the navbar.
+    const t = window.setTimeout(() => closeRef.current?.focus({ preventScroll: true }), 60);
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
       window.clearTimeout(t);
       opener?.focus?.({ preventScroll: true });
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
   const trapTab = (e: KeyboardEvent) => {
     if (e.key !== "Tab" || !panelRef.current) return;
@@ -116,17 +126,16 @@ export function Modal({ open, onClose, title, subtitle, eyebrow = "TurfNest", ic
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
 
-  return <div className="modal-backdrop fixed inset-0 z-[80] flex items-end justify-center p-0 sm:items-center sm:p-6"
+  return createPortal(<div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain p-3 sm:p-6"
     onClick={onClose}>
     <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={subtitle ? subId : undefined}
       onClick={(e) => e.stopPropagation()} onKeyDown={trapTab}
-      className={`modal-panel relative flex max-h-[94dvh] w-full ${MODAL_SIZES[size]} flex-col overflow-hidden rounded-t-[2.4rem] bg-gradient-to-b from-white via-[#f4fbee] to-[#e9f6dc] shadow-[0_50px_120px_-30px_rgba(3,19,12,.85)] ring-1 ring-nest-200/70 dark:from-[#0a2e1e] dark:via-[#07251a] dark:to-[#04170f] dark:ring-nest-200/15 sm:rounded-[2.4rem]`}>
-      {/* lime hairline + mobile drag handle */}
+      className={`modal-panel relative m-auto flex max-h-[calc(100dvh-1.5rem)] w-full ${MODAL_SIZES[size]} shrink-0 flex-col overflow-hidden rounded-[2rem] bg-gradient-to-b from-white via-[#f4fbee] to-[#e9f6dc] shadow-[0_50px_120px_-30px_rgba(3,19,12,.85)] ring-1 ring-nest-200/70 dark:from-[#0a2e1e] dark:via-[#07251a] dark:to-[#04170f] dark:ring-nest-200/15 sm:max-h-[calc(100dvh-3rem)] sm:rounded-[2.4rem]`}>
+      {/* lime hairline */}
       <span aria-hidden="true" className="absolute inset-x-10 top-0 z-20 h-1 rounded-b-full bg-gradient-to-r from-transparent via-nest-300 to-transparent" />
-      <span aria-hidden="true" className="absolute left-1/2 top-2.5 z-20 h-1.5 w-12 -translate-x-1/2 rounded-full bg-white/35 sm:hidden" />
 
       {/* stadium header */}
-      <div className="modal-header shrink-0 px-6 pb-6 pt-7 text-white sm:px-8 sm:pt-8">
+      <div className="modal-header shrink-0 px-6 pb-5 pt-6 text-white sm:px-8 sm:pt-7">
         <div className="relative flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
             <span className="relative block shrink-0 rounded-2xl bg-gradient-to-br from-lime-300 via-emerald-500 to-emerald-900 p-[2px] shadow-[0_16px_34px_-14px_rgba(0,0,0,.8)]">
@@ -144,17 +153,17 @@ export function Modal({ open, onClose, title, subtitle, eyebrow = "TurfNest", ic
             className="modal-close relative z-10 shrink-0 rounded-full border border-white/25 bg-white/10 p-2.5 text-white shadow-lg backdrop-blur-md hover:bg-nest-300 hover:text-nest-950">
             <X size={18} strokeWidth={2.6} /></button>
         </div>
-        <div className="relative mt-6 flex items-end gap-4">
+        <div className="relative mt-5 flex items-end gap-4">
           {icon && <span aria-hidden="true" className="mb-1 hidden shrink-0 rounded-2xl border border-nest-200/30 bg-white/10 p-3 text-nest-200 shadow-inner backdrop-blur-md sm:block">{icon}</span>}
           <div className="min-w-0">
-            <h3 id={titleId} className="break-words text-[1.7rem] font-black leading-[1.08] tracking-[-.03em] sm:text-4xl">{title}</h3>
+            <h3 id={titleId} className="break-words text-[1.55rem] font-black leading-[1.08] tracking-[-.03em] sm:text-3xl">{title}</h3>
             {subtitle && <p id={subId} className="mt-2 max-w-lg text-sm leading-relaxed text-emerald-50/80">{subtitle}</p>}
           </div>
         </div>
       </div>
 
       {/* body */}
-      <div className="modal-scroll min-h-0 flex-1 overflow-y-auto px-5 py-6 sm:px-8 sm:py-7">
+      <div className="modal-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-8 sm:py-6">
         {children}
       </div>
 
@@ -163,7 +172,7 @@ export function Modal({ open, onClose, title, subtitle, eyebrow = "TurfNest", ic
         <span className="block h-px bg-gradient-to-r from-transparent via-nest-400/50 to-transparent" />
         <p className="mt-3 text-center text-[10px] font-black uppercase tracking-[.26em] text-nest-800/45 dark:text-nest-200/40">TurfNest · Book · Play · Repeat</p>
       </div>
-    </div></div>;
+    </div></div>, document.body);
 }
 export function StatCard({ icon, label, value, hint }: { icon: ReactNode; label: string; value: ReactNode; hint?: string }) {
   return <Tilt className="h-full"><div className="card depth-card shine h-full overflow-hidden p-6"><div className="lift relative">
