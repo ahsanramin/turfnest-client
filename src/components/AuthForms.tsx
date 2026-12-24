@@ -73,11 +73,11 @@ export function LoginForm() {
     finally { setBusy(""); }
   };
   return <Shell title="Welcome back" sub="Login to book slots, manage turfs and track payments.">
-    <form onSubmit={(e: FormEvent) => { e.preventDefault(); doLogin(email, password, "login"); }} className="mt-7 space-y-4">
+    <form onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const fd = new FormData(e.currentTarget); doLogin(String(fd.get("email") || email).trim().toLowerCase(), String(fd.get("password") || password), "login"); }} className="mt-7 space-y-4">
       <div><label className="label" htmlFor="email">Email</label>
-        <input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="you@example.com" autoComplete="email" /></div>
+        <input id="email" name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="you@example.com" autoComplete="email" /></div>
       <div><label className="label" htmlFor="password">Password</label>
-        <div className="relative"><input id="password" type={show ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} className="input !pr-12" placeholder="Your password" autoComplete="current-password" />
+        <div className="relative"><input id="password" name="password" type={show ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} className="input !pr-12" placeholder="Your password" autoComplete="current-password" />
           <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">{show ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>
       <button disabled={!!busy} className="btn-primary w-full">{busy === "login" && <Loader2 className="animate-spin" size={17} />} Login</button>
     </form>

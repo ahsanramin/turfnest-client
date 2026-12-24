@@ -1,4 +1,4 @@
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "https://turfnest-server.vercel.app/api").replace(/\/$/, "");
 export const TOKEN_KEY = "turfnest-token";
 export const USER_KEY = "turfnest-user";
 export const getToken = () => (typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY));
