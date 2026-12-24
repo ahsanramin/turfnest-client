@@ -178,27 +178,27 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
       </div>
 
       {/* Booking panel */}
-      <aside className="h-fit lg:sticky lg:top-24">
+      <aside className="h-fit lg:sticky lg:top-28 lg:self-start">
         <div className="card shine booking-panel overflow-hidden">
-          <div className="grad-bg pitch-lines relative p-7 text-white">
-            <p className="relative"><span className="text-5xl font-black tracking-tight">{money(turfPrice(turf))}</span><span className="text-emerald-50/85"> /hour</span></p>
+          <div className="grad-bg pitch-lines relative p-5 text-white sm:p-6">
+            <p className="relative"><span className="text-4xl font-black tracking-tight">{money(turfPrice(turf))}</span><span className="text-emerald-50/85"> /hour</span></p>
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-emerald-50/90"><ShieldCheck size={15} className="text-nest-200" /> Server-verified payment · no double booking</p>
           </div>
-          <div className="relative p-7">
+          <div className="relative p-5 sm:p-6">
             <label className="label" htmlFor="date"><CalendarDays size={15} className="mr-1 inline" /> Choose a date</label>
             <input id="date" type="date" min={today()} max={maxDate()} value={date} onChange={(e) => setDate(e.target.value)} className="input" />
-            <p className="label mt-5">Duration</p>
+            <p className="label mt-4">Duration</p>
             <div className="grid grid-cols-3 gap-2" role="listbox" aria-label="Booking duration">
               {[1, 2, 3].map((d) => (
                 <button key={d} onClick={() => { setDuration(d); setSelected(null); }} aria-selected={duration === d}
                   className={`rounded-2xl px-2 py-2.5 text-sm font-black shadow-sm transition duration-300 ${duration === d ? "grad-bg text-white shadow-lg shadow-emerald-900/30" : "bg-nest-50 text-nest-800 ring-1 ring-nest-200 hover:-translate-y-0.5 hover:ring-nest-400 dark:bg-white/5 dark:text-nest-200 dark:ring-white/10"}`}>
                   {d} hour{d > 1 ? "s" : ""}</button>))}
             </div>
-            <p className="label mt-5">Available slots {slotLoading && <Loader2 size={14} className="ml-1 inline animate-spin" />}</p>
-            <div className="grid grid-cols-3 gap-2" role="listbox" aria-label="Time slots">
+            <p className="label mt-4">Available slots {slotLoading && <Loader2 size={14} className="ml-1 inline animate-spin" />}</p>
+            <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6" role="listbox" aria-label="Time slots">
               {HOURS.map((h) => { const taken = !slotFree(h); return (
                 <button key={h} disabled={taken} onClick={() => setSelected(h)} aria-selected={selected === h}
-                  className={`rounded-2xl px-2 py-3 text-sm font-black shadow-sm transition duration-300 ${taken ? "cursor-not-allowed bg-slate-100 text-slate-400 line-through dark:bg-white/5 dark:text-white/30"
+                  className={`rounded-xl px-1 py-2 text-[13px] font-black shadow-sm transition duration-300 ${taken ? "cursor-not-allowed bg-slate-100 text-slate-400 line-through dark:bg-white/5 dark:text-white/30"
                     : selected === h ? "grad-bg text-white shadow-lg shadow-emerald-900/30"
                     : "bg-nest-50 text-nest-800 ring-1 ring-nest-200 hover:-translate-y-0.5 hover:ring-nest-400 dark:bg-white/5 dark:text-nest-200 dark:ring-white/10"}`}>
                   {hh(h)}</button>); })}
@@ -206,7 +206,7 @@ export default function TurfDetailPage({ params }: { params: Promise<{ id: strin
             <p className="mt-3 text-xs text-slate-500 dark:text-emerald-100/60">Struck-through start times cannot fit your chosen duration. Bookings are 1–3 hours, up to 30 days ahead; free cancellation until 24 hours before the slot.</p>
             {selected !== null && <p className="fade-up mt-4 rounded-2xl bg-nest-50 p-4 text-sm font-semibold dark:bg-white/5">
               {fmtDate(date)} · {hh(selected)}–{hh(selected + duration)} · {duration} hour{duration > 1 ? "s" : ""} · <span className="text-nest-700 dark:text-nest-200">{money(turfPrice(turf) * duration)}</span></p>}
-            <button onClick={openBooking} className="btn-primary mt-5 w-full"><CreditCard size={17} /> {user ? "Book this slot" : "Login to book"}</button>
+            <button onClick={openBooking} className="btn-primary mt-4 w-full"><CreditCard size={17} /> {user ? "Book this slot" : "Login to book"}</button>
             <p className="mt-3 text-center text-xs text-slate-500 dark:text-emerald-100/60">TurfNest payment page · Stripe sandbox test card 4242 4242 4242 4242</p>
           </div>
         </div>
