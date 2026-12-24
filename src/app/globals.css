@@ -351,15 +351,3 @@ section:hover > .prose-num { transform:translateY(-4px) rotate(-5deg) scale(1.06
 .player-3d button:not(:disabled):hover svg,.owner-3d button:not(:disabled):hover svg { transform:scale(1.12); }
 @media (hover:none) { .player-3d .card:hover,.owner-3d .card:hover,.player-3d .chart-card:hover,.owner-3d .chart-card:hover,.player-3d button:not(:disabled):hover,.owner-3d button:not(:disabled):hover { transform:none } }
 @media (prefers-reduced-motion:reduce) { .player-hero h1,.owner-hero h1 { transform:none } .player-3d .card:hover,.owner-3d .card:hover,.player-3d .chart-card:hover,.owner-3d .chart-card:hover,.player-3d button:not(:disabled):hover,.owner-3d button:not(:disabled):hover { transform:none } }
-
-/* Turf detail booking panel: stays fully reachable while scrolling.
-   The panel is taller than short laptop viewports, so cap it to the
-   viewport (below the sticky navbar) and let it scroll internally
-   instead of sliding up out of reach. No hover lift: a sticky card
-   must not move under the cursor. */
-.card.booking-panel:hover { transform:none; }
-@media (min-width:1024px) {
-  .booking-panel { max-height:calc(100dvh - 8.5rem); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(101,214,30,.55) transparent; }
-  .booking-panel::-webkit-scrollbar { width:6px; }
-  .booking-panel::-webkit-scrollbar-thumb { border-radius:999px; background:rgba(101,214,30,.55); }
-}
